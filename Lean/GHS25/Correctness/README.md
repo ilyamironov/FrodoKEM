@@ -7,7 +7,7 @@ python3 -B Lean/GHS25/Correctness/check.py
 python3 -B Lean/GHS25/check_tables.py
 ```
 
-[check.py](check.py) recomputes the integer certificates and checks the seven comparison rows without public selection. [check_tables.py](../check_tables.py) checks all 90 entries on page 1 of [GHS25.pdf](../GHS25.pdf), including the three selection rows. It reads the certified endpoints and also reports examples with shared expansion.
+[check.py](check.py) recomputes the integer certificates and checks the seven comparison rows without public selection. [check_tables.py](../check_tables.py) checks all 99 entries on page 1 of [GHS25.pdf](../GHS25.pdf), including the four selection rows. It reads the certified endpoints and also reports examples with shared expansion.
 
 ## Worst-user error
 
@@ -32,8 +32,8 @@ For the shared table use $2^{2k}$ labels per tag, $N=2^{96}$ challenge slots and
 | Model | Frodo-640 | Frodo-976 | Frodo-1344 |
 |---|---:|---:|---:|
 | Fresh words | 138.352 | 199.276 | 251.141 |
-| Classical, either cap below | 138.352 | 199.276 | 251.141 |
+| Classical implicit rejection, either cap below | 138.352 | 199.276 | 251.141 |
 | Coherent, $q_{\rm XOF}=w$ | 138.352 | 199.276 | 251.141 |
 | Coherent, $q_{\rm XOF}=N+3w$ | 138.350 | 199.276 | 251.141 |
 
-[selector.py](selector.py) adds each correction to the unrounded coefficient and rounds upward on a common integer scale. Equal displayed exponents can therefore hide different corrections. Page 6 assumes $e_{\rm sel}\le 2^{-33}$ for fresh words, which costs one bit at this user count. Page 1 leaves the gap symbolic. The selector exponents alone do not bound the full CCA advantage.
+[selector.py](selector.py) adds each correction to the unrounded coefficient and rounds upward on a common integer scale. Equal displayed exponents can therefore hide different corrections. Page 6 assumes $e_{\rm sel}\le 2^{-33}$ for fresh words, which costs one bit at this user count. Page 1 leaves the gaps symbolic. The [classical explicit-rejection proof](../SELECTOR.md#classical-explicit-rejection) uses the fresh coefficient twice, with separate gaps for the public log and the passive test. The selector exponents alone do not bound the full CCA advantage.

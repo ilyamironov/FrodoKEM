@@ -1,4 +1,4 @@
-"""Classical implicit rejection on FrodoPKE, before the PKE to LWE step.
+"""Classical implicit and explicit rejection on FrodoPKE, before the PKE to LWE step.
 
 All entries are additive losses in absolute win bias.  The new tester
 reports the first overlap. It uses a different PKE test from the two-test
@@ -69,6 +69,32 @@ def classical(profile, users=USERS, c=2**64, w=2**64, t=1, key_queries=None):
             d0 += keys + empirical
         old = losses(users, c, w, profile)["ROM direct"] if t == 1 else None
         return old, fixed + w*B, fixed + w*d0, (q*users*d if users == USERS else D(0))
+
+
+def explicit(profile, users=USERS, c=2**64, g=2**64, h=2**64, d=2**64, t=1):
+    """Fresh words. Return additive loss, then separate G and overlap gap coefficients.
+
+    Theorem ClassicalExplicit.to_indCPA uses doubled bias. Here the passive
+    attack has hash caps g, h+d and zero decapsulations. Both stages screen
+    duplicate keys. Use the same conservative spread as the quantum rows.
+    """
+    if users not in (1, USERS) or min(c, g+h+d) < 1 or min(g, h, d, t) < 0:
+        raise ValueError("Require supported users, positive challenge and combined caps, nonnegative budgets")
+    k, single = PROFILES[profile]
+    with localcontext() as ctx:
+        ctx.prec = 160
+        ctx.Emin = -40_000_000
+        two = D(2)
+        M, S = two**k, two**(2*k)
+        q = g+h+d
+        pairs = users*comb(c, 2)
+        collision = D(comb(users, 2))*two**(-(15 if profile == 640 else 16)*profile**2)
+        rate = two**(-D(PARAMS[profile][-1])/1000) if users == USERS else two**(-D(single))
+        passive = ((t*q+h+d)/M + users*comb(c, t+1)/S**t
+                   + 2*pairs/(M*S) + q*rate + collision)/2
+        loss = passive + g*rate + d*two**(-2*k) + collision
+        gap = 2*users*rate if users == USERS else D(0)
+        return loss, g*gap, q*gap/2
 
 
 if __name__ == "__main__":

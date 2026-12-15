@@ -25,6 +25,19 @@ The filter commits before the fresh draw. For FrodoPKE, `joint_message` permits 
 
 **Why the joint score matters.** In the separate [one-reply experiment](../FrodoSecurity/Selector/FilterBias.lean), a fair bit selects the displayed key or an independent key for one fresh failure trial. Guessing the displayed key when filter and reply agree has win bias $|\operatorname{Cov}(f,p)|$. A bound $\eta$ on that bias gives $\Delta=\mathbb E[p]+u\eta$. The binary example attains equality even with optimal processing of both bits.
 
+## Classical explicit rejection
+
+Let $q_G,q_H,q_D$ be the public $G$, public $H$ and decapsulation caps. Set $Q=q_G+q_H+q_D>0$. The [explicit game](../FrodoSecurity/Selector/ExplicitGame.lean) and [composition](../FrodoSecurity/Selector/ExplicitCCA.lean) use two public selectors.
+
+- **Public log.** Choose one of the $q_G$ public $G$ slots in the simulated game. Report the user owning the requested public key. Count repeated calls as well. Unused slots, keys outside the list and duplicate key lists contribute zero. At $q_G=0$ this rule always abstains. Its selected error is $\delta_G$.
+- **Passive test.** Apply the [existing overlap selector](../FrodoSecurity/Selector/ClassicalWeights.lean) to the compiled passive attack, which has at most $Q$ public hash calls. Its selected error is $\delta_V$.
+
+The correctness contribution in win bias is $q_G\delta_G+Q\delta_V/2$. The [statistical bounds](../FrodoSecurity/Selector/ExplicitSelection.lean) permit replacing either rate by the expected worst user. For fresh FrodoPKE, the [computational bound](../FrodoSecurity/Selector/ExplicitFrodo.lean) uses separate absolute gaps $e_G,e_V$ in the one-column comparisons described above. Substitute $(1+2u e_G)\delta_*$ and $(1+2u e_V)\delta_*$ for the two rates. At $u=1$ use the single-user error. The table reports the additive loss before the gap terms and the PKE bias.
+
+Let $n$ be the Frodo dimension and $p$ an upper bound on each sampled coefficient's point probability. The [fresh-word spread lemma](../FrodoSecurity/SecurityProofs/GHSFrodo/Spread.lean) gives $\varepsilon=p^{8(n+8)}$ for every public key. The table uses the weaker $2^{-2k}$ cap, where $k$ is the number of message bits. The decapsulation term is $q_D\varepsilon$. The key-collision charge is $3\kappa/2$ since the comparison pays $\kappa$ and the passive test pays $\kappa/2$. These constants come from the composition and need not be optimal.
+
+The shared-table bounds below apply to the existing implicit classical and explicit quantum proofs. Extending the new classical explicit-rejection proof to shared expansion would require accounting for the public log's table reads and the conditional probability of a valid miss.
+
 ## Shared ideal expansion
 
 Key and encryption tags index $I$ and $R$ independent uniform raw tapes, respectively, with $u\le I$. A repeated label reuses its tape. Let $q_{\rm XOF}$ count adversarial full-tape lookups, including setup, controls and mixed tags. Let $N$ count challenge slots, $q_G,q_H$ bound public hash calls and $q=q_G+q_H$. Put $L_E=\min\{R,q_{\rm XOF}+N+q\}$.

@@ -4,7 +4,7 @@
 
 The development studies the salted Fujisaki–Okamoto transform of Glabush, Hövelmanns and Stebila (GHS25, Figure 7). It bounds chosen-ciphertext security of the key encapsulation mechanism (KEM) using chosen-plaintext security of the underlying public-key encryption scheme (PKE). The [FrodoKEM Figure 5 results](../FrodoSecurity/SECURITY-CLAIMS.md) cover a different key derivation. An equivalence of the two KEMs has not been established.
 
-For a public key $pk$, the sender samples a message $m$ and salt $s$ independently and uniformly. It encrypts $m$ using coins $G(pk,m,s)$, sends the ciphertext and salt $(c,s)$, and derives the key $H(pk,m,c,s)$. The random oracles $G$ and $H$ are independent. On a failed re-encryption check, classical implicit rejection uses a secret fallback message in $H$. Quantum explicit rejection returns a failure symbol. Quantum hash queries may be in superposition. Challenges and decapsulations stay classical.
+For a public key $pk$, the sender samples a message $m$ and salt $s$ independently and uniformly. It encrypts $m$ using coins $G(pk,m,s)$, sends the ciphertext and salt $(c,s)$, and derives the key $H(pk,m,c,s)$. The random oracles $G$ and $H$ are independent. On a failed re-encryption check, classical implicit rejection uses a secret fallback message in $H$. Explicit rejection returns $\bot$ in both the classical and quantum games. Quantum hash queries may be in superposition. Challenges and decapsulations stay classical.
 
 ## Printed and verified bounds
 
@@ -18,6 +18,22 @@ With $n_u$ users and $n_c$ challenges per user, there are $N=n_u n_c$ challenge 
 | [Theorem 8](../FrodoSecurity/SecurityProofs/GHS/Printed.lean) · Classical decapsulation | An [earlier decapsulation](../FrodoSecurity/SecurityProofs/GHS/EarlierDecapsulation.lean) can match a future challenge. The [first accepted guess](../FrodoSecurity/SecurityProofs/GHS/SelectedError.lean) can favor decryption errors. A different solver proves the printed inequality and may need more queries. Lean also gives a bound at the original cap. |
 
 Theorems 1 and 3 serve as comparisons. This development does not prove the general Theorem 11. Pages 2–5 of the summary give the full inequalities and resource conditions.
+
+## Classical explicit rejection
+
+The “Explicit + select” row on page 1 and the formula on page 4 cover failed decapsulation returning $\bot$. The [game](../FrodoSecurity/Selector/ExplicitExperiment.lean) uses the existing classical query interface. A [legal attack](../FrodoSecurity/Selector/ExplicitTotal.lean) returns a guess on every path and requests at most $n_c$ challenges per user. A previous challenge is refused only for its issuing user. Refusal and rejection both return the same failure symbol.
+
+Let $q_G,q_H,q_D$ cap calls to $G,H$ and decapsulation. The [simulator](../FrodoSecurity/Selector/ExplicitCompiler.lean) logs public $G$ answers. On an allowed query it returns the key for the first matching encryption under the supplied public key and salt, or $\bot$ on a miss. It makes at most $q_G$ calls to $G$, $q_H+q_D$ to $H$ and zero external decapsulations. The Lean implementation searches a list, so the running time of the PKE test must include this work.
+
+Let $\varepsilon$ bound the probability of any particular ciphertext for a fixed public key and message over fresh coins. Let $\kappa$ be the probability of duplicate public keys. Write $\delta_G$ for the decryption error of the user selected by a uniformly chosen public $G$ slot on the simulated path. The [comparison](../FrodoSecurity/Selector/ExplicitCCA.lean) gives
+
+$$
+I_{\rm explicit}(A)\le I_{\rm passive}(B)+q_G\delta_G+q_D\varepsilon+\kappa .
+$$
+
+For distinct keys, an entry first used by a challenge can match only that user's forbidden ciphertext. A legal, valid miss must therefore guess an unseen entry. The [proof](../FrodoSecurity/Selector/ExplicitCoupling.lean) charges this event at the time of the miss and continues on the simulated answer. This also covers a decapsulation that will match a future challenge. The comparison has no correctness term proportional to $N$.
+
+The [composition with IND-CPA](../FrodoSecurity/Selector/ExplicitCCA.lean) uses one multi-target PKE test. It retains the passive reduction's separate correctness and collision charges. The [fresh FrodoPKE bound](../FrodoSecurity/Selector/ExplicitFrodo.lean) prices both public selectors with their own one-column tests. See [the two selector rates](SELECTOR.md#classical-explicit-rejection) for the assumptions. The extension covers fresh sampler words and classical decapsulation queries.
 
 ## What improves for multiple targets?
 
@@ -46,4 +62,4 @@ xelatex -no-shell-escape -halt-on-error GHS25.tex
 python3 -B check_pdf.py
 ~~~
 
-[check_tables.py](check_tables.py) recomputes all 90 table entries. [draw_plot.py](draw_plot.py) regenerates the chart with ReportLab. Set `PLEX_FONT_DIR` to the directory containing the regular and bold IBM Plex Sans fonts to match the supplied chart. The [parameter calculator](example.py) supports fresh and shared expansion. Run `python3 -B example.py --help` for the query budgets.
+[check_tables.py](check_tables.py) recomputes all 99 table entries. [draw_plot.py](draw_plot.py) regenerates the chart with ReportLab. Set `PLEX_FONT_DIR` to the directory containing the regular and bold IBM Plex Sans fonts to match the supplied chart. The [parameter calculator](example.py) supports fresh and shared expansion. Run `python3 -B example.py --help` for the query budgets.

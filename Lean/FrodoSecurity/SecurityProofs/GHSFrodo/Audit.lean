@@ -170,7 +170,7 @@ run_cmd do
       #[`setup_public, `cipher_formula],
       #[]),
     (`Spread,
-      #[`spreadOn],
+      #[`spreadAll, `spreadOn],
       #[`injective_bound, `mixture_bound, `repeated_bound, `row_bound, `body_inj, `uniform_hit]),
     (`Tape,
       #[`tape_projection, `independent_keys],
@@ -229,7 +229,7 @@ run_cmd do
         unless found.contains (mdl, n, priv) do
           throwError "Expected theorem {n} in {mdl} (private = {priv})"
       if priv then nPrivate := nPrivate + names.size else nPublic := nPublic + names.size
-  unless inventory.size == 49 && nPublic == 130 && nPrivate == 95 do
+  unless inventory.size == 49 && nPublic == 131 && nPrivate == 95 do
     throwError "The GHSFrodo theorem inventory is incomplete"
   logInfo m!"Verified {nPublic} public and {nPrivate} private source theorem names in {inventory.size} modules."
   logInfo m!"Audited {checked} GHSFrodo declarations including {theorems} theorems, plus {support} support declarations."

@@ -15,7 +15,7 @@ ids = 'summary five six seven eight findings sel'.split()
 targets=reader.named_destinations
 for n, name in enumerate(ids):
     assert reader.get_destination_page_number(targets[name])==n,(n,name)
-for name,number in dict(selectioncost=6,event=6).items():
+for name,number in dict(selectioncost=6,event=6,explicit=4).items():
     assert reader.get_destination_page_number(targets[name])==number-1, name
 links=0
 external=set()
@@ -66,10 +66,12 @@ with localcontext() as ctx:
     ctx.Emin=-40000000
     check()
     baseline=list(PAGE_ONE.values())
-    first=[v.replace('-','—') for i in [0,1,2,7,3,4,5,6,8,9] for v in baseline[i].split()]
+    first=[v.replace('-','—') for i in [0,1,2,7,10,3,4,5,6,8,9] for v in baseline[i].split()]
     count=compare(cells(field(txt[0],'Model','Public selection.')),first)
-assert count==90
-print('All 90 rendered loss entries on page 1 match the formulas.')
+assert count==99
+assert "Explicit + select" in txt[0]
+assert "Classical explicit rejection" in txt[3]
+print('All 99 rendered loss entries on page 1 match the formulas.')
 
 # Verify the series labels, values, profile assignments and positions of all 12 points.
 from Correctness.correctness import DATA

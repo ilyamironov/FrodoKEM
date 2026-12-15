@@ -91,15 +91,14 @@ private theorem uniform_hit {A B : Type} [Fintype A] [Nonempty A] (f : A → B) 
     Finset.sum_const, nsmul_eq_mul, ENNReal.toReal_mul, ENNReal.toReal_inv,
     ENNReal.toReal_natCast, div_eq_mul_inv]
 
-/-- For any user and any message, the tallest ciphertext atom is at most
+/-- For every public key and message, the tallest ciphertext atom is at most
 the single-coefficient cap raised to the number of fresh error entries. -/
-theorem spreadOn {M W : Type} [Fintype W] [Nonempty W] (n u : ℕ)
+theorem spreadAll {M W : Type} [Fintype W] [Nonempty W] (n : ℕ)
     (sample : W → Residue d) (encode : M → Mat d 8 8) (decode : Mat d 8 8 → M)
     (p : ℝ) (bound : ∀ x, (((PMF.uniformOfFintype W).map sample) x).toReal ≤ p) :
-    GHS5.SpreadOn (scheme n sample encode decode) (setup sample n u) (p ^ (8 * (n + 8))) := by
-  intro ks _ i m ct
+    ∀ X, GHS5.Spread (scheme n sample encode decode) X (p ^ (8 * (n + 8))) := by
+  intro X m ct
   rw [← uniform_hit]
-  let X := GHS5.pub ks i
   let χ := (PMF.uniformOfFintype W).map sample
   have pos : 0 ≤ p := ENNReal.toReal_nonneg.trans (bound 0)
   have eq : (PMF.uniformOfFintype (Coins W n)).map (encrypt sample encode X m) =
@@ -110,6 +109,12 @@ theorem spreadOn {M W : Type} [Fintype W] [Nonempty W] (n u : ℕ)
   rw [eq, Nat.mul_comm 8, pow_mul]
   exact injective_bound _ _ (body_inj (encode m)) _ (pow_nonneg (pow_nonneg pos _) _)
     (repeated_bound _ _ (row_bound χ X p bound) 8) ct
+
+theorem spreadOn {M W : Type} [Fintype W] [Nonempty W] (n u : ℕ)
+    (sample : W → Residue d) (encode : M → Mat d 8 8) (decode : Mat d 8 8 → M)
+    (p : ℝ) (bound : ∀ x, (((PMF.uniformOfFintype W).map sample) x).toReal ≤ p) :
+    GHS5.SpreadOn (scheme n sample encode decode) (setup sample n u) (p ^ (8 * (n + 8))) :=
+  fun ks _ i => spreadAll n sample encode decode p bound (GHS5.pub ks i)
 
 end
 end Frodo.Security.GHSFrodo

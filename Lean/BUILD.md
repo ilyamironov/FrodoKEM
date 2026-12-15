@@ -22,7 +22,7 @@ Run these commands from the checkout root as needed.
 | --- | --- |
 | `sh Lean/FactoredFrodo/check.sh` | Algorithm and byte-level refinement, C extraction checks and test vectors |
 | `sh Lean/GHS25/check.sh --cache` | Classical and quantum GHS25 proofs, both kernel replays and numerical tests |
-| `sh Lean/GHS25/check-selector.sh --cache` | Public selection and shared expansion, including the one-key filter |
+| `sh Lean/GHS25/check-selector.sh --cache` | Classical explicit rejection, public selection and shared expansion, including the one-key filter |
 | `(cd Lean/FrodoSecurity && lake build)` | The default targets `FrodoSecurityClaims` and `Selector` |
 | `(cd Lean/FrodoSecurity && python3 -B Tests/review_dependencies.py --inventory)` | Compare the source trees, audit inventories and selector replay manifest without building Lean |
 

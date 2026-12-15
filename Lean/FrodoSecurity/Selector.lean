@@ -38,6 +38,21 @@ import Selector.Column
 import Selector.Concrete
 import Selector.Decode
 import Selector.Envelope
+import Selector.ExplicitAverage
+import Selector.ExplicitBridge
+import Selector.ExplicitCCA
+import Selector.ExplicitCharge
+import Selector.ExplicitCompiler
+import Selector.ExplicitCoupling
+import Selector.ExplicitExperiment
+import Selector.ExplicitFrodo
+import Selector.ExplicitGame
+import Selector.ExplicitInvariant
+import Selector.ExplicitROM
+import Selector.ExplicitSelection
+import Selector.ExplicitStep
+import Selector.ExplicitTotal
+import Selector.ExplicitVisits
 import Selector.FilterBias
 import Selector.Final
 import Selector.ForkCache
@@ -116,6 +131,12 @@ run_cmd do
 #print axioms GHS25.Selector.SeedPrefix.selectedRate_bound
 #print axioms Frodo.Security.GHSFrodo.seeded_selector_bound
 #print axioms Frodo.Security.GHSFrodo.seeded_frodo_selector
+#print axioms Frodo.Security.GHS.ClassicalExplicit.passive_budget
+#print axioms Frodo.Security.GHS.ClassicalExplicit.passive_eq
+#print axioms Frodo.Security.GHS.ClassicalExplicit.to_passive
+#print axioms Frodo.Security.GHS.ClassicalExplicit.to_indCPA
+#print axioms Frodo.Security.GHS.ClassicalExplicit.selectionError_le_worst
+#print axioms Frodo.Security.GHSFrodo.explicit_fresh_selector
 #print axioms Frodo.Security.GHS.Theorem8.direct_selected
 #print axioms Frodo.Security.GHSFrodo.classical_fresh_selector
 #print axioms Frodo.Security.GHSFrodo.classical_seeded_selector
