@@ -201,6 +201,8 @@ variable {d n u c : ℕ} [NeZero u] [NeZero c] {W I M R S K Z : Type}
   [Fintype R] [Nonempty R] [Fintype S] [Nonempty S] [Fintype K] [Nonempty K]
   [Fintype Z] [Nonempty Z] [LinearOrder (Design d n × M × S)]
 
+/-- The budget b covers one complete monitor. It is independent of the
+query budget used to establish the mean selected failure rate. -/
 theorem seeded_selected_cca_to_lwe (sample : W → Residue d)
     (encode : M → Mat d 8 8) (decode : Mat d 8 8 → M)
     (A : Table W I R n → GHS5.Adversary u c (Design d n) M R (Body d n) S K Z)
@@ -216,17 +218,15 @@ theorem seeded_selected_cca_to_lwe (sample : W → Residue d)
     let ps := familySchedule A g h D
       let E := fun T => Compile.online (P T).enc (A T).screen.toCPA ps
       ∀ (L : ℕ) (pos : 0 < L) (_ : 4*(g+h+D) ≤ L^2)
-      (qXOF : ℕ) (_ : CountedMonitor (fun T => (P T).enc) E qXOF g) (amp : Bool),
+      (b : ℕ) (_ : onePass (fun T => (P T).enc) E b) (amp : Bool),
       mean (fun T => cca (P T) (keys T) z (A T) false) ≤
-        seedPrice sample encode (fun T => (P T).enc) E (g+h+D) L pos amp (qXOF + 2*g) +
+        seedPrice sample encode (fun T => (P T).enc) E (g+h+D) L pos amp b +
         failurePrice g D δ ε (tau u c S) + jointPrice ε g D (tau u c S) +
         ((u.choose 2 : ℝ) / Fintype.card (Mat d n n)) / 2 +
         (u * ((Fintype.card R).choose 2 : ℝ) * p^(8*(n+8))) / 2 := by
   intro P keys ε
   have all := screened_selection_event P A g h D cap fit large
-  intro ps E L pos size qXOF source amp
-  let b := qXOF + 2*g
-  have access := onePass_of_counted source
+  intro ps E L pos size b access amp
   let m := method L pos amp
   let enc := fun T => (P T).enc
   have det := seed_detect sample encode enc E m (2*(g+h+D))

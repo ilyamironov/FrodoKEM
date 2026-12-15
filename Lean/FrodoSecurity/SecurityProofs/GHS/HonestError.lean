@@ -73,7 +73,7 @@ theorem honestError_le (P : STU.Base PK SK C M R) (total : probFailure P.keygen 
 
 theorem honestError_le_one (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0) :
     honestError P total ≤ 1 := by
-  letI := STChallenge.finiteSampler R
+  let := STChallenge.finiteSampler R
   exact (honestError_le P total).trans ((ENNReal.toReal_mono ENNReal.one_ne_top
     (STSecret.oneKeyFailure_le_one P total)).trans_eq ENNReal.toReal_one)
 

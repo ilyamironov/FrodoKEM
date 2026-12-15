@@ -23,12 +23,6 @@ set_option maxHeartbeats 400000
 set_option maxRecDepth 5000
 set_option synthInstance.maxSize 5000
 
-private instance finiteBytes (n : ℕ) : Fintype (Frodo.Ietf.Bytes n) :=
-  Fintype.ofEquiv _ (SeededEncryption.bytesEquiv n)
-
-private instance finiteSymbols (p : Profile) : Fintype (Symbols p) :=
-  inferInstanceAs (Fintype (Fin 8 → Fin 8 → ZMod (2^symbolBits p)))
-
 private theorem failure_mean {Y : Type} [Fintype Y] [DecidableEq Y] (μ : PMF Y) (m : Y) :
     (μ.toOuterMeasure {y | y ≠ m}).toReal =
     mean μ (fun y => if y = m then (0:ℝ) else 1) := by

@@ -1,8 +1,8 @@
-"""Recompute all certified endpoints and the 63 displayed loss entries."""
+"""Recompute all certified endpoints and the 63 baseline entries."""
 from decimal import Decimal
 from correctness import DATA, USERS, certificate
 from lower import EXPONENTS, lower_bound
-from selector import PARAMS, WIDE_CAP, WIDE_EXPONENTS, selector, planted
+from selector import PARAMS, WIDE_CAP, WIDE_EXPONENTS, selector, planted, classical_planted
 from comparison import PROFILES, CASES, display, losses, print_table
 
 
@@ -31,7 +31,12 @@ def check():
         if den != scale or not coefficient <= narrow <= wide:
             raise ArithmeticError("Invalid seeded correction")
 
-        print(f"Frodo-{n}: verified both endpoints and the fresh and two seeded selector coefficients", flush=True)
+        classical = [classical_planted(n, scale, fresh, coefficient, cap)
+                     for cap in (2**64, WIDE_CAP)]
+        if not (coefficient <= classical[0] <= classical[1] <= wide and classical[0] <= narrow):
+            raise ArithmeticError("Invalid classical correction")
+        print(f"Frodo-{n}: verified both endpoints, fresh, coherent and classical selector rates "
+              "at both budgets", flush=True)
     if CASES != ((1, 1), (1, 2**64), (USERS, 2**64)):
         raise ArithmeticError("Unexpected columns")
     rows = [

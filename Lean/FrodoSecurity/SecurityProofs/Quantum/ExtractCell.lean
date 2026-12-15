@@ -22,18 +22,13 @@ def flat (Y : Type) [Fintype Y] : Cell Y :=
 
 def axis (Y : Type) [Fintype Y] : Cell Y := empty Y - flat Y
 
-omit [Nonempty Y] in
-private theorem weight_sq : ‖(((Real.sqrt (Fintype.card Y:ℝ))⁻¹ : ℝ):ℂ)‖^2 =
-    (Fintype.card Y:ℝ)⁻¹ := by
-  rw [Complex.norm_real,Real.norm_eq_abs,sq_abs,inv_pow,Real.sq_sqrt (Nat.cast_nonneg _)]
-
 theorem axis_sq : ‖axis Y‖^2=2 := by
   rw [PiLp.norm_sq_eq_of_L2 (fun _ : Option Y => ℂ),Fintype.sum_option]
   have hn : (axis Y) none = 1 := by simp [axis,empty,flat]
   have hs (y : Y) : (axis Y) (some y) = -(((Real.sqrt (Fintype.card Y:ℝ))⁻¹ : ℝ):ℂ) := by
     simp [axis,empty,flat]
   have pos : (Fintype.card Y:ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
-  norm_num [hn,hs,weight_sq,pos]
+  norm_num [hn,hs,pos]
 
 /-- The compressed-oracle cell unitary, a Householder reflection. -/
 def decompress (Y : Type) [Fintype Y] : Unitary (Option Y) :=
@@ -97,9 +92,9 @@ theorem project_axis_sq (S : Finset Y) :
   rw [PiLp.norm_sq_eq_of_L2 (fun _ : Option Y => ℂ),Fintype.sum_option]
   have one (y : Y) : ‖(project S (axis Y)) (some y)‖^2 =
       if y ∈ S then (Fintype.card Y:ℝ)⁻¹ else 0 := by
-    by_cases hy : y∈S <;> simp [axis,empty,flat,project,hy,weight_sq]
+    by_cases hy : y∈S <;> simp [axis,empty,flat,project,hy]
   simp only [one]
-  simp [project,←Finset.sum_filter,div_eq_mul_inv]
+  simp [project,div_eq_mul_inv]
 
 /-- Local commutator before extending by identity on the other registers. -/
 theorem cell_commutator (S : Finset Y) (v : Cell Y) :

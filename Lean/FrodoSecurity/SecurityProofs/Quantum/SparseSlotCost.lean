@@ -19,8 +19,6 @@ abbrev routingCost (q a b : ℕ) :=
 private theorem card_table (q a b : ℕ) : Fintype.card (TableBits q a b) = q*slotWidth a b := by
   simp only [TableBits,Slot,Val,slotWidth,Fintype.card_prod,Fintype.card_sum,Fintype.card_unit,Fintype.card_fin]; ring
 
-private theorem card_val (b : ℕ) : Fintype.card (Val b)=b+1 := by simp [Val,Nat.add_comm]
-
 theorem routing_bound (q a b : ℕ) : routingCost q a b≤routeBudget q a b := by
   have general := storeCircuit_size q q a b
   have lookup := lookupCircuit_size q a b
@@ -30,7 +28,7 @@ theorem routing_bound (q a b : ℕ) : routingCost q a b≤routeBudget q a b := b
     · simp only [Finset.sum_const,Finset.card_univ,card_table,nsmul_eq_mul,Nat.cast_id]
     · exact (storeBit_size _ _ p.2 (fun _=>rfl) (fun _=>rfl) p.1 _ (readWire_zero q a b)).trans (Nat.mul_le_mul_right _ p.1.isLt)
   simp only [routingCost,layer_cost,routeBudget,Net.size,Fintype.sum_sum_type,PartBits,Fintype.card_sum,
-    card_table,card_val,splitFormula,mergeFormula]
+    card_table,splitFormula,mergeFormula]
   change (∑ k, (lookupBit (keyWire q a b) k q (readWire q a b)).size) ≤ _ at lookup
   change (∑ p : TableBits q a b, (storeBit (keyWire q a b) (valWire q a b) p.2 p.1 (readWire q a b)).size)
       ≤ (q*slotWidth a b)*(q*(2*a+10)) at general
@@ -118,7 +116,7 @@ theorem profile_routing (p : Profile) (q : ℕ) :
         (fun _=>false,Sum.elim (value data (decode r x)) (packed (q+1) addr data (write r x none))) ∧
       (move (wires (addr.encode x))).symm (fun _=>false,Sum.elim (value data o) (packed (q+1) addr data (write r x none))) =
         (packed (q+1) addr data (write r x o),fun _=>false) := by
-  letI := profileOrder p
+  let := profileOrder p
   exact ⟨packed_injective (profileAddress p) (profileValue_injective p),routing_bound ..,
     fun r x o cap => ⟨move_correct _ _ x r (by omega),reverse_correct _ _ x r o (by omega)⟩⟩
 

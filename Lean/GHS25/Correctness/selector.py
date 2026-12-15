@@ -94,6 +94,29 @@ def planted(n, scale, fresh, coefficient, key_queries=2**64):
     return result
 
 
+def classical_planted(n, scale, fresh, coefficient, key_queries, challenges=2**64, q=2**65):
+    """Certify the classical zero-gap rate on the same integer scale.
+
+    The tagged lookup cap is separate from q, the joint public hash cap.
+    Use delta_1 <= 2^(-floor(a/10)). For the two stated budgets this
+    conservative input still certifies the fresh three-decimal exponent.
+    """
+    if min(key_queries, challenges, q) < 0:
+        raise ValueError("Negative lookup or challenge count")
+    k, a = DATA[n][:2]
+    I = R = 1 << (2*k)
+    L_enc = min(R, key_queries + USERS*challenges + q)
+    keys = up(fresh*(comb(USERS, 2) + key_queries*USERS), I)
+    denom = R << (a//10)
+    linear = up(L_enc*USERS*scale, denom)
+    root = isqrt(USERS*scale**2 // denom) + 1
+    result = coefficient + keys + min(linear, root)
+    if key_queries <= WIDE_CAP and challenges <= 2**64 and q <= 2**65:
+        if (result**1000 << PARAMS[n][-1]) >= scale**1000:
+            raise ArithmeticError(f"Frodo-{n} failed the classical exponent check")
+    return result
+
+
 if __name__ == '__main__':
     for n in DATA:
         scale, bound = selector(n)

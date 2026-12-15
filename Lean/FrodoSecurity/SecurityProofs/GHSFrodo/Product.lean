@@ -1,4 +1,5 @@
 import SecurityProofs.Shared.Hybrid
+import SecurityProofs.Shared.PMFLaws
 import Mathlib.Logic.Equiv.Prod
 
 /-! Draw each user's public key and its conditional ciphertext randomness
@@ -45,15 +46,8 @@ including the cases with no users or no queries. -/
 theorem flat_slots {R : Type} [Fintype R] [Nonempty R] (u c : ℕ) :
     (PMF.uniformOfFintype (Fin u × Fin c → R)).map (fun f i j => f (i,j)) =
       Hybrid.inds u (fun _ => Hybrid.inds c (fun _ => PMF.uniformOfFintype R)) := by
-  classical
   simp only [Hybrid.inds_uniform]
-  let e := Equiv.curry (Fin u) (Fin c) R
-  change (PMF.uniformOfFintype _).map e = PMF.uniformOfFintype _
-  ext x
-  rw [PMF.map_apply, tsum_eq_single (e.symm x)]
-  · simp [PMF.uniformOfFintype_apply, Fintype.card_congr e]
-  · intro a ha
-    exact ite_eq_right fun h => ha (e.injective (by simp [← h]))
+  exact PMFLaws.uniform_map_equiv (Equiv.curry (Fin u) (Fin c) R)
 
 /-- Process each slot's coins using the corresponding user's public key. -/
 theorem flat_slots_map {R β : Type} [Fintype R] [Nonempty R] (u c : ℕ) (F : Fin u → R → β) :

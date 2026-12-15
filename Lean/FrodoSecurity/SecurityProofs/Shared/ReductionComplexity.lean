@@ -164,21 +164,21 @@ private theorem flat_fun_resample (x : α) (f : (α → β) → β → PMF Z) :
       (fun _ _ => Finset.mem_univ _)]
     apply Finset.sum_congr rfl; intro H₀ _
     by_cases hH₀ : H₀ x = y
-    · rw [if_pos hH₀]
+    · rw [ite_eq_left hH₀]
       have hcongr : ∑ H ∈ Finset.univ.filter (fun H : α → β => Function.update H x y = H₀),
           (Fintype.card (α → β) : ℝ≥0∞)⁻¹ * f (Function.update H x y) y z =
           ∑ _H ∈ Finset.univ.filter (fun H : α → β => Function.update H x y = H₀),
           (Fintype.card (α → β) : ℝ≥0∞)⁻¹ * f H₀ y z :=
         Finset.sum_congr rfl fun H hH => by rw [(Finset.mem_filter.mp hH).2]
       rw [hcongr, Finset.sum_const, hcard H₀ hH₀, nsmul_eq_mul]; ring
-    · rw [if_neg hH₀, mul_zero]
+    · rw [ite_eq_right hH₀, mul_zero]
       have hemp : Finset.univ.filter (fun H : α → β => Function.update H x y = H₀) = ∅ := by
         ext H; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]
         intro h; exact hH₀ (by have := congrFun h x; simpa using this.symm)
       rw [hemp, Finset.sum_empty]
   rw [hbij]
   simp_rw [← ENNReal.tsum_mul_left]
-  rw [ENNReal.tsum_comm]
+  rw [tsum_comm]
   apply tsum_congr; intro H
   rw [tsum_eq_single (H x) (fun y hy => by simp [Ne.symm hy])]
   simp only [↓reduceIte]
@@ -191,25 +191,6 @@ private theorem flat_fun_resample (x : α) (f : (α → β) → β → PMF Z) :
         = ((Fintype.card β : ℝ≥0∞)⁻¹ * (Fintype.card β : ℝ≥0∞)) * ((Fintype.card (α → β) : ℝ≥0∞)⁻¹ * f H (H x) z) := by ring
       _ = (Fintype.card (α → β) : ℝ≥0∞)⁻¹ * f H (H x) z := by rw [ENNReal.inv_mul_cancel hne0 hneT, one_mul]
   exact hsimp.symm
-
-/-- Updating `H` at a key `x` already in `cache` does not change `overlay cache H`. -/
-private theorem overlay_update_mem {cache : List (α × β)} {x : α} (hmem : (listGet cache x).isSome)
-    (H : α → β) (y : β) : overlay cache (Function.update H x y) = overlay cache H := by
-  funext z
-  by_cases hz : z = x
-  · subst hz; unfold overlay
-    cases h : listGet cache z with
-    | none => simp [h] at hmem
-    | some v => simp
-  · simp [overlay, Function.update_of_ne hz]
-
-/-- Updating `overlay cache H` at a missing key `x` matches prepending `(x, y)` to `cache`. -/
-private theorem overlay_cons (cache : List (α × β)) (x : α) (y : β) (H : α → β) :
-    overlay ((x, y) :: cache) H = Function.update (overlay cache H) x y := by
-  funext z
-  by_cases hz : z = x
-  · subst hz; simp [overlay, listGet_cons_self]
-  · simp [overlay, listGet_cons_ne _ _ (Ne.symm hz), Function.update_of_ne hz]
 
 /-- Exact distributional equivalence between lazy finite-association-list execution and eager
 full-table execution (for any initial cache and comparison accumulator). -/

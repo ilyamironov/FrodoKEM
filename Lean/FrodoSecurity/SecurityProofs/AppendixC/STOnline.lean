@@ -14,16 +14,11 @@ def put (s : Tape u c M) (j : Fin u) (q : Fin c) (m : M) : Tape u c M :=
 def merge (st : Counter u c) (past future : Tape u c M) : Tape u c M :=
   fun j q => if q.val < (st.entries j).length then past j q else future j q
 
-private theorem swap_twice (t : Tape u c M) (j : Fin u) (q : Fin c) (m : M) :
-    put (put t j q m) j q (t j q) = t := by
-  ext i s
-  by_cases hi : i = j <;> by_cases hs : s = q <;> simp_all [put, Function.update]
-
 private def swap (j : Fin u) (q : Fin c) : (Tape u c M × M) ≃ (Tape u c M × M) where
   toFun z := (put z.1 j q z.2, z.1 j q)
   invFun z := (put z.1 j q z.2, z.1 j q)
-  left_inv := by rintro ⟨t,m⟩; simp [swap_twice, put]
-  right_inv := by rintro ⟨t,m⟩; simp [swap_twice, put]
+  left_inv := by rintro ⟨t,m⟩; simp [put]
+  right_inv := by rintro ⟨t,m⟩; simp [put]
 
 theorem merge_step (st : Counter u c) (past future : Tape u c M)
     (j : Fin u) (room : (st.entries j).length < c) (m : M) :
@@ -59,8 +54,8 @@ theorem refresh (j : Fin u) (q : Fin c) (f : M → Tape u c M → ProbComp α) (
     probOutput (Games.uniform (Tape u c M) >>= fun t => f (t j q) t) a =
     probOutput (Games.uniform M >>= fun m => Games.uniform (Tape u c M) >>= fun t => f m (put t j q m)) a := by
   classical
-  letI := finiteSampler (Tape u c M)
-  letI := finiteSampler M
+  let := finiteSampler (Tape u c M)
+  let := finiteSampler M
   apply (ENNReal.toReal_eq_toReal_iff' probOutput_ne_top probOutput_ne_top).mp
   change (probOutput (($ᵗ (Tape u c M)) >>= _) a).toReal =
     (probOutput (($ᵗ M) >>= fun m => ($ᵗ (Tape u c M)) >>= _) a).toReal
@@ -120,7 +115,7 @@ private theorem frozen_chal (P : Games.PKE H PK SK C M) (pub : Fin u → PK) (j 
         frozen P pub (k z.1) (st.record j () room) t z.2) := by
   unfold frozen
   change (closeAt (if room : _ then _ else _) cache >>= _) = _
-  rw [dif_pos room, close_bind, bind_assoc]
+  rw [dite_eq_left room, close_bind, bind_assoc]
   rfl
 
 omit [Fintype M] [Nonempty M] in
@@ -131,7 +126,7 @@ private theorem frozen_over (P : Games.PKE H PK SK C M) (pub : Fin u → PK) (j 
       failure := by
   unfold frozen
   change (closeAt (if room : _ then _ else failure) cache >>= _) = _
-  rw [dif_neg full]
+  rw [dite_eq_right full]
   simp [closeAt]
 
 private theorem const_draw {T : Type} [Fintype T] [Nonempty T] (p : ProbComp α) (a : α) :
@@ -176,7 +171,7 @@ theorem replay (P : Games.PKE H PK SK C M) (pub : Fin u → PK) (atk : OWBody H 
             (Games.uniform M >>= fun m => closeAt (P.enc (pub x) m) cache >>= fun z =>
               online P pub (k z.1) (st.record x () room) (put past x q m) z.2) := by
           change (if room' : (st.entries x).length < c then _ else _) = _
-          rw [dif_pos room]
+          rw [dite_eq_left room]
           rfl
         rw [hon]
         have hstep (t : Tape u c M) :
@@ -203,7 +198,7 @@ theorem replay (P : Games.PKE H PK SK C M) (pub : Fin u → PK) (atk : OWBody H 
       · have hon : online P pub (liftM (query (spec := PublicOracles H ++ₒ OWSpec u C) (.inr ()) x) >>= k : OracleComp (PublicOracles H ++ₒ OWSpec u C) (Fin u × M)) st past cache =
             failure := by
           change (if room' : (st.entries x).length < c then _ else _) = _
-          rw [dif_neg room]
+          rw [dite_eq_right room]
         rw [hon]
         trans probOutput (Games.uniform (Tape u c M) >>= fun _ => (failure : ProbComp Bool)) out
         · apply ProbCompLaws.output_bind_congr; intro t
@@ -221,7 +216,7 @@ theorem real_online (P : Games.PKE H PK SK C M) (A : (Fin u → PK) → OWBody H
     (initial : M) (out : Bool) : probOutput (runROM (branch (cap := c) P A initial true)) out =
     probOutput (game P A initial c) out := by
   classical
-  simp only [branch, game, rom_eq, close_bind, close_pure, close_coin, bind_assoc, pure_bind, if_true]
+  simp only [branch, game, rom_eq, close_bind, close_pure, close_coin, bind_assoc, pure_bind, ite_true]
   apply ProbCompLaws.output_bind_congr
   intro z
   let pub := fun j => (z.1 j).1

@@ -75,19 +75,6 @@ private theorem fix_coins (p : Profile) (T : NoiseTape.Tables p) (d : ProbComp X
     erw [simulateQ_query_bind]
     exact congrArg _ (funext ih)
 
-private theorem fix_hash (p : Profile) (T : NoiseTape.Tables p) (i : HashIndex) (x : List Bool) :
-    fixPublic p T (hash p i x) = hquery i x := by
-  cases i <;> exact simulateQ_query _ _
-
-private theorem fix_row (p : Profile) (T : NoiseTape.Tables p) (d : Domain) (s : Seed p) :
-    fixPublic p T (row p d s) = pure (T d s) := simulateQ_query _ _
-
-private theorem fix_key (p : Profile) (T : NoiseTape.Tables p) (s : Seed p) :
-    fixPublic p T (row p .key s) = pure (T .key s) := fix_row p T .key s
-
-private theorem fix_enc (p : Profile) (T : NoiseTape.Tables p) (s : Seed p) :
-    fixPublic p T (row p .enc s) = pure (T .enc s) := fix_row p T .enc s
-
 private theorem lift_bind (p : Profile) (d : ProbComp X) (f : X → ProbComp Y) :
     (liftM (d >>= f) : PublicComp (Hash p) Y) = (liftM d >>= fun x => liftM (f x)) :=
   OracleComp.liftComp_bind _ _ _
@@ -98,7 +85,7 @@ private theorem lift_pure (p : Profile) (x : X) :
 theorem fixed_keygen (p : Profile) (base : Primitives) (T : NoiseTape.Tables p) :
     fixPublic p T (K p base).keygen = (saltedFO (Figure5CoeffPKE.frozen p base T) (wire p)).keygen := by
   simp only [K,saltedFO,sfoKeyAt,Figure5CoeffPKE.frozen,lift_bind,bind_assoc,
-    fix_bind,fix_coins,fix_hash,fix_key,fix_enc,fix_pure,lift_pure,pure_bind]
+    fix_bind,fix_coins,fix_pure,lift_pure,pure_bind]
   apply congrArg _
   funext ⟨r,z⟩
   rfl
@@ -106,7 +93,7 @@ theorem fixed_keygen (p : Profile) (base : Primitives) (T : NoiseTape.Tables p) 
 theorem fixed_encaps (p : Profile) (base : Primitives) (T : NoiseTape.Tables p) (pk : Pub p) :
     fixPublic p T ((K p base).encaps pk) =
       (saltedFO (Figure5CoeffPKE.frozen p base T) (wire p)).encaps pk := by
-  simp only [K,saltedFO,sfoEncAt,Figure5CoeffPKE.frozen,fix_bind,fix_coins,fix_hash,fix_key,fix_enc,fix_pure,pure_bind]
+  simp only [K,saltedFO,sfoEncAt,Figure5CoeffPKE.frozen,fix_bind,fix_coins,fix_pure]
   apply congrArg _; funext msg
   apply congrArg _; funext salt
   apply congrArg _; funext d
@@ -117,7 +104,7 @@ theorem fixed_decaps (p : Profile) (base : Primitives) (T : NoiseTape.Tables p)
     (sk : Secret p) (ct : Body p × Salt p) :
     fixPublic p T ((K p base).decaps sk ct) =
       (saltedFO (Figure5CoeffPKE.frozen p base T) (wire p)).decaps sk ct := by
-  simp only [K,saltedFO,sfoDecAt,Figure5CoeffPKE.frozen,fix_bind,fix_hash,fix_key,fix_enc,fix_pure,pure_bind]
+  simp only [K,saltedFO,sfoDecAt,Figure5CoeffPKE.frozen,fix_bind,fix_pure]
   apply congrArg _
   funext ⟨r,k⟩
   rfl

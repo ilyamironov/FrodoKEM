@@ -8,7 +8,8 @@ import SecurityProofs.GHSFrodo.SeedMonitor
 A naked function from tables to adversaries can encode an entire table
 in a supposedly free gate. The hypothesis below supplies a uniform
 instruction sequence. It contains no bound on the number of *compiled*
-expansion queries. The two source counts are qXOF and g. Screened-out
+expansion queries. Both source counts cover the entire unamplified
+monitor, including its return traversal. Screened-out
 branches can use constant gates, and a transcript split uses the maximum
 over its children.
 -/
@@ -52,6 +53,18 @@ theorem onePass_of_counted [Nonempty I]
     (h : CountedMonitor enc E qXOF g) :
     onePass enc E (qXOF + 2*g) :=
   fun pk m ct s w => (h pk m ct s w).witness
+
+/-- One traversal uses at most qXOF direct calls and g compressed G reads.
+The monitor goes forward, applies a table-independent phase and returns.
+The counted circuit must reproduce the complete unamplified readout.
+Each compressed read costs two table calls for the reversible cache. -/
+theorem onePass_of_two_traversals [Nonempty I]
+    {enc : Budget.Table I R V → Public.Encrypt PK M R C}
+    {E : ∀ T, Online.Adversary Z J S K (enc T)} {qXOF g : ℕ}
+    (h : CountedMonitor enc E (2*qXOF) (2*g)) :
+    onePass enc E (2*(qXOF + 2*g)) := by
+  rw [Nat.mul_add]
+  exact onePass_of_counted h
 
 end
 end Frodo.Security.GHSFrodo

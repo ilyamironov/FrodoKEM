@@ -1,40 +1,56 @@
-# Auditing the FrodoKEM Lean library
+# Lean verification and code review
 
-The [annotated paper](FrodoKEM-annotated-claims.pdf) gives the current verified statements and their limitations. See [BUILD.md](BUILD.md) for the pinned toolchain and replay commands.
+[Build instructions](BUILD.md) · [FrodoKEM claims](FrodoSecurity/SECURITY-CLAIMS.md) · [GHS25 comparison](GHS25/README.md) · [Selection assumptions](GHS25/SELECTOR.md)
 
-## Declaration and dependency checks
+## Scope and results
 
-The [claims build](FrodoSecurity/FrodoSecurityClaims.lean) checks transitive axioms for the imported theorems in the `Frodo.Security` namespace. The [library-wide audit](FrodoSecurity/Tests/AuditAllDeclarations.lean) checks a module inventory across the three sibling packages, including private and generated declarations. The [selector target](FrodoSecurity/Selector.lean) has a separate audit. All three allow only `propext`, `Classical.choice` and `Quot.sound`.
+The three sibling packages contain 1,296 library modules and six test modules. The inventory includes the selector audit entry point. The [optional modern VCVio experiment](Extras/VCVio-1a771a60) uses a different upstream tree and is outside these counts.
 
-### GHS25 checks
+The [ordinary audit](FrodoSecurity/Tests/AuditAllDeclarations.lean) and [selector audit](FrodoSecurity/Selector.lean) check private and generated declarations. They permit only `propext`, `Classical.choice` and `Quot.sound` as transitive axioms. Cryptographic assumptions, simulation requirements and numerical inputs appear as hypotheses or external calculations.
 
-The following counts are from the [GHS25 replay](GHS25/check.sh) on Lean 4.36.0. The checks overlap and their counts should be read separately.
-
-| Check | Scope |
+| Check on Lean 4.36.0 | Result |
 | --- | --- |
-| [Generic reductions](FrodoSecurity/SecurityProofs/Claims/GHS.lean) | 5,041 declarations, including 2,978 theorems. The audit requires 124 named results. |
-| [FrodoPKE reductions](FrodoSecurity/SecurityProofs/GHSFrodo/Audit.lean) | 576 declarations, including 389 theorems, plus 3,130 supporting declarations. The audit requires 130 public and 95 private theorem names in 49 modules. |
-| [Kernel replay](GHS25/Replay.lean) | 5,556 distinct declarations, including 3,379 theorems, across [the 237 modules](GHS25/modules.txt). The replay excludes 75 unsafe or partial declarations, including zero theorems. |
-| [Public selector](FrodoSecurity/Selector.lean) | 1,423 declarations, including 798 theorems, in 45 modules. The audit includes private and generated declarations. |
-| [Selector replay](GHS25/check-selector.sh) | 1,419 distinct declarations, including 800 theorems, across [45 modules](GHS25/selector-modules.txt). The replay excludes six unsafe or partial declarations, including zero theorems. |
+| [Frodo security claims](FrodoSecurity/FrodoSecurityClaims.lean) | 12,268 theorems in the imported `Frodo.Security` namespace |
+| Ordinary audit | 36,328 declarations in 1,219 modules |
+| [Generic GHS25](FrodoSecurity/SecurityProofs/Claims/GHS.lean) | 5,024 declarations, including 2,966 theorems and 124 required names |
+| [FrodoPKE application](FrodoSecurity/SecurityProofs/GHSFrodo/Audit.lean) | 574 declarations, including 389 theorems, plus 3,130 supporting declarations. The audit requires 130 public and 95 private source theorem names in 49 modules. |
+| Selector audit | 1,909 declarations, including 1,084 theorems in 76 modules |
 
-The audit counts declarations attributed to the selected modules in the imported environment. Replay reads the serialized declarations, including names shared with dependencies. Both replay runs use the same Lean kernel as the build. See the [GHS25 guide](GHS25/README.md) and [selector assumptions](GHS25/SELECTOR.md) for the scope of the reductions.
+The [kernel replay](GHS25/Replay.lean) reads the serialized declarations and checks their proof terms with Lean's kernel. It reports declarations shared with imports and checks additional proof terms for the same name under fresh names. Replay excludes unsafe or partial declarations and fails if any excluded declaration is a theorem.
 
-### Dependency graph
+| Replay inventory | Modules | Distinct declarations checked | Theorems checked | Excluded | Excluded theorems |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Complete library | 1,296 | 37,763 | 22,015 | 468 | 0 |
+| [GHS25 and FrodoPKE](GHS25/modules.txt) | 237 | 5,537 | 3,367 | 75 | 0 |
+| [Selection and shared expansion](GHS25/selector-modules.txt) | 76 | 1,904 | 1,087 | 8 | 0 |
 
-The dependency exporter reads the constants used by each elaborated type and value. This includes proofs selected by typeclass inference and automation. A source check complements that graph: a tactic may mention a lemma that does not survive in a proof term, and an inferred instance may be used without a written reference. From `FrodoSecurity`, after the build:
+These checks overlap. The declaration audit uses module attribution in the imported environment. The replay uses the serialized contents of the selected modules. A generated equation theorem can occur in multiple modules, so the counts differ.
 
-```sh
-FRODO_AUDIT_DEPS_OUT=/tmp/frodo-declarations.tsv lake env lean Tests/DeclarationDependencies.lean
-python3 Tests/review_dependencies.py /tmp/frodo-declarations.tsv
-```
+## Redundancy and unused code
 
-The Python output lists conservative private-deletion candidates, not edit instructions. Check `open private`, attributes, fixtures, and generated declarations before removing one. Private lattice instances such as `test_probability`, `haarProb`, and `wrappedFinite` can be live without explicit call sites. Public theorem names, C and IETF entry points, and attested proof boundaries are not dead because they have no internal callers. Same-type fingerprints help find duplicates but do not prove semantic equivalence.
+The [dependency exporter](FrodoSecurity/Tests/DeclarationDependencies.lean) now covers all three packages, including the selector library. It found 38,229 declarations and 352,654 references between local declarations in their elaborated types and bodies. All referenced names resolved. Fourteen modules consist of imports or audit commands and contribute no declaration of their own.
 
-## Shared libraries and compatibility
+The [review script](FrodoSecurity/Tests/review_dependencies.py) checks both inventories against the source files and checks the selector replay list against the explicit imports. It looks for private definitions and theorems with neither an elaborated caller nor a source reference outside their declaration. The final scan returned no such candidates. This conservative check cannot establish that every declaration is needed. Typeclass inference, simplification, generated declarations and downstream users can all affect reachability.
 
-- `Shared/ProbCompLaws.lean` and `Shared/PMFLaws.lean` collect output-mass congruence, total-prefix elimination, independent products, and transport along equivalences. `DeferredSampling` relates its explicit finite mean to Mathlib `Finset.expect`. See [VCVIO-REUSE.md](VCVIO-REUSE.md) for the reused oracle, probability, and hardness interfaces and the differences that keep other games local.
-- `FactoredFrodo` shares row-major arithmetic and uses Lean's vector, quotient-remainder, and `Fin` results. The C extraction and IETF specifications remain independent. Its Lean package has no external library dependencies.
-- Lattice proofs share finite-block ranking, the quotient/product/remainder split, and the accepted-fiber equivalence. `Tests/LatticeBlockCompatibility.lean` checks rank order and both accept and reject branches by definitional equality. Shared measure-preserving, independence, and Fourier results come from Mathlib. `Tests/ModelCompatibility.lean` checks the noisy-learning adapters using the same secret and exact laws.
-- Quantum proofs share the finite \(\ell^2\) lift and commutator estimates. Measured and coherent query interfaces still have separate definitions; the shared algebra does not change their query budgets or adversary models.
-- Native evidence replay checks the pinned archive and applies its Lean compatibility overlay in staging. The reference C, historical evidence tarball, and solver claims are not replaced by that overlay. See the [native evidence README](FactoredFrodo/CRef_to_Lean/native-evidence/README.md) for scope and replay.
+The review removed 13 unused private lemmas and two redundant private instances. It also consolidated the following proofs.
+
+- [Auxiliary random oracles](FrodoSecurity/SecurityProofs/AppendixC/STBaseINDCache.lean) use one cache simulation. The message–salt result specializes the arbitrary-address result. The old GHS25 import path still works.
+- [Quantum union bounds](FrodoSecurity/SecurityProofs/Quantum/Union.lean) use the same scalar estimate for the circuit and the three measured-tree arguments.
+- [Reversible query plans](FrodoSecurity/SecurityProofs/GHSFrodo/QueryPlan.lean) supply the [selector](FrodoSecurity/Selector/Multiplex.lean) with the gate calculus and its realization proof. `Multiplex.Calls` and `Multiplex.Reversible` are now abbreviations. Constructors and common eliminators are re-exported. Metaprograms that refer to generated declarations by exact name should use `Frodo.Security.GHSFrodo.Reprogram`.
+- [Probability laws](FrodoSecurity/SecurityProofs/Shared/PMFLaws.lean), classical selection averages and [shifted column estimates](FrodoSecurity/Selector/Column.lean) are shared across proofs. The [one-key result](FrodoSecurity/Selector/PublicFailure.lean) supplies a filter mass bound to the same estimate as the multi-user proof.
+
+The C model and IETF specification retain independent byte-codec proofs. Their [import check](FactoredFrodo/Tests/imports.py) enforces the separation. The [lattice](FrodoSecurity/Tests/LatticeBlockCompatibility.lean) and [model](FrodoSecurity/Tests/ModelCompatibility.lean) tests check the shared interfaces. Public theorem entry points, vendored sources and [native evidence](FactoredFrodo/CRef_to_Lean/native-evidence/README.md) remain available even when no other library module refers to them.
+
+## Reproduce the dependency review
+
+After building, run from `Lean/FrodoSecurity`. The complete [check script](check.sh) runs these steps automatically.
+
+~~~sh
+tmp=$(mktemp -d)
+export FRODO_AUDIT_DEPS_OUT="$tmp/dependencies.tsv"
+lake env lean Tests/DeclarationDependencies.lean
+python3 -B Tests/review_dependencies.py "$FRODO_AUDIT_DEPS_OUT" --modules-out "$tmp/modules.txt"
+lake env lean --run ../GHS25/Replay.lean "$tmp/modules.txt"
+~~~
+
+Inspect every candidate in context before removing it. The review also compared the graph with unused simplifier arguments, then rechecked the affected files and their public declarations.

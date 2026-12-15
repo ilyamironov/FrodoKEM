@@ -1,4 +1,5 @@
 import FrodoSecurityClaims
+import Selector
 import FactoredFrodo
 import Proofs.AlgebraicCorrectness
 import Proofs.ResidueLaws
@@ -15,7 +16,7 @@ set_option maxHeartbeats 0 in
 run_cmd do
   let env ← getEnv
   let modules := env.allImportedModuleNames
-  let roots := #[`SecurityProofs, `FrodoSecurityClaims, `FrodoPaperTheorems,
+  let roots := #[`SecurityProofs, `FrodoSecurityClaims, `FrodoPaperTheorems, `Selector,
     `FactoredFrodo, `AlgebraicFrodoKEM, `IetfFrodoKEM, `AlgebraicIetfRefinement,
     `CRefIetfRefinement, `CRef_to_Lean, `Common, `Proofs, `ToMathlib, `VCVio]
   let included (m : Name) : Bool := roots.any (·.isPrefixOf m)

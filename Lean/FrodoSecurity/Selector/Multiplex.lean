@@ -1,4 +1,4 @@
-import Mathlib.Analysis.InnerProductSpace.PiL2
+import SecurityProofs.GHSFrodo.QueryPlan
 
 /-!
 A persistent, coherent classical label permits multiplexing individual
@@ -19,16 +19,30 @@ variable {X V J I : Type} [Fintype J] [Fintype I]
 def localAt (G : (X → V) → Unitary I) (addr : I → X) : Prop :=
   ∀ T T' (ψ : State I), (∀ j, ψ j ≠ 0 → T (addr j) = T' (addr j)) → G T ψ = G T' ψ
 
-/-- The gate calculus has the same constructors as Reprogram.Calls. -/
-inductive Calls : ((X → V) → Unitary I) → ℕ → Prop
-  | fixed (U : Unitary I) : Calls (fun _ => U) 0
-  | step {U : (X → V) → Unitary I} {q : ℕ} (prev : Calls U q)
-      (G : (X → V) → Unitary I) (addr : I → X)
-      (loc : localAt G addr) : Calls (fun T => (U T).trans (G T)) (q+1)
+/-- Share the reversible query calculus with the GHS25 monitor. -/
+abbrev Calls (U : (X → V) → Unitary I) (q : ℕ) : Prop :=
+  Frodo.Security.GHSFrodo.Reprogram.Calls U q
 
-structure Reversible (U : (X → V) → Unitary I) (q : ℕ) : Prop where
-  forward : Calls U q
-  backward : Calls (fun T => (U T).symm) q
+abbrev Reversible (U : (X → V) → Unitary I) (q : ℕ) : Prop :=
+  Frodo.Security.GHSFrodo.Reprogram.Reversible U q
+
+namespace Calls
+export Frodo.Security.GHSFrodo.Reprogram.Calls (fixed step rec recOn casesOn)
+end Calls
+
+-- Preserve the selector projections so field notation still returns
+-- Multiplex.Calls and clients can write h.forward.pad.
+namespace Reversible
+export Frodo.Security.GHSFrodo.Reprogram.Reversible (mk rec recOn casesOn)
+
+theorem forward {U : (X → V) → Unitary I} {q : ℕ} (h : Reversible U q) : Calls U q :=
+  Frodo.Security.GHSFrodo.Reprogram.Reversible.forward h
+
+theorem backward {U : (X → V) → Unitary I} {q : ℕ} (h : Reversible U q) :
+    Calls (fun T => (U T).symm) q :=
+  Frodo.Security.GHSFrodo.Reprogram.Reversible.backward h
+
+end Reversible
 
 /-- A direct sum of unitaries indexed by an untouched record. -/
 def block (U : J → Unitary I) : Unitary (J × I) :=
@@ -104,7 +118,7 @@ theorem Calls.mux (F : J → (X → V) → Unitary I) (h : ∀ j, Calls (F j) q)
     exact Calls.fixed (block A)
   | succ n ih =>
     choose A G addr ha loc eq using fun j => (h j).succ
-    have z := (ih A ha).step _ _ (block_local G addr loc)
+    have z := Calls.step (ih A ha) _ _ (block_local G addr loc)
     simp_rw [block_trans] at z
     simp_rw [eq]
     exact z

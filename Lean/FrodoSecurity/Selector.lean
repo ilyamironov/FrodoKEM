@@ -1,5 +1,3 @@
-import Lean.Elab.Command
-import Lean.Util.CollectAxioms
 import Selector.Actual
 import Selector.ActualFrodo
 import Selector.Analysis
@@ -8,10 +6,39 @@ import Selector.Budget
 import Selector.CCA
 import Selector.Cache
 import Selector.CacheUnitary
+import Selector.ClassicalAverage
+import Selector.ClassicalBudget
+import Selector.ClassicalCCA
+import Selector.ClassicalCompile
+import Selector.ClassicalCounted
+import Selector.ClassicalDirect
+import Selector.ClassicalEmpirical
+import Selector.ClassicalExtract
+import Selector.ClassicalFresh
+import Selector.ClassicalImplementation
+import Selector.ClassicalMix
+import Selector.ClassicalModel
+import Selector.ClassicalPath
+import Selector.ClassicalPlan
+import Selector.ClassicalPlant
+import Selector.ClassicalProcedure
+import Selector.ClassicalRandom
+import Selector.ClassicalReal
+import Selector.ClassicalReference
+import Selector.ClassicalResult
+import Selector.ClassicalRewards
+import Selector.ClassicalSeeded
+import Selector.ClassicalTable
+import Selector.ClassicalTransfer
+import Selector.ClassicalVisits
+import Selector.ClassicalWatch
+import Selector.ClassicalWeights
+import Selector.ClassicalXOF
 import Selector.Column
 import Selector.Concrete
 import Selector.Decode
 import Selector.Envelope
+import Selector.FilterBias
 import Selector.Final
 import Selector.ForkCache
 import Selector.ForkG
@@ -34,6 +61,7 @@ import Selector.Price
 import Selector.Product
 import Selector.Profile
 import Selector.PublicCircuit
+import Selector.PublicFailure
 import Selector.PublicLaw
 import Selector.Response
 import Selector.Sampler
@@ -41,6 +69,7 @@ import Selector.Scale
 import Selector.Search
 import Selector.Seed
 import Selector.SeedPrefix
+import Selector.SelectorPrice
 import Selector.Shift
 import Selector.Single
 import Selector.Source
@@ -70,7 +99,10 @@ run_cmd do
       unless allowed.contains ax do
         throwError "Unexpected axiom {ax} in {name} from {mdl}"
       seen := seen.insert ax
-  unless modules.size == 45 && theorems > 0 do
+  -- Every transitive selector module must also be imported explicitly here.
+  -- Tests/review_dependencies.py checks those imports against disk and the replay list.
+  let direct := (env.header.imports.map (·.module)).filter (fun n => (`Selector).isPrefixOf n)
+  unless modules.size == direct.size && modules.all direct.contains && theorems > 0 do
     throwError "Incomplete selector inventory with {modules.size} modules and {theorems} theorems"
   logInfo m!"Audited {checked} declarations in {modules.size} modules including {theorems} theorems."
   logInfo m!"Transitive axioms: {seen.toArray.qsort Name.lt}"
@@ -78,8 +110,25 @@ run_cmd do
 #print axioms GHS25.Selector.Budget.Prefix.weighted
 #print axioms GHS25.Selector.Cache.Logical.readout
 #print axioms Frodo.Security.GHSFrodo.onePass_of_counted
+#print axioms Frodo.Security.GHSFrodo.onePass_of_two_traversals
 #print axioms Frodo.Security.GHS5.theorem5_selection_user
 #print axioms GHS25.Selector.Shift.Frodo.Reference.selected
 #print axioms GHS25.Selector.SeedPrefix.selectedRate_bound
 #print axioms Frodo.Security.GHSFrodo.seeded_selector_bound
 #print axioms Frodo.Security.GHSFrodo.seeded_frodo_selector
+#print axioms Frodo.Security.GHS.Theorem8.direct_selected
+#print axioms Frodo.Security.GHSFrodo.classical_fresh_selector
+#print axioms Frodo.Security.GHSFrodo.classical_seeded_selector
+#print axioms GHS25.Selector.ClassicalAccess.plant_le
+#print axioms GHS25.Selector.ClassicalAccess.reads_bound
+#print axioms GHS25.Selector.ClassicalAccess.transfer
+#print axioms Frodo.Security.GHS.Theorem8.selector_procedure
+#print axioms Frodo.Security.GHSFrodo.classical_counted_xof
+#print axioms Frodo.Security.GHSFrodo.PublicFailure.frodo_secure
+#print axioms Frodo.Security.GHSFrodo.PublicFailure.selected_of_secure
+#print axioms Frodo.Security.GHSFrodo.PublicFailure.joint_message
+#print axioms FilterBias.bias_eq
+#print axioms FilterBias.filter_bound
+#print axioms FilterBias.Binary.optimal
+#print axioms FilterBias.Binary.sharp
+#print axioms Price.selector_price

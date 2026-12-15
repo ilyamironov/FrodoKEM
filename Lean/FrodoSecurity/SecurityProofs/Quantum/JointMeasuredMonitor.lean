@@ -329,22 +329,8 @@ theorem union_bound (S : Finset X) (H : X → Word w) (t : Tree X W lanes w) (v 
     hit S H t v ≤ 4 * exposure S H t v := by
   have cmp := telescope S H t v v
   rw [sub_self,norm_zero,zero_pow two_ne_zero,zero_add] at cmp
-  let F := hit S H t v
-  let R := exposure S H t v
-  have hf : 0 ≤ F := hit_nonneg ..
-  have hr : 0 ≤ R := exposure_nonneg ..
-  have bound : F ≤ 2*(Real.sqrt R * Real.sqrt F) :=
-    (le_add_of_nonneg_left (sq_nonneg _)).trans cmp
-  change F ≤ 4*R
-  by_cases h : F=0
-  · rw [h]; positivity
-  · have pos := Real.sqrt_pos.mpr (lt_of_le_of_ne hf (Ne.symm h))
-    have b : Real.sqrt F ≤ 2*Real.sqrt R := by
-      apply (le_of_mul_le_mul_right · pos)
-      rw [Real.mul_self_sqrt hf]
-      linarith
-    have sq := mul_self_le_mul_self (Real.sqrt_nonneg F) b
-    nlinarith [Real.mul_self_sqrt hf,Real.mul_self_sqrt hr]
+  exact first_hit_le_four_mul (hit_nonneg ..) (exposure_nonneg ..)
+    ((le_add_of_nonneg_left (sq_nonneg _)).trans cmp)
 
 /-- Total address mass over all physical calls of the unmonitored execution.
 The success predicate is applied to a *printed classical address*, not used
@@ -1076,22 +1062,8 @@ private theorem telescope (t : Tree I) (u v : State I) :
 theorem union_bound (t : Tree I) (v : State I) : hit t v ≤ 4 * exposure t v := by
   have cmp := telescope t v v
   rw [sub_self,norm_zero,zero_pow two_ne_zero,zero_add] at cmp
-  let F := hit t v
-  let R := exposure t v
-  have hf : 0 ≤ F := hit_nonneg ..
-  have hr : 0 ≤ R := exposure_nonneg ..
-  have bound : F ≤ 2*(Real.sqrt R * Real.sqrt F) :=
-    (le_add_of_nonneg_left (sq_nonneg _)).trans cmp
-  change F ≤ 4*R
-  by_cases h : F=0
-  · rw [h]; positivity
-  · have pos := Real.sqrt_pos.mpr (lt_of_le_of_ne hf (Ne.symm h))
-    have b : Real.sqrt F ≤ 2*Real.sqrt R := by
-      apply (le_of_mul_le_mul_right · pos)
-      rw [Real.mul_self_sqrt hf]
-      linarith
-    have sq := mul_self_le_mul_self (Real.sqrt_nonneg F) b
-    nlinarith [Real.mul_self_sqrt hf,Real.mul_self_sqrt hr]
+  exact first_hit_le_four_mul (hit_nonneg ..) (exposure_nonneg ..)
+    ((le_add_of_nonneg_left (sq_nonneg _)).trans cmp)
 
 section Environment
 variable {X W Env : Type} [Fintype X] [Fintype W] [Fintype Env] {lanes w : ℕ}

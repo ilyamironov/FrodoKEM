@@ -16,6 +16,7 @@ open Shift
 open Shift.Law (avg iid uniform)
 open Finset
 open scoped Classical
+open private GHS25.Selector.SeedPrefix.iid_uniform from Selector.SeedPrefix
 noncomputable section
 
 variable {Ω U I R V H : Type} [Fintype Ω] [Fintype U] [Fintype I]
@@ -90,19 +91,8 @@ private theorem prescribed :
   have h0 : (inferInstance : DecidableEq U) = Classical.typeDecidableEq U :=
     Subsingleton.elim _ _
   cases h0
-  have hdist : (uniform (U → V)) = (uniform V).iid U := by
-    have hm : ((uniform V).iid U).mass = (uniform (U → V)).mass := by
-      funext v
-      simp only [Law.iid, uniform, prod_const, card_univ, Fintype.card_fun,
-        Nat.cast_pow, one_div_pow]
-    cases he : (uniform V).iid U
-    cases hu : uniform (U → V)
-    rw [he, hu] at hm
-    simp only at hm
-    congr
-    exact hm.symm
   unfold referenceRate
-  rw [hdist, Seed.E_swap]
+  rw [← GHS25.Selector.SeedPrefix.iid_uniform U V, Seed.E_swap]
   apply congrArg (((uniform V).iid U).avg)
   funext v
   unfold mass
