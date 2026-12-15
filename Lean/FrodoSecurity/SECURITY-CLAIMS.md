@@ -23,7 +23,9 @@ The [adaptive Figure 5 CCA supplement](../DEPTH-SENSITIVE-CCA.md) gives a joint 
 
 ## GHS25 in Lean
 
-The [GHS25 guide](../GHS25/README.md) compares the [printed and verified bounds](../GHS25/GHS25.pdf) for the salted transform of Glabush, Hövelmanns and Stebila. The [generic reductions](SecurityProofs/Claims/GHS.lean) address Theorems 5–8. The [quantum FrodoPKE results](SecurityProofs/GHSFrodo/Frodo.lean) use explicit rejection, uniform public matrices and either fresh noise or shared ideal seed expansion. The seeded bound requires a separate [one-pass query hypothesis](SecurityProofs/GHSFrodo/SeedMonitor.lean). These results leave the Figure 5 statements above unchanged.
+The [GHS25 guide](../GHS25/README.md) compares the [printed and verified bounds](../GHS25/GHS25.pdf) for the salted transform of Glabush, Hövelmanns and Stebila. The [generic reductions](SecurityProofs/Claims/GHS.lean) address Theorems 5–8. The [quantum FrodoPKE results](SecurityProofs/GHSFrodo/Frodo.lean) use explicit rejection, uniform public matrices and either fresh noise or shared ideal seed expansion. The original seeded bound takes a [one-pass query hypothesis](SecurityProofs/GHSFrodo/SeedMonitor.lean). These results leave the Figure 5 statements above unchanged.
+
+The [multi-user reduction](SecurityProofs/GHSFrodo/MultiUser.lean) accepts a bound on the expected maximum failure probability. The [public selector](Selector/Source.lean) bounds the rate of the user identified by a measured query, using additional one-column LWE tests. For counted circuits, an adversarial expansion budget $q_{\rm XOF}$ gives at most $q_{\rm XOF}$ key-tag calls in the selector and $q_{\rm XOF}+2q_G$ total expansion calls per monitor pass. The [implementation conditions](../GHS25/SELECTOR.md) require the measured distributions and monitor readout to match the game.
 
 ## Verification
 

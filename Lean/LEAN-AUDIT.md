@@ -4,7 +4,7 @@ The [annotated paper](FrodoKEM-annotated-claims.pdf) gives the current verified 
 
 ## Declaration and dependency checks
 
-The [claims build](FrodoSecurity/FrodoSecurityClaims.lean) checks transitive axioms for 12,257 theorems in the `Frodo.Security` namespace. The [library-wide audit](FrodoSecurity/Tests/AuditAllDeclarations.lean) checks 36,342 declarations across 1,218 modules in all three sibling packages, including private and generated declarations. Both allow only `propext`, `Classical.choice` and `Quot.sound`.
+The [claims build](FrodoSecurity/FrodoSecurityClaims.lean) checks transitive axioms for the imported theorems in the `Frodo.Security` namespace. The [library-wide audit](FrodoSecurity/Tests/AuditAllDeclarations.lean) checks a module inventory across the three sibling packages, including private and generated declarations. The [selector target](FrodoSecurity/Selector.lean) has a separate audit. All three allow only `propext`, `Classical.choice` and `Quot.sound`.
 
 ### GHS25 checks
 
@@ -13,10 +13,12 @@ The following counts are from the [GHS25 replay](GHS25/check.sh) on Lean 4.36.0.
 | Check | Scope |
 | --- | --- |
 | [Generic reductions](FrodoSecurity/SecurityProofs/Claims/GHS.lean) | 5,041 declarations, including 2,978 theorems. The audit requires 124 named results. |
-| [FrodoPKE reductions](FrodoSecurity/SecurityProofs/GHSFrodo/Audit.lean) | 561 declarations, including 378 theorems, plus 3,130 supporting declarations. The audit requires 124 public and 95 private theorem names in 48 modules. |
-| [Kernel replay](GHS25/Replay.lean) | 5,541 distinct declarations, including 3,368 theorems, across [the 236 modules](GHS25/modules.txt). The replay excludes 75 unsafe or partial declarations, including zero theorems. |
+| [FrodoPKE reductions](FrodoSecurity/SecurityProofs/GHSFrodo/Audit.lean) | 576 declarations, including 389 theorems, plus 3,130 supporting declarations. The audit requires 130 public and 95 private theorem names in 49 modules. |
+| [Kernel replay](GHS25/Replay.lean) | 5,556 distinct declarations, including 3,379 theorems, across [the 237 modules](GHS25/modules.txt). The replay excludes 75 unsafe or partial declarations, including zero theorems. |
+| [Public selector](FrodoSecurity/Selector.lean) | 1,423 declarations, including 798 theorems, in 45 modules. The audit includes private and generated declarations. |
+| [Selector replay](GHS25/check-selector.sh) | 1,419 distinct declarations, including 800 theorems, across [45 modules](GHS25/selector-modules.txt). The replay excludes six unsafe or partial declarations, including zero theorems. |
 
-The replay uses the same Lean kernel as the build. The [GHS25 guide](GHS25/README.md) explains the hypotheses of the reductions, including the one-pass query bound for seeded expansion.
+The audit counts declarations attributed to the selected modules in the imported environment. Replay reads the serialized declarations, including names shared with dependencies. Both replay runs use the same Lean kernel as the build. See the [GHS25 guide](GHS25/README.md) and [selector assumptions](GHS25/SELECTOR.md) for the scope of the reductions.
 
 ### Dependency graph
 

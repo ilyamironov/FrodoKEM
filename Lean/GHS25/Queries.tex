@@ -1,0 +1,26 @@
+\startpage{queries}{Coherent access}{Counting expansion queries}
+Let $q_{\rm XOF}$ bound the adversary's calls to the shared ideal expansion table. One call addresses a tagged seed and accesses the entire corresponding raw tape. A controlled lookup or a superposition of key and encryption tags counts once. Include setup, advice preparation that uses the table, and any table access inside an adversary operation. The cap is independent of $q_G,q_H,q_D$ and the number $N$ of honest challenges.
+
+\panel{\hh{Two consequences of a counted circuit}\par
+For a public selector prefix let $b_K$ count calls that can reach a key address. For one reversible monitor pass let $b$ count calls to either tag. Sufficient upper bounds are
+\[
+ \boxed{\,b_K=q_{\rm XOF}\,}\qquad\qquad
+ \boxed{\,b=q_{\rm XOF}+2q_G\,}.
+\]
+These are caps. A particular implementation can use fewer calls.}
+
+\subhead{The selector only pays for key access}
+Fix the encryption subtable, public keys and auxiliary randomness. Public challenges, encryption and the extraction scan use only encryption entries. None can read a hidden key entry. Restrict each adversarial lookup to the key subtable, using the fixed encryption values on the other branch. This costs at most one key lookup even for a mixed query. The prefix measures the address just before the chosen $G$ call, so it uses at most $q_{\rm XOF}$ such lookups. The LWE test still pays for all work on the encryption side.
+
+\subhead{The monitor keeps a reversible cache}
+The monitor receives the challenge ciphertexts on its input tape. For every occupied compressed $G$ cell containing seed $r$, keep the corresponding encryption expansion in a second register. A blank cell has a blank cache entry. Both databases start empty.
+
+\lead{One $G$ call.} At the addressed cell, erase the old expansion by one reversible lookup. Apply the compressed $G$ operation and fill the new entry by another lookup. On each basis component only that address can change. Linearity then preserves the cache relation on superpositions, including when the address itself is in superposition.
+
+\lead{All other steps.} Extraction scans the cache and records the first allowed match without changing the database. Reading a challenge or calling $H$ needs no expansion. Add the costs of successive operations and take the maximum over branches with distinct retained transcripts. The inverse circuit uses the same number of lookups. Thus neither $N$ nor $q_D$ adds a term to $b$. Processing the tapes and scanning the database still take time.
+
+\smallhead{What Lean checks}
+Lean verifies the count, cache invariant and readout for the stated instructions. Application to a given adversary requires counted circuits that reproduce the public selector and the monitor. An arbitrary family indexed by the table could hide a lookup inside a free gate. The original hash and decapsulation caps alone cannot exclude this.
+
+For Frodo, the implementation must match three distributions or probabilities. These are the reported index for each table and key-label list, its public law with independent tapes, and the monitor's acceptance probability for each fixed input.
+\src{Lean}{\file{Prefix.capped}\quad \file{Logical.readout}\quad \file{onePass_of_counted}\quad \file{seeded_frodo_selector}}

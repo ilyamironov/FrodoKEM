@@ -19,3 +19,6 @@ path = "../VCVioCore"
 name = "FrodoSecurityClaims"
 roots = ["FrodoSecurityClaims", "FrodoPaperTheorems"]
 globs = ["FrodoSecurityClaims", "FrodoPaperTheorems", "SecurityProofs.+"]
+
+[[lean_lib]]
+name = "Selector"
