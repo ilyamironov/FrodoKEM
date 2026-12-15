@@ -4,7 +4,8 @@ No LWE gap is estimated. The selector option returns the intercept of a
 linear bound with an extra coefficient times e_sel. For a shared ideal
 expansion table, q_XOF counts adversarial lookups in the entire table.
 The public hashes G and H and decapsulation each have their own cap w.
-The simulation uses a cached encryption table with two lookups per G call.
+One monitor runs the simulation forward and backward. Each traversal
+uses two cache lookups per G call, plus the adversary's direct lookups.
 """
 from argparse import ArgumentParser
 from decimal import Decimal as Real, localcontext
@@ -22,15 +23,15 @@ def bits(x):
 
 
 def budgets(g, xof_queries):
-    """Return b_K and b for the public selector and one reversible pass.
+    """Return b_K for a selector prefix and b for one complete monitor.
 
-    One query expands a full tagged seed. The cache is filled and unfilled
-    on public G calls. The simulator's expansion accesses are encryption-only.
-    The adversary's XOF queries can touch either tag.
+    Each G call erases and refills one encryption cache entry. Only direct
+    adversary lookups can reach a key seed in the selector prefix. The
+    monitor pays for all lookups in both traversals, even before amplification.
     """
     if any(type(t) is not int or t < 0 for t in (g, xof_queries)):
         raise ValueError("G and XOF caps must be nonnegative integers")
-    return xof_queries, xof_queries + 2*g
+    return xof_queries, 2*(xof_queries + 2*g)
 
 
 def terms(users, challenges, amplified, *, profile=640, w=2**64,
@@ -66,6 +67,8 @@ def terms(users, challenges, amplified, *, profile=640, w=2**64,
     coef = 2 if amplified else slots
     with localcontext() as ctx:
         ctx.prec = 180
+        # The matrix collision term is as small as 2^(-16*1344^2-1).
+        ctx.Emin = min(ctx.Emin, -qbits*profile*profile - 1)
         K = Real(4*length*length-1)/3 if amplified else Real(1)
         tau = 1+Real(comb(N, 2))/S
         delta = users * two**(-Real(a)/10)

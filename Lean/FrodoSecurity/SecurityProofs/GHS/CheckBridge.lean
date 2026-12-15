@@ -142,7 +142,7 @@ private theorem public_play (P : STU.Base PK SK C M R) (ks : Fin u → PK × SK)
   induction a using OracleComp.inductionOn generalizing h with
   | pure x => rfl
   | failure =>
-    simp [play,compileAt,STFigure6.embed,Games.play,StateT.run_failure']
+    simp [play, compileAt, STFigure6.embed, Games.play]
     rfl
   | query_bind i x k ih =>
     rcases i with i | (⟨⟩ | ⟨⟩)

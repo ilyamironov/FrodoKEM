@@ -24,22 +24,16 @@ namespace Multiplex
 variable {X V H : Type} [Fintype H] {U G : (X → V) → Unitary H} {q r : ℕ}
 
 theorem Calls.append (h : Calls U q) (k : Calls G r) :
-    Calls (fun T => (U T).trans (G T)) (q + r) := by
-  induction k with
-  | fixed A =>
-    cases h with
-    | fixed B => exact .fixed (B.trans A)
-    | step prev C addr loc =>
-      exact prev.step (fun T => (C T).trans A) addr
-        (fun T T' ψ hz => congrArg A (loc T T' ψ hz))
-  | step _ A addr loc ih => exact ih.step A addr loc
+    Calls (fun T => (U T).trans (G T)) (q + r) :=
+  h.trans k
 
 theorem Reversible.append (h : Reversible U q) (k : Reversible G r) :
     Reversible (fun T => (U T).trans (G T)) (q+r) :=
-  ⟨h.forward.append k.forward, by rw [Nat.add_comm]; exact k.backward.append h.backward⟩
+  h.trans k
 
 theorem Reversible.constant (A : Unitary H) :
-    Reversible (X:=X) (V:=V) (fun _ => A) 0 := ⟨.fixed _, .fixed _⟩
+    Reversible (X:=X) (V:=V) (fun _ => A) 0 :=
+  Frodo.Security.GHSFrodo.Reprogram.Reversible.fixed A
 
 theorem Reversible.one {addr back : H → X} (hu : localAt U addr)
     (hv : localAt (fun T => (U T).symm) back) : Reversible U 1 :=
@@ -70,11 +64,11 @@ theorem Calls.relabelled {A : Type} [Fintype A] (e : A ≃ H) (h : Calls U q) :
       intro v
       simp only [relabel, LinearIsometryEquiv.trans_apply, LinearIsometryEquiv.apply_symm_apply]
     rw [eq]
-    exact ih.step _ _ localStep
+    exact Calls.step ih _ _ localStep
 
 theorem Reversible.relabelled {A : Type} [Fintype A] (e : A ≃ H) (h : Reversible U q) :
     Reversible (fun T => relabel e (U T)) q :=
-  ⟨h.forward.relabelled e, h.backward.relabelled e⟩
+  ⟨Calls.relabelled e h.forward, Calls.relabelled e h.backward⟩
 
 end Multiplex
 
@@ -177,11 +171,11 @@ theorem Prefix.bound (h : Prefix K R V U x) (E : R → V) :
 theorem Monitor.capped {qXOF qG : ℕ} (h : Monitor K R V U x g)
     (hx : x ≤ qXOF) (hg : g ≤ qG) : Reversible U (monitor qXOF qG) := by
   have le : monitor x g ≤ monitor qXOF qG := by unfold monitor; omega
-  exact ⟨h.bound.forward.pad le, h.bound.backward.pad le⟩
+  exact ⟨Calls.pad h.bound.forward le, Calls.pad h.bound.backward le⟩
 
 theorem Prefix.capped {qXOF : ℕ} (h : Prefix K R V U x)
     (hx : x ≤ qXOF) (E : R → V) : Reversible (fun T => U (join E T)) (selector qXOF) :=
-  ⟨(h.bound E).forward.pad hx, (h.bound E).backward.pad hx⟩
+  ⟨Calls.pad (h.bound E).forward hx, Calls.pad (h.bound E).backward hx⟩
 
 end Budget
 end GHS25.Selector

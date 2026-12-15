@@ -35,7 +35,7 @@ theorem dec_eval (P : STU.Base PK SK C M R) (G : (PK × M) × S → R)
   cases d : P.dec sk ct.1 <;>
     simp only [st, Games.PKE.dec, d, STU.checked, Option.bind_none, Option.bind_some, fixed,
       UChallenge.read, simulateQ_query_bind, simulateQ_pure]
-  all_goals rfl
+  rfl
 
 /-- Conditional probability of an honest ST decoding error. -/
 def error (P : STU.Base PK SK C M R) (s : S) (key : PK × SK) (m : M) : ℝ≥0∞ :=
@@ -76,7 +76,7 @@ theorem error_le (P : STU.Base PK SK C M R) (s : S) (z : M) (H : PK × M → C �
     (key : PK × SK) (m : M) :
     error P s z H key m ≤ AdaptivePCO.loss P (PMF.uniformOfFintype R) key m := by
   rw [← Theorem7.error_eq P s key m]
-  apply ENNReal.tsum_le_tsum
+  apply tsum_le_tsum
   intro G
   apply mul_le_mul_right
   dsimp only

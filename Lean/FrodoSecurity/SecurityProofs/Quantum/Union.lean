@@ -18,7 +18,7 @@ private theorem loss_at (S : Finset I) (u v : State I) :
         ‖(u-v) i‖^2 + 2*(if i ∈ S then ‖u i‖*‖v i‖ else 0) := by
     change ‖u i-(if i ∈ S then 0 else v i)‖^2 + _ ≤ ‖u i-v i‖^2 + _
     by_cases e : i ∈ S
-    · simp only [if_pos e,sub_zero]
+    · simp only [ite_eq_left e,sub_zero]
       have sq := (sq_le_sq).mpr ((abs_norm_sub_norm_le (u i) (v i)).trans (le_abs_self _))
       nlinarith
     · simp [e]
@@ -48,13 +48,27 @@ private theorem telescope (qs : List (Layer I)) (u v : State I) :
   | cons q qs ih =>
     change _ ≤ ‖u-v‖^2 + 2*(∑ j : Fin (qs.length+1), Real.sqrt (referenceMass (q::qs) u j)*Real.sqrt (firstHit (q::qs) v j))
     rw [Fin.sum_univ_succ,find_cons]
-    simp only [firstHit,referenceMass,Fin.cases_zero,Fin.cases_succ,run,survivor,Bool.false_eq_true,if_false]
+    simp only [firstHit,referenceMass,Fin.cases_zero,Fin.cases_succ,run,survivor,Bool.false_eq_true,ite_false]
     have tail := ih (q.reference (q.prepare u)) (next q v)
     have step := loss_at q.marked (q.prepare u) (q.prepare v)
     simp only [next, ← map_sub, LinearIsometryEquiv.norm_map] at tail
     simp only [←map_sub,LinearIsometryEquiv.norm_map] at step
     unfold next
     linarith
+
+/-- The scalar step common to the circuit and measured-tree union bounds.
+Here F is the first-hit probability and R is the reference exposure. -/
+theorem first_hit_le_four_mul {F R : ℝ} (hf : 0 ≤ F) (hr : 0 ≤ R)
+    (bound : F ≤ 2 * (Real.sqrt R * Real.sqrt F)) : F ≤ 4 * R := by
+  rcases hf.eq_or_lt with h | h
+  · rw [← h]
+    positivity
+  have b : Real.sqrt F ≤ 2 * Real.sqrt R := by
+    apply le_of_mul_le_mul_right _ (Real.sqrt_pos.mpr h)
+    rw [Real.mul_self_sqrt hf, mul_assoc]
+    exact bound
+  have sq := mul_self_le_mul_self (Real.sqrt_nonneg F) b
+  nlinarith only [sq, Real.mul_self_sqrt hf, Real.mul_self_sqrt hr]
 
 theorem union_bound (qs : List (Layer I)) (ψ : State I) :
     find qs ψ ≤ 4 * ∑ j, referenceMass qs ψ j := by
@@ -69,16 +83,7 @@ theorem union_bound (qs : List (Layer I)) (ψ : State I) :
     exact le_trans (le_trans (le_add_of_nonneg_left (sq_nonneg _)) t) (mul_le_mul_of_nonneg_left cs (by norm_num))
   have r : 0 ≤ R := Finset.sum_nonneg fun i _ => referenceMass_nonneg qs ψ i
   have f : 0 ≤ F := Finset.sum_nonneg fun i _ => firstHit_nonneg qs ψ i
-  by_cases zero : F=0
-  · change F ≤ 4*R; rw [zero]; positivity
-  · have gt := Real.sqrt_pos.mpr (lt_of_le_of_ne f (Ne.symm zero))
-    have s : Real.sqrt F ≤ 2*Real.sqrt R := by
-      apply (le_of_mul_le_mul_right · gt)
-      rw [Real.mul_self_sqrt f]
-      linarith
-    have sq := mul_self_le_mul_self (Real.sqrt_nonneg F) s
-    change F ≤ 4*R
-    nlinarith [Real.mul_self_sqrt f,Real.mul_self_sqrt r]
+  exact first_hit_le_four_mul f r bound
 
 end
 end Frodo.Security.QuantumPuncture

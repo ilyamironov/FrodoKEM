@@ -1,59 +1,39 @@
-# Worst-user correctness for FrodoPKE
+# FrodoPKE correctness certificates
 
-[Read the nine-page note](GHS25-correctness.pdf) or [edit its source](GHS25-correctness.tex). The same proof is part of the [full comparison](../GHS25-full-proof.pdf), where the final two pages substitute these estimates into the CCA bound.
+Run both checks from the repository root with Python 3.11 or later. Both use the standard library.
 
-## Result
+```sh
+python3 -B Lean/GHS25/Correctness/check.py
+python3 -B Lean/GHS25/check_tables.py
+```
 
-The parameter in [FrodoKEM, Definition 8](https://doi.org/10.62056/ayivom2hd) is the expected maximum over users of the conditional error probability. For FrodoPKE the failure event is independent of the message. With $u=2^{32}$ the following intervals enclose $-\log_2\delta(u)$.
+[check.py](check.py) recomputes the integer certificates and checks the seven comparison rows without public selection. [check_tables.py](../check_tables.py) checks all 90 entries on page 1 of [GHS25.pdf](../GHS25.pdf), including the three selection rows. It reads the certified endpoints and also reports examples with shared expansion.
 
-| Parameters | Previous lower bound | New interval |
-|---|---:|---:|
-| Frodo-640 | 106.7 | [118.032, 118.091] |
-| Frodo-976 | 167.6 | [175.928, 175.980] |
-| Frodo-1344 | 220.5 | [227.399, 227.508] |
+## Worst-user error
 
-The proof uses independent Table 3 coefficients. The same endpoints hold in expectation over an ideal expansion table with independent key and encryption tags, independent uniform key labels from a set of at least $2^{128}$ seeds, and $2^{256}$, $2^{384}$ or $2^{512}$ encryption seeds respectively. No assertion about a fixed implementation of SHAKE follows. The intervals bound a correctness parameter. They do not provide a lower bound on an adversary's advantage.
+For $u=2^{32}$ users, let $p_i$ be the probability of decryption failure given user $i$'s key pair. The message cancels in FrodoPKE. The parameter in [FrodoKEM, Definition 8](https://doi.org/10.62056/ayivom2hd) is $\delta(u)=\mathbb E[\max_i p_i]$. All columns below are negative base-two logarithms. The left endpoint of each interval gives an **upper** bound on failure.
 
-Page 1 preserves the comparison's three target counts per profile. It uses the left endpoints for the many-user columns. Its spread assumption and separate noise-expansion and collision terms have the same scope as before. The page 1 table excludes the additional public selection argument on pages 5–8.
+| Profile | Single-user bound | Union bound | Interval for $-\log_2\delta(u)$ |
+|---|---:|---:|---:|
+| Frodo-640 | 138.7 | 106.7 | [118.032, 118.091] |
+| Frodo-976 | 199.6 | 167.6 | [175.928, 175.980] |
+| Frodo-1344 | 252.5 | 220.5 | [227.399, 227.508] |
 
-## Reproduce
+[correctness.py](correctness.py) uses the Table 3 coefficient counts, rounds the upper estimate outward and adds the empirical encryption correction. [lower.py](lower.py) retains one column at a strict maximum and accounts for possible key-seed repetitions. Both verify fractional exponents by integer comparisons.
 
-Run from this directory using Python 3.11 or later. No third-party modules are required.
+The intervals hold for independent sampler words and in expectation over an ideal table with independent key and encryption tags. The latter calculation uses at least $2^{128}$ possible key seeds and $2^{2k}$ encryption seeds, where the message length $k$ is 128, 192 or 256 bits in profile order. The [Lean multi-user reductions](../../FrodoSecurity/SecurityProofs/GHSFrodo/MultiUser.lean) accept the upper bound as an input. The numerical enclosures are checked separately in Python.
 
-~~~sh
-python3 -B check.py
-~~~
+## Public selection
 
-The checks recompute all endpoints from the coefficient counts, verify the stated inequalities by integer comparisons and compare the 63 table cells with regression values. To isolate a step, run a script directly.
+The [selector proof](../SELECTOR.md) bounds a different quantity, the failure rate of a user selected using public information. Write $\delta_*$ for the fresh coefficient, $C_K,C_E$ for the two ideal-table corrections and $e_{\rm sel}$ for the additional one-column decisional learning with errors (DLWE) acceptance gap. With fresh words both corrections vanish. The table gives exponents $x$ such that $D_0=\delta_*+C_K+C_E\le 2^{-x}$. The full bound adds $2u e_{\rm sel}\delta_*$ to $D_0$.
 
-- [correctness.py](correctness.py) computes the upper bound on the expected maximum. It includes the ideal-table correction in the last inequality.
-- [lower.py](lower.py) computes a lower bound by retaining a single column at a strict maximum. It verifies the lower bound after allowing for key-seed collisions.
-- [selector.py](selector.py) bounds the numerical coefficient in the separate public selection argument. It leaves the LWE distinguishing gap symbolic. The base calculation uses independently sampled key tapes and independent uniform public matrices. The shared-table calculation adds the cost of repeated key labels, coherent access to hidden key labels and sampling error in the empirical encryption rate. It checks both caps in the table below.
-- [comparison.py](comparison.py) evaluates the printed and verified formulas with the new input. It reads the claimed endpoints so it is fast to rerun. Run check.py to recompute their certificates. The keyword improved=False in losses restores the union bound. Other query caps are available through --log2-w.
+For the shared table use $2^{2k}$ labels per tag, $N=2^{96}$ challenge slots and a cap of $w=2^{64}$ calls to each public hash. The expansion cap $q_{\rm XOF}$ counts adversarial full-tape lookups separately.
 
-## Public selection in the quantum proof
-
-Write $u=2^{32}$ for the number of users. Let $e_{\rm sel}$ bound the absolute differences in acceptance probability of the two one-column LWE tests across all frequencies. If the table entry below is $a$, the expected error of the selected user is at most $(1+2u e_{\rm sel})2^{-a}$. The selection rate has a different meaning from the expected maximum above.
-
-| Model and selector cap | 640 | 976 | 1344 |
-| --- | ---: | ---: | ---: |
+| Model | Frodo-640 | Frodo-976 | Frodo-1344 |
+|---|---:|---:|---:|
 | Fresh words | 138.352 | 199.276 | 251.141 |
-| Ideal table, $b_K\le 2^{64}$ | 138.352 | 199.276 | 251.141 |
-| Ideal table, $b_K\le 2^{96}+3\cdot 2^{64}$ | 138.350 | 199.276 | 251.141 |
+| Classical, either cap below | 138.352 | 199.276 | 251.141 |
+| Coherent, $q_{\rm XOF}=w$ | 138.352 | 199.276 | 251.141 |
+| Coherent, $q_{\rm XOF}=N+3w$ | 138.350 | 199.276 | 251.141 |
 
-The last two rows use independent key and encryption tags with $2^{2k}$ entries each, for message lengths $k=128,192,256$. Count every selector query that can touch the key tag, including preparation and mixed-tag queries. These are conditional examples. The [counted circuit proof](../SELECTOR.md) gives $b_K=q_{\rm XOF}$ and $b=q_{\rm XOF}+2q_G$. The latter also enters the worst-user CCA bound.
-
-## Building the note
-
-For the note run XeLaTeX twice with Latin Modern and IBM Plex Sans installed.
-
-~~~sh
-xelatex -no-shell-escape -halt-on-error GHS25-correctness.tex
-xelatex -no-shell-escape -halt-on-error GHS25-correctness.tex
-~~~
-
-## Proof status
-
-The existing [screened quantum reduction](https://github.com/ilyamironov/FrodoKEM/blob/ghs25/Lean/FrodoSecurity/SecurityProofs/Quantum/GHS5/Failure.lean) already takes a bound on the expected maximum. The [Frodo specialization](https://github.com/ilyamironov/FrodoKEM/blob/ghs25/Lean/FrodoSecurity/SecurityProofs/GHSFrodo/Main.lean) passes the union bound. The [multi-user theorems](../../FrodoSecurity/SecurityProofs/GHSFrodo/MultiUser.lean) can instead use an external upper bound on the expected maximum. The [single-key result](https://github.com/ilyamironov/FrodoKEM/blob/ghs25/Lean/FrodoSecurity/SecurityProofs/GHSFrodo/ProfileFailure.lean) supplies the input for the ideal-table variance correction. The [selector modules](../SELECTOR.md) verify the symbolic refinement, including the shared ideal table, under explicit circuit and probability-law hypotheses. The numerical certificates and sharper worst-user bounds are checked separately in Python.
-
-For comparison, [GHS25](https://doi.org/10.62056/a63zl83y6) gives the failure-finding reduction in Theorem 5. Pages 5–8 of this note modify its analysis for the public reference process used in the screened reduction. The LWE test must pay for the full simulated prefix, including state preparation and the extraction procedure. Its cost cannot be inferred from the public oracle caps alone.
+[selector.py](selector.py) adds each correction to the unrounded coefficient and rounds upward on a common integer scale. Equal displayed exponents can therefore hide different corrections. Page 6 assumes $e_{\rm sel}\le 2^{-33}$ for fresh words, which costs one bit at this user count. Page 1 leaves the gap symbolic. The selector exponents alone do not bound the full CCA advantage.

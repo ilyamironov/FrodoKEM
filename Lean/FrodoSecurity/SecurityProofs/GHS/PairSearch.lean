@@ -139,9 +139,9 @@ private theorem contribution_draw {X : Type} [Fintype X] (P : STU.Base PK SK C M
     Finset.sum_add_distrib, Finset.sum_sub_distrib]
 
 private theorem mean_bit (f : Bool → ℝ) : expect (uniform Bool) f = (f true + f false)/2 := by
-  letI := STChallenge.finiteSampler Bool
+  let := STChallenge.finiteSampler Bool
   change expect ($ᵗ Bool) f = _
-  simp [expect, Fintype.sum_bool, probOutput_uniformOfFintype]
+  simp [expect, probOutput_uniformOfFintype]
   ring
 
 theorem contribution_paired (P : STU.Base PK SK C M R) (cap : ℕ) (ks : Fin u → PK × SK)

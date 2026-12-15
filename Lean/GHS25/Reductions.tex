@@ -1,0 +1,38 @@
+\comparepage{sel}{Quantum security \enspace / \enspace Explicit rejection}{Where the quantum proof changes}
+We refine the \jump{five}{Theorem 5} failure bound using public-key selection and the \jump{six}{Theorem 6} reduction using a reversible test. Both results here use the \jump{findings}{fresh sampler model}.
+
+\subhead{1 \quad Measure one query in the failure finder}
+\paper{38}{GHS25 Theorem 11} gives a general bound in terms of the worst user's error. For the specific finder in \paper{18}{Figure 10}, choose one of the $q_G$ public $G$ slots uniformly. In a public simulation, measure just its address immediately before that query. Report the unique owner, abstaining if there is none or if $q_G=0$. All earlier queries remain coherent.
+
+The squared amplitudes of distinct addresses add. Weight each address by its owner's failure rate before summing over queries. The resulting average is the selected error $\sel$ on \jump{findings}{page 6}. An arbitrary finder need not admit such a public choice.
+
+\panel{\hh{Selection is paid once.} Recall the finder success probability $F$ and the function $\Phi$ from \jump{five}{page 2}. With the failure coefficient $\dc$ and selector gap $\es$ from \jump{selectioncost}{page 6}, we have
+\[
+ F\le\Phi(\sel)\le
+ \min\{\Phi(\err),\,\Phi(\dc)+2n_u\es\,\Phi(\dc)\}.
+\]
+The selector runs outside amplification. Since $\Phi$ is nonnegative, nondecreasing and concave, for $a\ge1$ and $x\ge0$ we have $\Phi(ax)\le a\Phi(x)$.}
+
+\subhead{2 \quad Test the ciphertexts inside the monitor}
+\paper{19}{GHS25 Theorem 6} pays $4\sqrt{dP}$ at query depth $d$. The \jump{six}{verified monitor} runs forward, flips a phase and runs backward. Let $r=q_G+q_H+q_D$. For the amplified test, choose an integer $L\ge1$ with $L^2\ge4r$ and draw the number of passes uniformly from $1,3,\ldots,2L-1$.
+
+\lead{Direct DLWE bound.} For each test, let $\ecol$ and $\erow$ bound the absolute acceptance gaps when replacing one public-key column or one ciphertext row by uniform values. In Frodo dimension $n$, these DLWE tests use $n$ and $n+8$ samples, respectively. We replace eight noisy columns per public key and eight rows per ciphertext. The total for $n_u$ keys and $N=n_un_c$ slots is
+\[
+ \CC=8n_u\ecol+8N\erow .
+\]
+Let $\CC_1,\CC_L$ denote this bound for the one-pass and amplified tests, respectively. The corresponding PKE win biases are $P_1,P_L$. The last column gives the mean squared pass count.
+\begin{center}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\hh{Test}&\hh{Via PKE bias}&\hh{Direct DLWE}&\hh{Mean squared passes}\\
+\midrule
+One pass&$4rP_1$&$2r\CC_1$&$1$\\
+Amplified&$4P_L$&$2\CC_L$&$(4L^2-1)/3$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\lead{Using the table.} In the \jump{six}{page 3 CCA bound}, use the failure charge above. For the chosen test, replace its PKE term by the direct DLWE entry and keep the guessing term. Once the rows are uniform, the ciphertexts reveal nothing about the candidate message.
+
+Bounding the monitor's acceptance gap directly saves a factor of two compared with first bounding PKE win bias by $\CC$. Matching GHS25's depth and running time remains open.
+\lineage{Lean}{\file{Tree.selector_uniform}, \file{theorem5_selection_user}, \file{Price.selector_price}.}

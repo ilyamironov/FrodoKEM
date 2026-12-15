@@ -128,48 +128,6 @@ private theorem weighted_events
   unfold rho
   exact le_of_eq (by ring)
 
-omit [Fintype K] [Fintype S] [Nonempty K] in
-private theorem agree_execution {F G : ℕ → Unitary H} (z : State H) (n : ℕ)
-    (h : ∀ i, i < n → F i = G i) :
-    Reprogram.execute F z n = Reprogram.execute G z n := by
-  unfold Reprogram.execute
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [Reprogram.Queries.run, Reprogram.Queries.run, ih (fun i hi => h i (Nat.lt_succ_of_lt hi)), h n (Nat.lt_succ_self _)]
-
-omit [Fintype K] [Fintype S] in
-private theorem compile_calls {Q : (K → V) → Unitary H}
-    (calls : Calls Q x) (init : H) (B : Finset H) :
-    ∃ c : Reprogram.Circuit K V H, c.accept = B ∧
-      ∀ T, Reprogram.execute (c.step T) c.start x = prepared (Q T) init := by
-  induction calls with
-  | fixed W =>
-    exact ⟨⟨prepared W init, by simp [prepared], fun _ _ => Classical.arbitrary K,
-       fun _ _ => W, fun _ _ _ _ _ => rfl, B⟩, rfl, fun _ => rfl⟩
-  | @step Q t _ G addr loc ih =>
-    obtain ⟨c,rfl,hc⟩ := ih
-    let D : Reprogram.Circuit K V H := {
-      c with
-      address := fun i => if i = t then addr else c.address i
-      step := fun T i => if i = t then G T else c.step T i
-      local_step := by
-        intro T F j ψ h
-        by_cases e : j = t
-        · simp only [e, ↓reduceIte] at h ⊢
-          exact loc _ _ _ h
-        · simp only [e, ↓reduceIte] at h ⊢
-          exact c.local_step _ _ _ _ h
-    }
-    refine ⟨D,rfl,?_⟩
-    intro T
-    have eq : Reprogram.execute (D.step T) c.start t =
-        Reprogram.execute (c.step T) c.start t :=
-      agree_execution c.start t (fun i hi => by simp [D, ne_of_lt hi])
-    change D.step T t (Reprogram.execute (D.step T) c.start t) = G T (prepared (Q T) init)
-    rw [eq, hc]
-    simp [D]
-
 /-- Only adversarial XOF accesses of the public prefix enter the bound.
 The entire encryption table is fixed, even for coherent mixed-tag calls. -/
 theorem Prefix.weighted (h : Prefix K R V U x) (hx : x ≤ qXOF)
@@ -184,9 +142,7 @@ theorem Prefix.weighted (h : Prefix K R V U x) (hx : x ≤ qXOF)
       4 * m * (qXOF:ℝ)^2 * ((Fintype.card User:ℝ) / Fintype.card K) := by
   apply weighted_events E init output p m hm hp w hw mass lab hhit T v
   intro B
-  obtain ⟨c,eq,run⟩ := compile_calls (h.capped hx E).forward init B
-  unfold selector at run
-  exact ⟨H,inferInstance,c,fun L => by rw [Reprogram.Circuit.prob, eq, run]⟩
+  exact (h.capped hx E).forward.realized (EuclideanSpace.single init 1) (by simp) B
 
 end
 end GHS25.Selector.Budget

@@ -69,7 +69,10 @@ variable {d n u c bits grid : ℕ} [NeZero u] [NeZero c] {W I R S K Z Ω H : Typ
 
 local notation "Msg" => Shift.Frodo.Block (ZMod (2^bits))
 
-/-- Standard Frodo messages, public selection, and an uncached logical monitor. -/
+/-- Standard Frodo messages with one public selector prefix and a logical
+monitor before cache compilation. The prefix has at most qXOF direct
+lookups. Across its forward and reverse traversals, the monitor has at
+most 2*qXOF direct lookups and 2*g compressed G reads. -/
 theorem seeded_frodo_selector (sample : W → Residue d)
     [LinearOrder (Design d n × Msg × S)]
     (A : Table W I R n → GHS5.Adversary u c (Design d n) Msg R (Body d n) S K Z)
@@ -101,9 +104,9 @@ theorem seeded_frodo_selector (sample : W → Residue d)
     let ps := familySchedule A g h D
     let E := fun T => Compile.online (P T).enc (A T).screen.toCPA ps
     ∀ (L : ℕ) (pos : 0 < L) (_ : 4*(g+h+D) ≤ L^2)
-      (_ : LogicalMonitor (fun T => (P T).enc) E qXOF g) (amp : Bool),
+      (_ : LogicalMonitor (fun T => (P T).enc) E (2*qXOF) (2*g)) (amp : Bool),
       mean (fun T => cca (P T) (keys T) z (A T) false) ≤
-        seedPrice sample (encBlock d bits) (fun T => (P T).enc) E (g+h+D) L pos amp (qXOF + 2*g) +
+        seedPrice sample (encBlock d bits) (fun T => (P T).enc) E (g+h+D) L pos amp (2*(qXOF + 2*g)) +
         failurePrice g D δ ε (tau u c S) + jointPrice ε g D (tau u c S) +
         ((u.choose 2 : ℝ) / Fintype.card (Mat d n n)) / 2 +
         (u * ((Fintype.card R).choose 2 : ℝ) * p^(8*(n+8))) / 2 := by

@@ -1,7 +1,6 @@
 Mathlib.Algebra.BigOperators.Fin
 Mathlib.Algebra.Order.BigOperators.Ring.Finset
 Mathlib.Algebra.Order.Field.GeomSum
-Mathlib.Analysis.InnerProductSpace.PiL2
 Mathlib.Analysis.Real.Sqrt
 Mathlib.Analysis.SpecialFunctions.Pow.Real
 Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic

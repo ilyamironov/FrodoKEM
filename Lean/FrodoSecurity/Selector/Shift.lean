@@ -288,19 +288,27 @@ theorem shifted_real (D : Law X) (hφ : ∀ a x d, E.φ a (x + d) = E.φ a x + E
   rw [avg_comm]
   simp only [hφ]
 
+/-- A public filter may have a tighter mass bound than the reciprocal user count. -/
+theorem shifted_le_of_mass (D : Law X) {e b : ℝ}
+    (hmass : E.χ.avg E.K ≤ b)
+    (hφ : ∀ a x d, E.φ a (x + d) = E.φ a x + E.φ a d)
+    (hbase : E.gap E.test ≤ e) (hshift : E.gap (E.shiftedTest D) ≤ e) :
+    ∑ z, conv E.χ.mass D.mass z * E.K z ≤ b + 2 * e := by
+  have h₁ := (abs_le.mp hbase).1
+  have h₂ := (abs_le.mp hshift).2
+  rw [shifted_real E D hφ] at h₂
+  simp only [E.shifted_uniform D] at h₂
+  change -e ≤ E.χ.avg E.K - (uniform M).avg (fun a => (uniform Y).avg (E.test a)) at h₁
+  linarith only [h₁, h₂, hmass]
+
 /-- Exactly two distinguishing gaps are needed at the chosen frequency.
 Both tests sample user and column internally. The hypotheses are on signed
 averages before taking absolute values. -/
 theorem shifted_le (D : Law X) {e : ℝ}
     (hφ : ∀ a x d, E.φ a (x + d) = E.φ a x + E.φ a d)
     (hbase : E.gap E.test ≤ e) (hshift : E.gap (E.shiftedTest D) ≤ e) :
-    ∑ z, conv E.χ.mass D.mass z * E.K z ≤ 1 / (Fintype.card I : ℝ) + 2 * e := by
-  have h₁ := (abs_le.mp hbase).1
-  have h₂ := (abs_le.mp hshift).2
-  rw [shifted_real E D hφ] at h₂
-  simp only [E.shifted_uniform D] at h₂
-  change -e ≤ E.χ.avg E.K - (uniform M).avg (fun a => (uniform Y).avg (E.test a)) at h₁
-  linarith only [h₁, h₂, E.ordinary_le]
+    ∑ z, conv E.χ.mass D.mass z * E.K z ≤ 1 / (Fintype.card I : ℝ) + 2 * e :=
+  E.shifted_le_of_mass D E.ordinary_le hφ hbase hshift
 
 end Experiment
 end GHS25.Selector.Shift

@@ -27,7 +27,9 @@ variable {Ω H : Type} [Fintype Ω] [Fintype H] {bits grid : ℕ}
 /-- An end-to-end bound for the averaged absolute per-table CCA bias.
 The selector hypotheses are about the circuit, the public law, the
 sampler, single-user and maximum rates and ordinary LWE tests. There
-is no hypothesis on the selected rate or the compiled query counts. -/
+is no hypothesis on the selected rate or the compiled query counts.
+The selector prefix runs once. The unamplified monitor traverses the
+simulation twice, with a phase change between the traversals. -/
 theorem seeded_selector_bound (sample : W → Residue d)
     (encode : M → Mat d 8 8) (decode : Mat d 8 8 → M)
     (A : Table W I R n → GHS5.Adversary u c (Design d n) M R (Body d n) S K Z)
@@ -51,9 +53,9 @@ theorem seeded_selector_bound (sample : W → Residue d)
     let ps := familySchedule A g h D
     let E := fun T => Compile.online (P T).enc (A T).screen.toCPA ps
     ∀ (L : ℕ) (pos : 0 < L) (_ : 4*(g+h+D) ≤ L^2)
-      (_ : CountedMonitor (fun T => (P T).enc) E qXOF g) (amp : Bool),
+      (_ : CountedMonitor (fun T => (P T).enc) E (2*qXOF) (2*g)) (amp : Bool),
       mean (fun T => cca (P T) (keys T) z (A T) false) ≤
-        seedPrice sample encode (fun T => (P T).enc) E (g+h+D) L pos amp (qXOF + 2*g) +
+        seedPrice sample encode (fun T => (P T).enc) E (g+h+D) L pos amp (2*(qXOF + 2*g)) +
         failurePrice g D δ ε (tau u c S) + jointPrice ε g D (tau u c S) +
         ((u.choose 2 : ℝ) / Fintype.card (Mat d n n)) / 2 +
         (u * ((Fintype.card R).choose 2 : ℝ) * p^(8*(n+8))) / 2 := by
@@ -61,7 +63,7 @@ theorem seeded_selector_bound (sample : W → Residue d)
   have rate := actual.rate_eq.trans_le
     (SeedPrefix.selectedRate_bound model Q F law plain shifted)
   exact seeded_selected_cca_to_lwe sample encode decode A g h D cap fit large p bound
-    z δ rate L pos size qXOF source amp
+    z δ rate L pos size (2*(qXOF + 2*g)) (onePass_of_two_traversals source) amp
 
 end
 end Frodo.Security.GHSFrodo

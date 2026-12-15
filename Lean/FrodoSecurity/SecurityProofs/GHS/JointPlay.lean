@@ -67,7 +67,7 @@ private theorem play_aux (P : STU.Base PK SK C M R) (ks : Fin u → PK × SK) (d
     by_cases hit : finish v h seen hid = true
     · rw [hit, decide_eq_true (sound v h seen hid separate hit)]
       exact le_self_add.trans le_self_add
-    · simp [probOutput_pure, hit, Ne.symm hit]
+    · simp [probOutput_pure, hit]
   | failure =>
     change probOutput (close rc failure) true ≤ _
     rw [close_fail]

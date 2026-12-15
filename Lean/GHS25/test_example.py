@@ -4,7 +4,7 @@ import sys
 import unittest
 from pathlib import Path
 from decimal import Decimal, localcontext
-from comparison import CASES, PROFILES, display, losses
+from Correctness.comparison import CASES, PROFILES, display, losses
 from example import FAIL, TOTAL, bits, budgets, decision_coefficients, terms
 
 
@@ -14,8 +14,8 @@ class ExampleTests(unittest.TestCase):
         rows = ("Correctness and spread", "Simulation cost", "Oracle and salt loss",
                 "Guessing", "Repeated seeds", "Coherent table queries", "Total excluding LWE")
         for amplified, expected in [
-            (False, ("23.70", "65.00", "78.84", "39.83", "22.42", "32.25", "21.92")),
-            (True, ("23.70", "65.00", "78.84", "37.42", "64.00", "29.83", "23.68")),
+            (False, ("23.70", "65.00", "78.84", "39.83", "22.42", "30.25", "21.91")),
+            (True, ("23.70", "65.00", "78.84", "37.42", "64.00", "27.83", "23.62")),
         ]:
             v, coefficients, length = terms(2**32, 2**64, amplified, w=2**40, method="union")
             self.assertEqual(tuple(bits(v[key]) for key in rows), expected)
@@ -29,6 +29,13 @@ class ExampleTests(unittest.TestCase):
             self.assertEqual(values["Repeated seeds"], 0)
             self.assertEqual(values["Public-key collision"], 0)
             self.assertEqual(bits(values["Total excluding LWE"]), total)
+
+    def test_matrix_collision_does_not_underflow(self):
+        for n, exponent in ((640, 6143938), (976, 15241154), (1344, 28901314)):
+            values, _, _ = terms(2**32, 2**64, False, profile=n)
+            collision = values["Public-key collision"]
+            self.assertGreater(collision, 0)
+            self.assertEqual(bits(collision), f"{exponent}.00")
 
     def test_key_reuse_and_pass_budget(self):
         for amplified in (False, True):
@@ -49,8 +56,8 @@ class ExampleTests(unittest.TestCase):
         # Intercepts only. The three decision gaps are separate inputs.
         u, c, w = 2**32, 2**64, 2**64
         wide = u*c + 3*w
-        self.assertEqual(budgets(w, w), (w, 3*w))
-        self.assertEqual(budgets(w, wide), (wide, u*c + 5*w))
+        self.assertEqual(budgets(w, w), (w, 6*w))
+        self.assertEqual(budgets(w, wide), (wide, 2*(u*c + 5*w)))
         for seeded, q, method, expected in (
             (False, None, "union",    "- - 36.60 36.60 89.50 89.50"),
             (False, None, "worst",    "- - 44.93 44.92 96.40 96.40"),
@@ -58,9 +65,9 @@ class ExampleTests(unittest.TestCase):
             (True,  None, "union",    "- - 36.60 36.60 89.50 89.50"),
             (True,  None, "worst",    "- - 44.93 44.92 96.40 96.40"),
             (True,  None, "selector", "- - 55.83 53.41 118.98 117.21"),
-            (True,  wide, "union",    "- - 27.41 25.00 89.50 89.50"),
-            (True,  wide, "worst",    "- - 27.42 25.00 96.40 96.40"),
-            (True,  wide, "selector", "- - 27.42 25.00 118.98 117.21"),
+            (True,  wide, "union",    "- - 25.41 23.00 89.50 89.50"),
+            (True,  wide, "worst",    "- - 25.42 23.00 96.40 96.40"),
+            (True,  wide, "selector", "- - 25.42 23.00 118.98 117.21"),
         ):
             results = []
             for n in PROFILES:
@@ -75,8 +82,8 @@ class ExampleTests(unittest.TestCase):
             self.assertEqual(results, expected.replace("-", "vacuous").split())
 
     def test_revisited_budget(self):
-        for method, expected in (("worst", ("35.03", "22.41", "29.78")),
-                                 ("selector", ("55.35", "22.41", "29.82"))):
+        for method, expected in (("worst", ("35.03", "22.41", "27.82")),
+                                 ("selector", ("55.35", "22.41", "27.83"))):
             one, amp = [terms(2**32, 2**64, a, w=2**40, method=method)[0] for a in (False, True)]
             self.assertEqual((bits(one[FAIL]), bits(one[TOTAL]), bits(amp[TOTAL])), expected)
 
@@ -89,8 +96,8 @@ class ExampleTests(unittest.TestCase):
             terms(2**32, 1, True, method="selector", xof_queries=0, seeded=False)
 
     def test_xof_budget(self):
-        self.assertEqual(budgets(2, 0), (0, 4))
-        self.assertEqual(budgets(0, 99), (99, 99))
+        self.assertEqual(budgets(2, 0), (0, 8))
+        self.assertEqual(budgets(0, 99), (99, 198))
         for bad in (-1, 0.1, True):
             with self.assertRaises(ValueError):
                 budgets(0, bad)
@@ -103,15 +110,15 @@ class ExampleTests(unittest.TestCase):
             wide = terms(u, c, amp, method="selector", xof_queries=2**96 + 3*2**64)
             self.assertGreater(wide[0][FAIL], default[0][FAIL])
             key = "Coherent table queries"
-            self.assertEqual(bits(default[0][key]), "-42.17" if amp else "-39.75")
-            self.assertEqual(bits(wide[0][key]), "-103.00" if amp else "-100.58")
+            self.assertEqual(bits(default[0][key]), "-44.17" if amp else "-41.75")
+            self.assertEqual(bits(wide[0][key]), "-105.00" if amp else "-102.58")
 
     def test_cli(self):
         cmd = [sys.executable, "-B", str(Path(__file__).with_name("example.py")),
                "--profile", "640", "--method", "selector", "--log2-w", "2"]
         for args in (["--log2-xof", "3"], ["--xof-queries", "8"]):
             report = subprocess.check_output(cmd + args, text=True)
-            self.assertIn("q_XOF = 8, b_K = 8, b = 16", report)
+            self.assertIn("q_XOF = 8, b_K = 8, b = 32", report)
         for args in (["--fresh", "--xof-queries", "0"], ["--log2-xof", "-1"],
                      ["--xof-queries", "-1"], ["--log2-xof", "4", "--xof-queries", "2"]):
             result = subprocess.run(cmd + args, capture_output=True)

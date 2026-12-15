@@ -2,7 +2,7 @@
 
 Run python3 correctness.py. The certificate uses integer arithmetic, including
 the roots of unity, all rounding directions and the final fractional-bit tests.
-See GHS25-correctness.pdf for the proof. This program is independent of Lean.
+Run Correctness/check.py to check the integer certificates independently of Lean.
 """
 from math import comb, isqrt
 from time import monotonic

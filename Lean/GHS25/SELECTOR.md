@@ -1,69 +1,63 @@
-# Public selection in the GHS25 quantum proof
+# Public-key selection in the GHS25 reductions
 
-Start with [seeded_frodo_selector](../FrodoSecurity/Selector/Source.lean) and the [audit](../FrodoSecurity/Selector.lean). The theorem concerns the explicit-rejection transform with independent public matrices and a shared ideal expansion table. It bounds the average of the absolute per-table IND-CCA biases. The selector is a refinement of the failure analysis in GHS25 Theorem 5.
+[Pages 6–7 of the summary](GHS25.pdf) use fresh sampler words. This note gives the hypotheses behind that calculation and the extra terms for a shared ideal expansion table. The [numerical certificates](Correctness/README.md) supply the inputs for the three Frodo profiles.
 
-## Two query counts
+## From one key to many users
 
-Let $q_G$ cap public calls to the encryption hash. Let $q_{\rm XOF}$ cap adversarial lookups in the tagged expansion table, including preparation, controls and mixed-tag queries. A query gives access to one full raw tape. This unit is different from a SHAKE permutation or output block.
-
-| Quantity | Sufficient cap | Reason |
-|---|---:|---|
-| $b_K$, key-tag access in the selector | $q_{\rm XOF}$ | With the encryption subtable fixed, only adversarial lookups can reach the hidden key labels. |
-| $b$, either tag in a forward or inverse monitor pass | $q_{\rm XOF}+2q_G$ | Erase the old cached expansion at the queried address, apply $G$, then fill the new entry. |
-
-The monitor receives the challenge ciphertexts on its input tape. The extraction scan can use the cache. Neither processing the challenges nor scanning the database is free in running time. The bounds describe query complexity. They do not give a gate count for implementing a random table.
-
-## Which error rate enters the proof?
-
-Choose a uniform public $G$ slot and measure its address in the screened public simulation. Report the owner of the public key. Give abstention weight zero, including an unused slot or a zero query cap. The output distribution uses public information. The analysis weights each reported user by its conditional failure probability.
-
-Let $u$ count users, $I$ key seeds and $R$ encryption seeds. Assume $u\le I$. Write $\delta_1$ for a single-user upper bound, $B_*$ for an upper bound on the expected maximum with fresh words, and $\delta_*$ for the fresh selector coefficient from the finite frequency sum. Let $e_{\rm sel}$ bound the absolute acceptance gaps for the plain and shifted single-column tests. The tested LWE input always uses the original coefficient law.
+Draw $u>0$ independent honest key pairs. Let $p_i$ be user $i$'s worst-message probability of decryption failure with fresh encryption coins. Let $s_i$ be the probability that the public simulation selects user $i$ given the public keys. Abstention gives $\sum_i s_i\le1$. The selected rate is
 
 $$
-\delta_{\rm sel}^{\rm seed}\le
-(1+2u e_{\rm sel})\delta_*+
-B_*\left(\frac{\binom u2}{I}+\frac{4q_{\rm XOF}^2u}{I}\right)
-+\sqrt{\frac{u\delta_1}{R}}.
+\delta_{\rm sel}=\mathbb E\left[\sum_i s_i p_i\right]
+\le \mathbb E[\max_i p_i].
 $$
 
-The terms after the fresh bound pay for repeated key labels, coherent access to the hidden key entries, and the empirical rate on the encryption table. Only the first term depends on the extra LWE gap. The selector runs outside the amplification loop.
-
-For $q_D$ decapsulations, ciphertext spread bound $\epsilon$ and expected peak salt multiplicity bounded by $\tau$, put
+[PublicFailure.secure](../FrodoSecurity/Selector/PublicFailure.lean) states a property of one public key. For every allowed filter with acceptance probability $f(pk)\in[0,1]$, let $p$ be that key pair's failure rate. A bound $\Delta$ must satisfy
 
 $$
-\Phi(x)=\left(2q_G\sqrt{2x}+2q_D(1+\sqrt{\tau})\sqrt{\epsilon}\right)^2 .
+\mathbb E[f(pk)]\le 1/u
+\quad\Longrightarrow\quad
+u\,\mathbb E[f(pk)\,p]\le\Delta.
 $$
 
-Let $D_0$ be the displayed rate bound at zero gap. The theorem uses $\Phi$ of the full rate bound. [selector_price_scale](../FrodoSecurity/Selector/Scale.lean) also justifies the looser linear accounting $\Phi(D_0)+2u\Phi(D_0)e_{\rm sel}$. There is no rewind multiplier on this coefficient.
+The filter commits before the fresh draw. For FrodoPKE, `joint_message` permits any public message, including zero. To apply `selected_of_secure`, place the supplied key in a uniform slot, generate the other keys and accept only when the selector reports that slot. The acceptance probability is at most $1/u$ and the scaled joint score is exactly $\delta_{\rm sel}$. Key generation must succeed, and the allowed class must cover the entire simulation and the other keys.
 
-## What the machine proof covers
+**Reduction to decisional learning with errors (DLWE).** Assume independent uniform public matrices and the specified sampler law. Let $\delta_*$ denote the [frequency certificate](../FrodoSecurity/Selector/Frodo.lean) coefficient. Let $e_{\rm sel}$ bound the absolute acceptance gaps of the plain single-column test and its shifted versions at all active frequencies. The tested column uses the original noise law. Then `frodo_secure` gives $\Delta=(1+2u e_{\rm sel})\delta_*$ if the gap bound holds for every allowed filter. The [direct selector proof](../FrodoSecurity/Selector/Frodo.lean) can instead use just the tests induced by the specified public rule.
 
-| Step | Entry points |
-|---|---|
-| Query-weighted search in the fork's game | [Tree.selector_uniform](../FrodoSecurity/Selector/ForkSearch.lean), [output_subprobability, failure_selection and theorem5_selection_user](../FrodoSecurity/Selector/ForkGame.lean) |
-| One-column tests, shift, frequency envelope and change of measure | [selected_rate_lwe](../FrodoSecurity/Selector/Frodo.lean), [column law](../FrodoSecurity/Selector/Column.lean), [finite moments](../FrodoSecurity/Selector/Holder.lean), [frequency sum](../FrodoSecurity/Selector/Frequency.lean) |
-| Frodo coefficient and failure laws | [word sampler](../FrodoSecurity/Selector/Sampler.lean), [raw tapes](../FrodoSecurity/Selector/TapeLaw.lean), [conditional decryption error](../FrodoSecurity/Selector/Single.lean), [reference profile expressions](../FrodoSecurity/Selector/Profile.lean) |
-| Planting and empirical errors | [Prefix.weighted](../FrodoSecurity/Selector/ForkPrefix.lean), [SeedPrefix.transfer](../FrodoSecurity/Selector/SeedPrefix.lean), [selectedRate_bound](../FrodoSecurity/Selector/Price.lean) |
-| Tagged tables in the CCA game | [Actual.rate_eq](../FrodoSecurity/Selector/Actual.lean), [Actual.frodo](../FrodoSecurity/Selector/ActualFrodo.lean), [Public.frodo](../FrodoSecurity/Selector/Concrete.lean) |
-| Query counts, extraction, forward and inverse execution | [Prefix.capped and Monitor.capped](../FrodoSecurity/Selector/Budget.lean), [fork G gate](../FrodoSecurity/Selector/ForkG.lean), [record_correct](../FrodoSecurity/Selector/ForkCache.lean), [Logical.readout](../FrodoSecurity/Selector/ForkSequence.lean), [onePass_of_counted](../FrodoSecurity/Selector/OnePass.lean) |
-| Composition | [fresh and seeded reductions](../FrodoSecurity/Selector/CCA.lean), [seeded_selector_bound](../FrodoSecurity/Selector/Final.lean), [seeded_frodo_selector](../FrodoSecurity/Selector/Source.lean) |
+**Why the joint score matters.** In the separate [one-reply experiment](../FrodoSecurity/Selector/FilterBias.lean), a fair bit selects the displayed key or an independent key for one fresh failure trial. Guessing the displayed key when filter and reply agree has win bias $|\operatorname{Cov}(f,p)|$. A bound $\eta$ on that bias gives $\Delta=\mathbb E[p]+u\eta$. The binary example attains equality even with optimal processing of both bits.
 
-## What an application must supply
+## Shared ideal expansion
 
-The fork permits an arbitrary function from tables to adversaries. A gate chosen separately for each table could encode the whole table. The original three query caps cannot rule this out. The new theorem quantifies over counted simulations. It does not synthesize those simulations for an arbitrary family.
+Key and encryption tags index $I$ and $R$ independent uniform raw tapes, respectively, with $u\le I$. A repeated label reuses its tape. Let $q_{\rm XOF}$ count adversarial full-tape lookups, including setup, controls and mixed tags. Let $N$ count challenge slots, $q_G,q_H$ bound public hash calls and $q=q_G+q_H$. Put $L_E=\min\{R,q_{\rm XOF}+N+q\}$.
 
-- Supply a [prefix model](../FrodoSecurity/Selector/SeedPrefix.lean) with at most $q_{\rm XOF}$ adversarial instructions. For each fixed table, key-label list and user, its output probability must equal that of the measured public simulation, averaging the other tapes. This is the premise named **reported**.
-- With independent raw key tapes and an independent expansion table, the conditional output distribution must come from a public rule on the matrices and public columns. This is **publicLaw**. [PublicCircuit.toPublic](../FrodoSecurity/Selector/PublicCircuit.lean) gives a structural alternative for the general theorem.
-- Supply a [logical monitor](../FrodoSecurity/Selector/Source.lean) with at most $q_{\rm XOF}$ source lookups and $q_G$ compressed reads. On each fixed public input and table its readout must agree with the fork's unamplified plan. The compiler constructs the cache and derives the two-direction query bound.
+Let $B_*$ bound the expected maximum of the fresh rates and $\delta_1$ the fresh single-user rate. The shared-table selected rate is at most $\Delta+C_K+C_E$ with the corrections below.
 
-These are implementation and distribution identities. No premise upper-bounds the selected failure rate. The other inputs include the ordinary game and size conditions, the sampler and failure law, single-user and expected-maximum estimates, and LWE gaps at resources covering the simulations. The proof keeps the column and row costs of the monitor separate from the selector tests. The profile theorem fixes the exact finite expressions at $2^{32}$ users. The decimal enclosures and sharpened worst-user estimates are separate integer calculations. The ideal-table proof makes no claim about a fixed SHAKE or AES implementation.
+| Access | Repeated key labels and reads of hidden entries, $C_K$ | Empirical encryption rate, $C_E$ |
+|---|---|---|
+| [Classical](../FrodoSecurity/Selector/ClassicalTransfer.lean) | $B_*(\binom{u}{2}+u q_{\rm XOF})/I$ | $\min\{\sqrt{u\delta_1/R},L_Eu\delta_1/R\}$ |
+| [Coherent](../FrodoSecurity/Selector/Price.lean) | $B_*(\binom{u}{2}+4u q_{\rm XOF}^2)/I$ | $\sqrt{u\delta_1/R}$ |
 
-## Recheck
+Both reductions average the absolute per-table KEM bias. They require a correct sampler and failure law, the two fresh error bounds and the indicated DLWE bounds. The following implementation conditions differ.
 
-From the repository root with Lean 4.36.0, run
+- **Classical implicit rejection.** [classical_counted_xof](../FrodoSecurity/Selector/ClassicalCounted.lean) requires $q>0$, separate final-hash and decapsulation caps, successful key generation and games, and one [bounded program](../FrodoSecurity/Selector/ClassicalBudget.lean) across all tables. It constructs the selector and its public rule. The proof charges $q\delta_{\rm sel}/2$ using the shared-table rate and leaves the average absolute per-table PKE bias explicit.
+- **Quantum explicit rejection.** [seeded_frodo_selector](../FrodoSecurity/Selector/Source.lean) requires a [counted prefix](../FrodoSecurity/Selector/SeedPrefix.lean). For each table, label list and user, `reported` matches the measured query's output probability. On independent key tapes and an independent table, `publicLaw` matches the public rule. For every fixed input and table, `LogicalMonitor` must reproduce the unamplified plan's acceptance probability. A different arbitrary circuit for each table could encode its contents and bypass the lookup cap.
 
-~~~sh
-sh Lean/GHS25/check-selector.sh --cache
-~~~
+## Quantum costs
 
-Omit the cache flag if the Mathlib dependencies are present. The script compares the manifest with the sources and audit imports, builds the Selector target, checks transitive axioms and replays the listed proof terms with the fork's kernel replay utility. The original default build target is unchanged.
+Let $q_D$ cap decapsulations, $\epsilon$ bound ciphertext point probabilities and $\tau$ bound expected peak salt multiplicity. Write $D_0=\delta_*+C_K+C_E$ and $a=2u e_{\rm sel}$. The [failure charge](../FrodoSecurity/SecurityProofs/Quantum/GHS5/FailurePrice.lean) satisfies [Price.selector_price](../FrodoSecurity/Selector/SelectorPrice.lean), which keeps the expansion corrections out of the DLWE coefficient.
+
+$$
+\Phi(x)=\left(2q_G\sqrt{2x}+2q_D(1+\sqrt\tau)\sqrt\epsilon\right)^2,
+\qquad
+\Phi(D_0+a\delta_*)\le\Phi(D_0)+a\Phi(\delta_*).
+$$
+
+The [selector](../FrodoSecurity/Selector/ForkGame.lean) runs once with key-tag cap $b_K=q_{\rm XOF}$. The monitor starts with challenge ciphertexts on tape. Each compressed hash call erases the old expansion and fills a new one. [Extraction](../FrodoSecurity/Selector/ForkCache.lean) reads the cache. Given at most $2q_{\rm XOF}$ direct lookups and $2q_G$ compressed reads across both traversals, a [complete pass or its inverse](../FrodoSecurity/Selector/OnePass.lean) costs at most $b=2(q_{\rm XOF}+2q_G)$ lookups.
+
+Choose an integer $L>0$ with $L^2\ge4(q+q_D)$. The mean squared pass count $K$ equals one for a single pass or $(4L^2-1)/3$ for amplification. The [monitor's separate seed cost](../FrodoSecurity/SecurityProofs/GHSFrodo/SeedOracle.lean) before its reduction multiplier is
+
+$$
+\frac{\binom{u}{2}}{I}+\frac{\binom{N}{2}}{R}
++4Kb^2\max\{u/I,N/R\}.
+$$
+
+The source theorem also requires $R\ge4$, enough message–salt pairs for $N$ slots and an upper bound on each sampler point mass for the ciphertext-collision charge. These are ideal lookup counts. Running times, DLWE hardness at the simulated costs and security of a fixed SHAKE or AES implementation require separate analysis.

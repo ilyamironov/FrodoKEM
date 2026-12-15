@@ -30,7 +30,7 @@ private theorem finite_decaps (A : Attack u PK M S C R K) :
     | pure | failure => exact ⟨0, trivial⟩
     | query_bind i x k ih =>
       choose n hn using ih
-      letI : Fintype ((Source u PK M S C R K).range i) := by
+      let : Fintype ((Source u PK M S C R K).range i) := by
         rcases i with (j | (⟨⟩ | ⟨⟩)) | (⟨⟩ | ⟨⟩)
         · exact inferInstanceAs (Fintype (Fin (j+1)))
         · exact inferInstanceAs (Fintype R)

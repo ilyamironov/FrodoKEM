@@ -12,17 +12,8 @@ variable {d n : ℕ}
 
 private theorem flat_pair {A B : Type} [Fintype A] [Nonempty A] [Fintype B] [Nonempty B] :
     PMF.uniformOfFintype (A × B) =
-      (PMF.uniformOfFintype A).bind fun a => (PMF.uniformOfFintype B).map fun b => (a,b) := by
-  classical
-  ext x
-  rw [PMF.bind_apply, tsum_eq_single x.1]
-  · rw [PMF.map_apply, tsum_eq_single x.2]
-    · simp [PMF.uniformOfFintype_apply, Fintype.card_prod, ENNReal.mul_inv]
-    · intro b hb
-      exact ite_eq_right fun h => hb (congrArg Prod.snd h).symm
-  · intro a ha
-    have ne (b : B) : x ≠ (a,b) := fun h => ha (congrArg Prod.fst h).symm
-    simp [PMF.map_apply, ne]
+      (PMF.uniformOfFintype A).bind fun a => (PMF.uniformOfFintype B).map fun b => (a,b) :=
+  PMFLaws.uniform_product
 
 variable {W : Type}
 

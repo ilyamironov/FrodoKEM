@@ -1,5 +1,5 @@
 name = "FrodoSecurityVCV"
-defaultTargets = ["FrodoSecurityClaims"]
+defaultTargets = ["FrodoSecurityClaims", "Selector"]
 
 [[require]]
 name = "FactoredFrodo"

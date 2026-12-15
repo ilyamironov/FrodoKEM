@@ -28,9 +28,6 @@ private theorem suffix_shape (p : Profile) :
 private theorem wire_cat (f : ByteValuation) (a b : Wire) :
     wireBytes f (a++b) = wireBytes f a ++ wireBytes f b := List.flatMap_append
 
-private theorem arg_ret (f : ByteValuation) (i n : Nat) :
-    argValue f (ret i n) = .bytes (resultBytes f i n) := rfl
-
 private theorem public_region {σ} (step : HelperStep σ) (es : List Event) (initial : ReplayState σ)
     (name : String) (away : ∀ n, name ≠ symbol n) (off length : Nat) :
     region (replayEvents step initial es).lookup name off length =
@@ -55,10 +52,7 @@ theorem source_decaps_tail {σ} (p : Profile) (rest : HelperStep σ) (s : σ) (v
   rw [sh.1] at rows
   rcases rows with ⟨⟨s15,h15⟩,⟨s16,h16⟩,⟨s17,h17⟩,⟨s18,h18⟩,⟨s19,h19⟩,⟨s20,h20⟩,_⟩
   dsimp only [suffix,List.map_cons,List.map_nil] at h15 h16 h17 h18 h19 h20
-  simp only [arg_ret,argValue,wire_cat,
-    show symbol 15 = "@15" by decide, show symbol 16 = "@16" by decide,
-    show symbol 17 = "@17" by decide, show symbol 18 = "@18" by decide,
-    show symbol 19 = "@19" by decide, show symbol 20 = "@20" by decide] at h15 h16 h17 h18 h19 h20
+  simp only [show symbol 19 = "@19" by decide] at h15 h16 h17 h18 h19 h20
   have sk0 (k : Nat) : "sk" ≠ symbol k := by
     intro e; have := congrArg (fun s => s.toList.head?) e; simp [symbol, String.toList_append] at this
   have ct0 (k : Nat) : "ct" ≠ symbol k := by

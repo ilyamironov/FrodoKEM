@@ -1,9 +1,14 @@
-\def\ReportTitle{GHS25 on FrodoPKE — Printed and verified bounds}
-\def\ReportTopic{PRINTED AND VERIFIED}
-\def\ReportLength{5}
-\def\ReportLinks{\hyperlink{summary}{Overview}\quad \hyperlink{five}{Thm. 5}\quad \hyperlink{six}{Thm. 6}\quad \hyperlink{seven}{Thm. 7}\quad \hyperlink{eight}{Thm. 8}}
+\def\ReportTitle{GHS25 on FrodoPKE — Classical and quantum security bounds}
+\def\ReportTopic{PROOF AND BOUNDS}
+\def\ReportLength{7}
+\def\ReportLinks{\hyperlink{summary}{Overview}\quad \hyperlink{five}{Theorem 5}\quad \hyperlink{six}{Theorem 6}\quad \hyperlink{seven}{Theorem 7}\quad \hyperlink{eight}{Theorem 8}\quad \hyperlink{findings}{Selection}\quad \hyperlink{sel}{Quantum proof}}
 \input{ProofStyle.tex}
+\newcommand{\comparepage}[3]{\startpage{#1}{#2}{#3}\setlength{\parskip}{5pt}}
+\newcommand{\lineage}[2]{\par\addvspace{7pt}{\color{line}\hrule height 0.48pt}\par\note{\textbf{#1}\enspace #2}}
+\newcommand{\bitloss}{-\log_2}
 \begin{document}
 \color{plain}
 \input{Transform.tex}
+\input{Findings.tex}
+\input{Reductions.tex}
 \end{document}

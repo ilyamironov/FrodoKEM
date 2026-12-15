@@ -62,18 +62,27 @@ section Shift
 variable [AddCommGroup X] [AddCommGroup Y] [Fintype Y]
     (E : Experiment I C M (Fin N → X) Y)
 
+/-- Apply the filter mass bound to independent shifts on each coordinate. -/
+theorem shifted_iid_le_of_mass (χ D : Law X) (hχ : E.χ = χ.iid (Fin N)) {e b : ℝ}
+    (hmass : E.χ.avg E.K ≤ b)
+    (hφ : ∀ a x d, E.φ a (x + d) = E.φ a x + E.φ a d)
+    (hbase : E.gap E.test ≤ e) (hshift : E.gap (E.shiftedTest (D.iid (Fin N))) ≤ e) :
+    ∑ z, (∏ i, conv χ.mass D.mass (z i)) * E.K z ≤
+      b + 2 * e := by
+  refine le_trans (le_of_eq ?_) (E.shifted_le_of_mass (D.iid (Fin N)) hmass hφ hbase hshift)
+  apply Finset.sum_congr rfl
+  intro z _
+  rw [hχ]
+  exact congrArg (fun a => a * E.K z) (conv_product χ.mass D.mass z).symm
+
 /-- Two averaged decision tests suffice, with independent coordinate
 shifts. The resulting mass factors into one convolution per coordinate. -/
 theorem shifted_iid_le (χ D : Law X) (hχ : E.χ = χ.iid (Fin N)) {e : ℝ}
     (hφ : ∀ a x d, E.φ a (x + d) = E.φ a x + E.φ a d)
     (hbase : E.gap E.test ≤ e) (hshift : E.gap (E.shiftedTest (D.iid (Fin N))) ≤ e) :
     ∑ z, (∏ i, conv χ.mass D.mass (z i)) * E.K z ≤
-      1 / (Fintype.card I : ℝ) + 2 * e := by
-  refine le_trans (le_of_eq ?_) (E.shifted_le (D.iid (Fin N)) hφ hbase hshift)
-  apply Finset.sum_congr rfl
-  intro z _
-  rw [hχ]
-  exact congrArg (fun a => a * E.K z) (conv_product χ.mass D.mass z).symm
+      1 / (Fintype.card I : ℝ) + 2 * e :=
+  E.shifted_iid_le_of_mass χ D hχ E.ordinary_le hφ hbase hshift
 
 end Shift
 

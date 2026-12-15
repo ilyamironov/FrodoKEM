@@ -112,20 +112,16 @@ private theorem send_bind (p : OracleComp (Q D R K SS C S) X) (k : X → OracleC
 
 private theorem send_pure (t : X) : Figure5Mask.send (pure t : OracleComp (Q D R K SS C S) X) = pure t := rfl
 
-private theorem send_public (i : ℕ ⊕ HashIndex) (x : (PublicOracles (hashSpec D R K SS)).domain i) :
-    Figure5Mask.send (OracleComp.lift (query (spec:=Q D R K SS C S) (.inl i) x)) =
-      OracleComp.lift (query (spec:=Full D R K SS C S) (.inl i) x) := simulateQ_query ..
-
 theorem rebuild_public (i : ℕ ⊕ HashIndex) (x : (PublicOracles (hashSpec D R K SS)).domain i)
     (k : (PublicOracles (hashSpec D R K SS)).range i → Src D R K SS C S Bool) :
     rebuild (OracleComp.lift (query (spec:=Full D R K SS C S) (.inl i) x) >>= k) =
       (OracleComp.lift (query (spec:=Full D R K SS C S) (.inl i) x) >>= fun y => rebuild (k y)) := by
   unfold rebuild
   change (Figure5Mask.send (OracleComp.lift (query (spec:=Q D R K SS C S) (.inl i) x) >>= fun y => split (k y) >>= fun xs => pure (⟨.inl i,y⟩::xs)) >>= _) = _
-  simp only [send_bind,bind_assoc,send_pure,pure_bind,send_public]
+  simp only [send_bind,bind_assoc,send_pure,pure_bind]
   congr 1; funext v; congr 1; funext xs; congr 1; funext e
   change (if eq : (Sum.inl i : (ℕ ⊕ HashIndex) ⊕ Unit) = .inl i then _ else _) = _
-  rw [dif_pos rfl]; rfl
+  rw [dite_eq_left rfl]; rfl
 
 theorem rebuild_decap (ct : C×S) (k : Option SS → Src D R K SS C S Bool) :
     rebuild (OracleComp.lift (query (spec:=Full D R K SS C S) (.inr (.inr ())) (0,ct)) >>= k) =

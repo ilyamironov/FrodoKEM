@@ -515,12 +515,6 @@ def cSchedule (r : Nat) (input : Array UInt8) (outLen : Nat) : Vector UInt8 outL
   let states := (List.replicate n ()).foldl (fun s _ => emitBlock s) (last, #[])
   readOut r outLen states.2
 
-private theorem list_forIn_yield_eq_foldl {α β : Type} (l : List α) (init : β) (f : α → β → β) :
-    forIn (m := Id) l init (fun a b => pure (.yield (f a b))) = pure (l.foldl (fun b a => f a b) init) := by
-  induction l generalizing init with
-  | nil => simp [List.forIn_nil]
-  | cons a t ih => simp [List.forIn_cons, ih]
-
 private theorem unroll_spec (r : Nat) (msg : Array UInt8) (len : Nat) :
     shake r msg len =
       let a := (List.range' 0 ((padded r msg).size/r)).foldl
@@ -528,7 +522,7 @@ private theorem unroll_spec (r : Nat) (msg : Array UInt8) (len : Nat) :
       let st := (List.range' 1 ((len+r-1)/r-1)).foldl (fun s _ => emitBlock s) (a, #[a])
       readOut r len st.2 := by
   simp [shake, absorb, absorbByte, padded, readOut, emitBlock, Std.Legacy.Range.size,
-    Std.Legacy.Range.forIn_eq_forIn_range', list_forIn_yield_eq_foldl]
+    Std.Legacy.Range.forIn_eq_forIn_range']
 
 private theorem padded_size (r : Nat) (hr : 0 < r) (msg : Array UInt8) :
     (padded r msg).size = (msg.size/r+1)*r := by
@@ -548,7 +542,7 @@ private theorem padded_prefix (r : Nat) (hr : 0 < r) (msg : Array UInt8) (j : Na
   simp only [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds, Array.size_append, Array.size_replicate]
   rw [Array.getElem_setIfInBounds_ne (by simp; omega) (Ne.symm h)]
   rw [Array.getElem_setIfInBounds_ne (by simp; omega) (Ne.symm (Nat.ne_of_lt hj))]
-  simp [Array.getElem_append, hj]
+  simp [hj]
 
 private theorem folds_agree {α β : Type} (xs : List α) (f g : β → α → β) (a : β)
     (h : ∀ i ∈ xs, ∀ s, f s i = g s i) : xs.foldl f a = xs.foldl g a := by
@@ -603,7 +597,7 @@ private theorem residual_correct (r : Nat) (hr : 0 < r) (msg : Array UInt8) (j :
     by_cases hlt : x < msg.size%r
     · have hne : msg.size ≠ base+x := by omega
       have hin : base+x < msg.size := by omega
-      simp [hlt, hne, Array.getElem_append, hin,getElem!_pos msg (base+x) hin]
+      simp [hlt, hne, hin]
     · by_cases heq : x = msg.size%r
       · simp [heq, hbase]
       · have hne : msg.size ≠ base+x := by omega
@@ -615,10 +609,10 @@ private theorem residual_correct (r : Nat) (hr : 0 < r) (msg : Array UInt8) (j :
   simp only [Array.set!_eq_setIfInBounds,Array.getElem_setIfInBounds hjb]
   by_cases last : j+1 = r
   · have he : buf.size-1 = base+j := by omega
-    rw [if_pos he,he,hv j hj]
+    rw [ite_eq_left he,he,hv j hj]
     simp [residualByte,last,base]
   · have he : buf.size-1 ≠ base+j := by omega
-    rw [if_neg he,←getElem!_pos buf (base+j) hjb,hv j hj]
+    rw [ite_eq_right he,←getElem!_pos buf (base+j) hjb,hv j hj]
     simp [residualByte,last,base]
 
 private theorem final_agree (r : Nat) (hr : 0 < r) (msg : Array UInt8) (a : State) :

@@ -22,29 +22,13 @@ private def rearrangeTape (W : Type) (n u c : ℕ) :
 
 private theorem uniform_pair_tape {A B : Type} [Fintype A] [Nonempty A] [Fintype B] [Nonempty B] :
     PMF.uniformOfFintype (A × B) =
-      (PMF.uniformOfFintype A).bind fun a => (PMF.uniformOfFintype B).map fun b => (a,b) := by
-  classical
-  ext x
-  rw [PMF.bind_apply, tsum_eq_single x.1]
-  · rw [PMF.map_apply, tsum_eq_single x.2]
-    · simp [PMF.uniformOfFintype_apply, Fintype.card_prod, ENNReal.mul_inv]
-    · intro b hb
-      exact ite_eq_right fun h => hb (congrArg Prod.snd h).symm
-  · intro a ha
-    have ne (b : B) : x ≠ (a,b) := fun h => ha (congrArg Prod.fst h).symm
-    simp [PMF.map_apply, ne]
+      (PMF.uniformOfFintype A).bind fun a => (PMF.uniformOfFintype B).map fun b => (a,b) :=
+  PMFLaws.uniform_product
 
 private theorem uniform_project {D A B : Type} [Fintype D] [Nonempty D]
     [Fintype A] [Nonempty A] [Fintype B] [Nonempty B] (e : D ≃ A × B) :
     (PMF.uniformOfFintype D).map (fun x => (e x).1) = PMF.uniformOfFintype A := by
-  classical
-  have h : (PMF.uniformOfFintype D).map e = PMF.uniformOfFintype (A × B) := by
-    ext x
-    rw [PMF.map_apply, tsum_eq_single (e.symm x)]
-    · simp [PMF.uniformOfFintype_apply, Fintype.card_congr e]
-    · intro a ha
-      exact ite_eq_right fun he => ha (e.injective (by simp [← he]))
-  have p := congrArg (fun x : PMF (A × B) => x.map Prod.fst) h
+  have p := congrArg (fun x : PMF (A × B) => x.map Prod.fst) (PMFLaws.uniform_map_equiv e)
   rw [PMF.map_comp, uniform_pair_tape] at p
   have const (a : A) : (PMF.uniformOfFintype B).map (fun _ => a) = PMF.pure a :=
     PMF.map_const _ _
