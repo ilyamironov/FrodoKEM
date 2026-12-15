@@ -15,12 +15,14 @@ case "$version" in
   *) echo "Use the repository's Lean 4.36.0 toolchain." >&2; exit 1 ;;
 esac
 if test "$cache" = yes; then
-  # One Mathlib import per line, with no filenames or globs.
-  set -f
-  lake exe cache get $(cat "$here/mathlib-modules.txt")
+  (
+    set -f
+    lake exe cache get $(LC_ALL=C sort -u "$here/mathlib-modules.txt" "$here/selector-mathlib.txt")
+  )
 fi
 lake build SecurityProofs.Claims.GHS SecurityProofs.GHSFrodo.Audit
 lake env lean SecurityProofs/Claims/GHS.lean
 lake env lean SecurityProofs/GHSFrodo/Audit.lean
 lake env lean --run "$here/Replay.lean" "$here/modules.txt"
+sh "$here/check-selector.sh"
 python3 -B "$here/test_example.py"

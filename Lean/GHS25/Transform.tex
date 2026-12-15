@@ -1,0 +1,187 @@
+\bookmarkhere{summary}{GHS25 on FrodoPKE}
+\heading{GHS25 on FrodoPKE}
+For the salted Fujisaki--Okamoto transform of \paper{1}{Glabush, Hövelmanns and Stebila} (\paper{11}{Figure 7}), Lean reduces chosen-ciphertext security of key encapsulation (KEM) to chosen-plaintext security of public-key encryption (PKE). Rejection is implicit in the classical proof and explicit in the quantum proof.
+
+\subhead{Which statements carry over?}
+\begingroup\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}F{.112\linewidth}F{.242\linewidth}F{.608\linewidth}@{}}
+\hh{\href{https://doi.org/10.62056/a63zl83y6}{Paper}}&\hh{Reduction}&\hh{What Lean establishes}\\
+\midrule
+\jump{five}{Thm.\ 5}&Quantum decapsulation&With enough salts, Lean recovers the printed disturbance term and accounts for local challenges and key collisions.\\[4pt]
+\jump{six}{Thm.\ 6}&Quantum encryption&Two tests give linear PKE terms with extra losses. Matching the printed depth and running time remains open.\\[4pt]
+\jump{seven}{Thm.\ 7}&Plaintext recovery&A counterexample rules out counting only hash queries. Lean counts plaintext checks too and bounds salt repetitions.\\[4pt]
+\jump{eight}{Thm.\ 8}&Classical decapsulation&A challenge may have been decapsulated earlier. The first accepted guess can favor decryption errors. Lean proves the bound, possibly using more queries.\\
+\bottomrule
+\end{tabular*}\endgroup
+
+\subhead{Single and multiple targets at \(w=2^{64}\)}
+Each pair $(\U,\V)$ gives the number of users and the challenge cap per user. The adversary has $N=\U\V$ challenge slots, with $N=2^{96}$ in the last column of each group. It may also make $w$ calls to hash oracle $G$, $w$ to hash oracle $H$ and $w$ decapsulations. Set $r=3w$.
+
+One hidden bit selects the left or right message in every PKE challenge. Each row uses its own PKE tester with the column's $(\U,\V)$. Write $P=|\Pr[\mathrm{win}]-1/2|$ for its \textbf{multi-target IND-CPA bias}. Only $(1,1)$ is single-target. Entries give $-\log_2\ell$ for the additive loss $\ell$ beyond the PKE term. Larger values mean smaller losses. A dash means $\ell\ge1/2$, so the bound is vacuous even if $P=0$.
+
+\begingroup\fontsize{10}{12.3}\selectfont\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{2.2pt}
+\newcommand{\verifiedrow}[1]{\textcolor{teal}{\textsf{\textbf{#1}}}}
+\newcommand{\vac}{\multicolumn{1}{c}{\textcolor{ink}{\textsf{\textbf{---}}}}}
+\newcommand{\casesthree}{$(1,1)$&$(1,2^{64})$&$(2^{32},2^{64})$}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l>{\fontsize{9.7}{12}\selectfont}lcrrr@{\hspace{9pt}}rrr@{\hspace{9pt}}rrr@{}}
+\toprule
+\hh{Model}&\hh{Bound}&\hh{PKE}&\multicolumn{3}{c}{\hh{Frodo-640}}&\multicolumn{3}{c}{\hh{Frodo-976}}&\multicolumn{3}{c}{\hh{Frodo-1344}}\\
+\cmidrule(r){4-6}\cmidrule(r){7-9}\cmidrule{10-12}
+&&\hh{term}&\casesthree&\casesthree&\casesthree\\
+\midrule
+Classical&Printed 1+3&$2P$&61.19&61.19&53.03&125.19&125.19&110.93&187.11&187.11&162.40\\
+&Printed 7+8&$4P$&61.41&61.19&53.03&125.41&125.19&110.93&187.16&187.11&162.40\\
+&\verifiedrow{Lean direct}&$2P$&63.41&63.00&54.03&127.41&127.00&111.93&188.32&188.27&163.40\\
+\addlinespace[4pt]
+Quantum&Printed 5+6+11&$4\sqrt{rP}$&\vac&\vac&\vac&28.42&28.42&28.41&60.42&60.42&60.42\\
+&Add $N$ calls&$4\sqrt{rP}$&\vac&\vac&\vac&28.42&28.42&\vac&60.42&60.42&32.08\\
+&\verifiedrow{Lean one pass}&$4rP$&\vac&\vac&\vac&55.83&55.83&44.93&119.44&119.44&96.40\\
+&\verifiedrow{Lean amplified}&$4P$&\vac&\vac&\vac&53.41&53.41&44.92&117.33&117.33&96.40\\
+\bottomrule
+\end{tabular*}\endgroup
+
+\note{\textbf{Inputs.} In column order, \href{\frodo\#page=19}{Frodo Tables 1--4} give message lengths $k=128,192,256$ bits and failure exponents $a=138.7,199.6,252.5$. Salts and encryption coins each have $2k$ bits. At $2^{32}$ users use failure exponents $118.032,175.928,227.399$. Assume maximum ciphertext probability $2^{-2k}$ for each key and message.}
+\note{\textbf{Conventions.} Set the salt threshold $t=1$. Printed rows assume no salt repeats per user, classical caps $3w$ and $2w$ for the intermediate tests, respectively, and quantum depth $r$ after simulation. The second quantum row adds $N$ local calls to $G$ for the failure finder. Lean's quantum bounds list key collisions separately. Use minimum amplification length. All rows precede noise expansion. Reproduce with \mbox{\file{comparison.py}}.}
+\panel{\hh{How to read the update.} Teal labels identify Lean reductions. The new failure inputs use integer certificates outside Lean. \ifdefined\FullProof See the \jump{max}{worst-user proof}, the separate \jump{sel}{public selection argument} and the \jump{totals}{end-to-end LWE comparison}.\else The full proof gives the new estimates and a separate public selection argument.\fi}
+\startpage{five}{Quantum random oracles \enspace / \enspace Explicit rejection}{Theorem 5 \enspace Simulating decapsulation}
+In \paper{11}{Figure 7}, the sender draws a message $m$ and salt $s$ independently and uniformly. It encrypts $m$ under public key $\pk$ with coins $G(\pk,m,s)$ to obtain $c$. It sends $(c,s)$ and derives $H(\pk,m,c,s)$. The recipient decrypts and re-encrypts to check the result. Explicit rejection returns $\bot$ on failure.
+
+The adversary can query the independent random oracles $G,H$ in superposition. Challenges and decapsulations are classical and adaptive. Let $q_G,q_H,q_D$ bound calls to $G,H$ and decapsulation. Write $\cca,\cpa$ for KEM win biases with and without decapsulation. The simulator uses an extractable oracle to look for a message consistent with a ciphertext.
+
+\printed{\paper{17}{Theorem 5, p.\ 17}, and \paper{38}{Theorem 11, p.\ 38}}
+Let $\gamma\ge0$ satisfy the spread assumption. For every supported public key and message, the probability of any one ciphertext over uniform coins is at most $2^{-\gamma}$. Set $\sigma=2^{-\gamma/2}$. Let $F$ be the success probability of the constructed failure finder in \paper{18}{Figure 10}. It tries to produce a user, message and salt for which decryption fails. Theorem 5 gives
+\[
+ \cca\le\cpa+F+12q_D(q_G+4q_D)\sigma .
+\]
+Write $\err$ for the expected maximum, over users and messages, of the decryption error with fresh coins. For a finder making $q_{\mathcal C}$ ordinary oracle calls and at most $q_D$ decryption calls, Theorem 11 gives $F\le10(q_{\mathcal C}+q_D+1)^2\err$.
+
+\checked{A direct bound for this failure finder}
+There are $N=\U\V$ challenge slots and $S$ possible salts. Put $\tau=1+\pairs/S$. Let $\kappa$ be the probability that two users have the same public key. Lean bounds the failure probability by $\Phi$ and the disturbance from extracting records by $J$, where
+\begin{align*}
+ \Phi&=\left(2q_G\sqrt{2\err}+2q_D(1+\sqrt{\tau})\sigma\right)^2,\\
+ J&=8\left[q_G\sqrt{q_D}+q_D(\tau+2\sqrt2)\right]\sigma.
+\end{align*}
+\panel{\hh{Per-user challenge exclusion, any salt length}
+\[
+ \cca\le\cpa+F+J+\kappa/2\le\cpa+\Phi+J+\kappa/2.
+\]
+If $\pairs\le S$, the printed disturbance term bounds $J$. If also $\gamma\ge8$, then
+\[
+ \cca\le\cpa+10q_G^2\err+12q_D(q_G+4q_D)\sigma+\kappa/2.
+\]}
+\lead{Why the costs change.} Theorem 5 lists $q_{\mathcal C}=q_G$. The finder generates its own challenges, so Lean allows $q_G+N$ calls to $G$. An issued challenge address cannot witness a new failure. This keeps $N$ out of the leading correctness term. The proof bypasses the general Theorem 11.
+
+\lead{Which ciphertexts are excluded?} The game bars a challenge only for its issuing user. The simulator stops on repeated public keys, costing $\kappa/2$. Blocking by public key instead removes this charge. For one target, $\kappa=0$ and $\tau=1$.
+
+\lead{Work.} With setup supplied, count generating or requesting a challenge and recording it as one step. At unit service costs the simulator adds at most $2q_D$ steps and the finder $4q_D$. Pricing local encryption separately adds a cost per challenge.
+\src{Lean}{\file{GHS5.joint_bound_user} \quad \file{failure_screen} \quad \file{theorem5_absorbed_user}}
+\startpage{six}{Quantum random oracles \enspace / \enspace Explicit rejection}{Theorem 6 \enspace From KEM to encryption}
+This step bounds the KEM chosen-plaintext bias $\cpa$ left by \jump{five}{Theorem 5}. Let $P$ denote the underlying encryption tester's IND-CPA win bias. Let $M,S,R$ count messages, salts and encryption coin strings. As before, $N=\U\V$ counts challenge slots.
+
+\printed{\paper{19}{Theorem 6, p.\ 19}}
+Let $q$ count the intermediate adversary's combined $G,H$ calls and $d$ their depth. Assume no salt appears more than $t$ times for any user, and no extraction query is made on an issued challenge. The paper gives a tester of similar running time with
+\[
+ \cpa\le 4\sqrt{dP}+\frac{\U\V(\V-1)}{MS}+4\sqrt{\frac{dtq}{M}} .
+\]
+After Theorem 5 the paper uses $q=q_G+q_H+q_D$. For a given parallel schedule, Lean verifies that the simulator adds at most $q_D$ to the original hash depth.
+
+\checked{Two reversible tests on the same challenge vector}
+Assume $N\le MS$, $R\ge4$ and independent uniform message and salt draws. A fixed schedule has at most $Q$ ordinary query slots, of which at most $g$ are for $G$. Let $D$ bound the number of certified groups of independent queries. Taking $D=Q$ always works. With $\tau=1+\pairs/S$, define
+\[
+ \Delta(g)=\frac{\pairs}{2MS}
+     +\sqrt{N\left(\frac5R+\frac{4g}{MS-N+1}\right)}.
+\]
+This charges repeated addresses and replacing challenge reads by independent coins. The factor $\tau$ bounds the expected largest number of slots sharing a public key and salt.
+
+A monitor runs the simulation forward, flips the phase according to its verdict and reverses the simulation. It detects a query at a candidate message. Write $P_1$ for the one-pass encryption bias. Choose an integer $L\ge1$ with $L^2\ge2D$. The amplified tester has bias $P_L$. It draws $j$ uniformly from $0,\ldots,L-1$ and makes $2j+1$ calls to the monitor or its inverse. The mean squared call count is $K_L=(4L^2-1)/3$.
+
+\panel{\hh{Verified chosen-plaintext bound}
+\[
+ \cpa\le\Delta(g)+\min\left\{
+ 2D P_1+\frac{8D Q\tau}{M},\quad
+ 4P_L+\frac{16K_L Q\tau}{M}\right\}.
+\]
+Both testers use exactly $\V$ encryptions per user under one hidden bit. Amplification uses up to $2L-1$ calls. The two biases have different computational budgets.}
+
+\subhead{The composed quantum CCA bound}
+Let $r=q_G+q_H+q_D$ for the original adversary. Lean compiles the simulator from Theorem 5, reserving one $G$ and one $H$ slot per round. Thus $g=r$ and $D=Q=2r$. With $\Phi,J,\kappa$ from \jump{five}{page 2} and $L^2\ge4r$,
+\[
+ \cca\le\Phi+J+\kappa/2+\Delta(r)+
+ \min\left\{4rP_1+\frac{32r^2\tau}{M},\quad
+ 4P_L+\frac{32K_Lr\tau}{M}\right\}.
+\]
+For one target $\Delta(r)=\sqrt{5/R+4r/(MS)}$. The composition uses sequential slots. Recovering the printed depth and comparable running time for this construction remains open.
+\src{Lean}{\file{Online.Adversary.adaptive} \quad \file{GHS5.cpa_rewind} \quad \file{composed_correctness_user}}
+\startpage{seven}{Classical random oracles \enspace / \enspace Plaintext checks}{Theorem 7 \enspace Which queries count?}
+The \paper{10}{salted scheme $\st$} encrypts $m$ with coins $G(\pk,m,s)$ and publishes salt $s$. The adversary can check whether a ciphertext decrypts to a proposed message, even on a challenge. \paper{27}{Figure 12} stores message--salt pairs but tests a message. Lean scores any challenged message of the selected user.
+
+Write $W$ for recovery probability and $P$ for the base IND-CPA win bias. Use $\U,\V\ge1$, $M$ messages, $S$ salts and expected worst-user, worst-message error $\err$ as on \jump{five}{page 2}.
+
+\printed{\paper{27}{Theorem 7, pp.\ 27--28}}
+With $q$ random-oracle queries and at most $t$ occurrences of any salt per user, the paper gives
+\[
+ W\le 4P+\frac{\V+2tq}{M}+q\err .
+\]
+
+\checked{Count direct calls to $G$ and plaintext checks together}
+Let $q\ge1$ bound both kinds of queries together on each execution. Salts are uniform and independent. Let $b=\U\binom{\V}{2}$ count within-user pairs. Choose any integer $t\ge0$.
+
+\panel{\hh{Verified bound for a tester with the same users and challenge caps}
+\[
+ W\le 4P+\frac{\V+tq}{M}+q\err+X_t,
+ \qquad X_t=\frac{\U\binom{\V}{t+1}}{S^t}+\frac{b}{MS}.
+\]
+The printed right-hand side follows when $X_t\le tq/M$. With one challenge per user take $t=1$. Then $X_1=0$ and $W\le4P+(1+q)/M+q\err$.}
+
+The first term of $X_t$ covers excess salt multiplicity. The second covers repeated message--salt pairs. Both fields must match, giving $1/(MS)$ per pair. For the largest example on \jump{summary}{page 1}, $X_1<2^{-97}$.
+
+\subhead{A checked counterexample to counting only hash calls}
+The base scheme ignores the message, outputs a uniform bit $c$ and decrypts $c$ to itself. Then $P=0$ and $\delta(1)=1/2$. Given a salted challenge $(c,s)$, ask whether it decrypts to $c$. Return $c$ on acceptance and its complement on rejection.
+
+If $c$ equals the message, the check accepts. Otherwise re-encryption uses an independent oracle entry and rejects half the time. Hence $W=3/4$. With one target and zero direct calls the printed expression gives $1/2$. Counting the plaintext check removes the contradiction.
+
+\lead{Correctness.} For each salt, averaging over $G$ before maximizing gives the base error for $\st$ and at most that error for the implicit-rejection KEM.
+\smallhead{The two printed classical routes on page 1}
+Let $\cca$ be KEM win bias. Let $q$ count public $G,H$ calls, $q_H$ the $H$ calls and $q_D$ decapsulations. Write $q_{\rm CPA}$ for the intermediate hash budget and $q_7$ for the recovery solver's cap.
+\begin{align*}
+ \text{\paper{12}{Theorems 1 + 3}}\quad \cca&\le 2P+\frac{2b}{MS}+\frac{2tq_{\rm CPA}+q_H}{M}+(q_H+q_D)\err,\\
+ \text{\paper{27}{Theorems 7 + 8}}\quad \cca&\le 4P+\frac{2b}{MS}+\frac{\V+2tq_7+q}{M}+(q_7+1)\err .
+\end{align*}
+\src{Lean}{\file{Theorem7.bounded_keygen} \quad \file{bounded_paper} \quad \file{Theorem7Counterexample.external_budget_fails}}
+
+
+\startpage{eight}{Classical random oracles \enspace / \enspace Implicit rejection}{Theorem 8 \enspace Implicit rejection}
+On rejection, \paper{11}{Figure 7} hashes a secret fallback message in place of the recovered message. Let $\cca$ be the resulting KEM win bias, $W$ the recovery probability from \jump{seven}{page 4}, and $P$ the base encryption win bias. Use independent keys and uniform message and salt draws. Key generation and the indistinguishability games must complete almost surely.
+
+Let $q$ bound all public $G,H$ calls together, $q_H$ the calls to $H$, and $q_D$ the decapsulations. As on page 4, $b=\U\binom{\V}{2}$ counts pairs within users and $N=\U\V$ counts all challenges.
+
+\printed{\paper{28}{Theorem 8, pp.\ 28--29} \enspace / \enspace Verified as an existence statement}
+\[
+ \cca\le W+\frac qM+\frac{2b}{MS}+\err .
+\]
+Lean proves the printed inequality for every $q\ge0$ in the finite classical model. The paper caps the input adversary. The solver may test a list exponential in the message length.
+
+\lead{Keeping the same budget.} Let $\delta(1)$ be the exact expected single-key worst-message error. Write $[x]_+=\max(0,x)$ and define
+\[
+ X=NM\delta(1)+\frac{\V q_D-3b}{S}.
+\]
+The solver uses at most $\max\{q,\min\{\lfloor(M-1)/2\rfloor,\lceil[X-q]_+\rceil\}\}$ direct $G$ calls and plaintext checks combined. If $X\le2q$, the original cap $q$ suffices. At that cap for arbitrary $X$, Lean proves the bound with $[X-2q]_+/(2M)$ added.
+
+\checked{A direct reduction to encryption}
+The proof detects the first overlap of a public query and a challenge address in either order, even when the plaintext check rejects. This avoids paying for decryption errors on the entire challenge batch. At most one check is made per $H$ query.
+\panel{\hh{Implicit rejection, $q\ge1$ and integer $t\ge0$}
+\[
+ \cca\le 2P+\frac{\V+tq+q_H}{2M}
+ +\frac{\U\binom{\V}{t+1}}{2S^t}+\frac{2b+\V q_D}{2MS}
+ +\frac{q\err}{2}.
+\]
+For one target take $\U=\V=t=1$. The loss beyond $2P$ is
+$(1+q+q_H)/(2M)+q_D/(2MS)+q\delta(1)/2$.}
+The proof handles duplicate public keys with at most $\U-1$ extra key generations and $\U(\U-1)$ public-key comparisons in preprocessing. No separate collision or spread term is required.
+
+\subhead{Two checked gaps in the printed argument}
+\lead{Earlier decapsulation.} The game bars a challenge only after issuance. With identity encryption and a one-bit key, one prior decapsulation gives bias $1/(4MS)$ with no public hash calls. The event on p.\ 29 misses this case.
+
+\lead{Selection.} Choosing the first accepted guess can favor errors. For $M=S=64$, encrypt as zero with probability $1/4$ and otherwise return the message. With two challenges, a false selection has probability at least $(63/64)^4(7/16)>1/4=\delta(1)$. Both examples concern intermediate steps. The repaired solver proves the theorem's inequality.
+\src{Lean}{\file{Theorem8.printed} \quad \file{printed_same_budget} \quad \file{fixed_budget} \quad \file{direct_to_indCPA}}
+\src{Checks}{\file{Earlier.bias} \quad \file{SelectedError.selection_gap}}

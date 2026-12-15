@@ -1,0 +1,16 @@
+Mathlib.Algebra.BigOperators.Fin
+Mathlib.Algebra.Order.BigOperators.Ring.Finset
+Mathlib.Algebra.Order.Field.GeomSum
+Mathlib.Analysis.InnerProductSpace.PiL2
+Mathlib.Analysis.Real.Sqrt
+Mathlib.Analysis.SpecialFunctions.Pow.Real
+Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+Mathlib.Data.Fintype.BigOperators
+Mathlib.Data.Fintype.EquivFin
+Mathlib.Data.Fintype.Pi
+Mathlib.Data.Fintype.Prod
+Mathlib.Tactic.FieldSimp
+Mathlib.Tactic.Linarith
+Mathlib.Tactic.NormNum
+Mathlib.Tactic.Positivity
+Mathlib.Tactic.Ring

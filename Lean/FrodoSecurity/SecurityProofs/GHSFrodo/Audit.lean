@@ -1,16 +1,17 @@
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 import SecurityProofs.GHSFrodo.Frodo
+import SecurityProofs.GHSFrodo.MultiUser
 
 /-!
 # Replay the GHS25 proof audit
 
 Run `lake build SecurityProofs.GHSFrodo.Audit` from the FrodoSecurity directory.
 
-The per-module inventories list all source theorem names from the 4.19
-archive, first public and then private. Compiler-generated names may change
-between Lean versions. The audit checks those too, without fixing a count
-for them. It also checks the imported GHS and rewinding support modules.
+The inventory covers the original 48 modules and the six MultiUser
+theorems. Each list gives the public names first. The audit checks
+compiler-generated names without assuming a fixed count for them.
+It also checks the imported GHS and rewinding support modules.
 -/
 set_option maxHeartbeats 0 in
 open Lean in
@@ -75,6 +76,10 @@ run_cmd do
     (`Monitor,
       #[`event_correctness_user_counted],
       #[`event_transfer, `event_rates, `event_parallel, `event_online, `event_cpa]),
+    (`MultiUser,
+      #[`fresh_bound_of_rate, `seeded_bound_of_rate, `fresh_rate_union, `seeded_rate_union,
+        `frodo_fresh_of_rate, `frodo_seeded_of_rate],
+      #[]),
     (`Plant,
       #[`Plant.put_at, `Plant.put_away, `Plant.read_put, `Plant.exchange_twice, `Plant.joint,
         `Plant.joint_mean, `Plant.tagged_injective],
@@ -224,12 +229,14 @@ run_cmd do
         unless found.contains (mdl, n, priv) do
           throwError "Expected theorem {n} in {mdl} (private = {priv})"
       if priv then nPrivate := nPrivate + names.size else nPublic := nPublic + names.size
-  unless inventory.size == 48 && nPublic == 124 && nPrivate == 95 do
-    throwError "The original 4.19 theorem inventory is incomplete"
+  unless inventory.size == 49 && nPublic == 130 && nPrivate == 95 do
+    throwError "The GHSFrodo theorem inventory is incomplete"
   logInfo m!"Verified {nPublic} public and {nPrivate} private source theorem names in {inventory.size} modules."
   logInfo m!"Audited {checked} GHSFrodo declarations including {theorems} theorems, plus {support} support declarations."
   logInfo m!"Transitive axioms: {seen.toArray.qsort Name.lt}"
 
+#print axioms Frodo.Security.GHSFrodo.frodo_fresh_of_rate
+#print axioms Frodo.Security.GHSFrodo.frodo_seeded_of_rate
 #print axioms Frodo.Security.GHSFrodo.frodo_fresh
 #print axioms Frodo.Security.GHSFrodo.frodo_seeded
 #print axioms Frodo.Security.GHSFrodo.left_right_to_lwe

@@ -1,0 +1,241 @@
+\renewcommand{\err}{\delta(u)}
+\startpage{columns}{Conditional failure}{One column controls eight symbols}
+Let $u=n_u$ be the number of users, $p_i$ the fresh error rate given user $i$’s key and $\err=\E\max_i p_i$. For $n=640,976,1344$ let $\chi$ be the corresponding symmetric integer law in \href{\frodo\#page=20}{Frodo Table 3}. Draw all coefficients independently. Write $q$ for the modulus and $B$ for the bits per symbol. Define the integer decoding threshold $T=q/2^{B+1}$.
+
+\begingroup\renewcommand{\arraystretch}{1.14}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\hh{Parameters}&\hh{Modulus $q$}&\hh{Bits $B$}&\hh{Threshold $T$}&\hh{Tilt $z$}&\hh{Cutoff $J$}\\
+\midrule
+Frodo-640&$2^{15}$&2&4096&1.040546&11\\
+Frodo-976&$2^{16}$&3&4096&1.060937&16\\
+Frodo-1344&$2^{16}$&4&2048&1.165284&42\\
+\bottomrule
+\end{tabular*}\endgroup
+
+\subhead{Condition on the key}
+Key generation draws secret and error matrices $S,E$ of size $n\times8$. Encryption draws $S',E'$ of size $8\times n$ and $E''$ of size $8\times8$. The decoding noise matrix is $S'E+E''-E'S$. For column $c$ of a user's key, concatenate the corresponding columns of $E$ and $-S$ into $X=(X_1,\ldots,X_{2n})$. Each of the eight entries in this column has the conditional law
+\[
+ Z=Y_0+\sum_{\ell=1}^{2n} X_\ell Y_\ell,\qquad Y_0,\ldots,Y_{2n}\ \text{independent with law }\chi.
+\]
+The public matrix and the message cancel in the decoding test. Failure means that $Z$ modulo $q$ falls outside $[-T,T)$. In particular, the per-entry failure probability $h(X)$ is at most
+$\Pr[Z\ge T\mid X]+\Pr[Z\ge T+1\mid X]$ by symmetry. The one-unit difference accounts for the tie at $-T$. If $X_{ic}$ is user $i$'s column, a union bound gives $p_i\le8\sum_{c=1}^8 h(X_{ic})$. Columns of key noise are independent. Entries of the error matrix need not be.
+
+\subhead{A finite Fourier bound with no discarded tails}
+Fix $z>1$ and a local grid length $L_F$, and put $\omega=\exp(2\pi\ci/L_F)$. For integer $x$ and $0\le j<L_F$, write
+\[
+ f_j(x)=\E_{Y\sim\chi}[(z\omega^j)^{xY}],\qquad m_j(x)=|f_j(x)|,\qquad
+ F_j(X)=f_j(1)\prod_{\ell=1}^{2n}f_j(X_\ell).
+\]
+For each integer $a$, averaging roots of unity selects the entire residue class of $a$. Its nonnegative mass bounds the mass at $a$ alone.
+\[
+ z^a\Pr[Z=a\mid X]\le \E[z^Z\ind_{Z\equiv a\bmod L_F}\mid X]
+ =\frac{1}{L_F}\sum_{j=0}^{L_F-1}\omega^{-ja}F_j(X).
+\]
+Apply the triangle inequality and sum the two geometric tails. Define $C=z^{-T}(z+1)/(L_F(z-1))$.
+\panel{\hh{Per-entry upper bound}
+\[
+ h(X)\le C\sum_{j=0}^{L_F-1}m_j(1)\prod_{\ell=1}^{2n}m_j(X_\ell).
+\]
+For the upper bound use $L_F=2048$. The grid can be shorter than the support of $Z$ because all terms at other integers in the same residue class are nonnegative.}
+\note{\textbf{Why select a column?} The same $2n$ long-term noise coefficients occur in all eight rows. A large squared norm can raise the conditional error of all eight, while the remaining columns may have typical norms. This is why the next step works with eight column norms per key.}
+\src{Sources}{\href{\frodo\#page=13}{FrodoKEM, §4.1 and Tables 1--4}\quad \leanlink{Correctness/WorstMessage}{WorstMessage.failure_iff}\quad \leanlink{GHSFrodo/ProfileFailure}{profile_failure}}
+
+\startpage{max}{The upper bound}{Taking the maximum over users}
+Write $V=\sum_\ell X_\ell^2$ for a column's squared norm. At frequency $j$, let $A_j=\E_{x\sim\chi}m_j(x)$ and choose $b_j\ge1$ so that $m_j(x)\le b_j^{x^2}$ on the support of $\chi$. By the \jump{columns}{entry bound} and subadditivity of the maximum,
+\[
+ \err\le 8C\sum_j m_j(1)\min\left\{8u A_j^{2n},\ \E\max_i\sum_{c=1}^8 b_j^{V_{ic}}\right\}.
+\]
+The first bound sums over users and columns. For $\min(j,L_F-j)<J$, with $J$ from the \jump{columns}{tilt table}, the program also evaluates the second, which accounts for the rarity of a key with several large columns.
+
+\subhead{Count the columns above each threshold}
+For $b\ge1$ write $b^V=1+\sum_{v\ge1}(b-1)b^{v-1}\ind_{V\ge v}$. At level $v$, let $H_i$ count columns of user $i$ with $V_{ic}\ge v$. With $t_v=\Pr[V\ge v]$, these counts are independent $\mathrm{Bin}(8,t_v)$. Define
+\[
+ D(t)=8ut-\sum_{h=1}^8\left(1-\Pr[\mathrm{Bin}(8,t)<h]^u\right).
+\]
+This is the expected total count minus the largest count. It increases with $t$ since turning on one indicator raises the total by one and the maximum by at most one. Taking a separate maximum at each level gives, for any $0\le \underline t_v\le t_v$,
+\[
+ \E\max_i\sum_{c=1}^8 b^{V_{ic}}
+ \le 8u\left(\E_{x\sim\chi} b^{x^2}\right)^{2n}
+       -\sum_{v\ge1}(b-1)b^{v-1}D(\underline t_v).
+\]
+The constant term even allows a further subtraction of $8(u-1)$, which we omit. Truncating the sum only weakens the bound.
+
+\subhead{Sharing an ideal expansion table}
+Write $2^{-a}=\delta_1$ for the single-user bound and $k$ for message length in bits. Let $B_*$ bound the fresh maximum above. An ideal expansion table maps each tagged seed to an independent uniform tape of sampler words. Key labels are uniform and independent. Condition on the users' key seed labels. Each distinct label gives independent key noise. Repetitions only duplicate conditional failure rates, so padding to $u$ independent draws bounds the expected maximum by $B_*$. The encryption side of the table uses a separate tag and has $R=2^{2k}$ independent entries. Given the keys, each user's empirical rate $\widehat p_i$ has conditional mean $p_i$ and variance $p_i(1-p_i)/R$. Therefore
+\[
+ \E\max_i\widehat p_i\le B_*+\E\sqrt{\sum_i(\widehat p_i-p_i)^2}
+ \le B_*+\sqrt{u\,2^{-a}/R}.
+\]
+This averages over the table and allows correlated empirical rates across users. For Frodo-640 at $2^{32}$ users the additional term is at most $2^{-181.35}$. A separate spread hypothesis is still needed for the reduction. This gives no guarantee for fixed SHAKE.
+
+\note{\textbf{Integer check.} \file{correctness.py} expands $(\sum_x\chi(x)s^{x^2})^{2n}$ with downward rounding at $2^{-112}$, discarding degrees above 16000, 16000 and 8000. Its tail sums give $\underline t_v$. It bounds cosines by integer square roots via half angles, rounds magnitudes and $b_j$ up, and rounds the subtracted term down. Final inequalities use integer powers.}
+\note{\textbf{Applying the result.} The generic Lean theorems below take a bound on the expected maximum as an input. The specialized \leanlink{GHSFrodo/Main}{Main.lean} still passes $u\,\delta_1$ from a single-user bound $\delta_1$. For the classical direct reduction the same replacement changes the correctness cost from $wu\,\delta_1$ to $w\err$.}
+\src{Lean interfaces}{\leanlink{Quantum/GHS5/Failure}{composed_correctness_user}\quad \leanlink{GHSFrodo/Fresh}{fresh_cca_to_lwe}\quad \leanlink{GHSFrodo/Screened}{screened_cca_to_lwe}}
+\startpage{tight}{Why the intervals are narrow}{A matching lower bound}
+We take $u=2^{32}$. Any selected column gives a lower bound on the worst user’s risk. We choose an unusually large column using the secret noise. This is legitimate for bounding the mathematical maximum. It does not model what an adversary can see.
+
+\subhead{Choose a unique largest column}
+For this page let $M=8u$, $p_v=\Pr[V=v]$ and $F(v)=\Pr[V\le v]$. The probability that exactly one column wins at level $v$ is $M p_v F(v-1)^{M-1}$. Let $\underline p_v$ be the lower polynomial coefficients from the norm calculation and $\underline F$ their cumulative sum. Keep only mass
+\[
+ w_v=\left\lfloor M\underline p_v\,Q_v\right\rfloor_{112},\quad Q_v\le\underline F(v-1)^M,
+\]
+where the floor rounds down to a multiple of $2^{-112}$ and $Q_v$ is obtained by squaring $\underline F(v-1)$ repeatedly with this same rounding. Thin uniformly within each winning level and discard levels outside the ranges in the table below. Write $\E_*$ for expectation on this retained mass, without renormalizing. Given the column, the eight rows use independent fresh coins. The first two inclusion--exclusion terms give $\err\ge 8\E_* h-28\E_* h^2$.
+
+\subhead{Recover both tails with signs intact}
+Use grid length $L_F=4096$, the same $z$ as in the tilt table and
+\[
+ H_j=\omega^{-jT}\frac{z+\omega^{-j}}{z-\omega^{-j}},\qquad
+ W(X)=\frac{z^{-T}(1-z^{-L_F})}{L_F}\sum_{j=0}^{L_F-1}\R\big(H_j F_j(X)\big).
+\]
+The multiplier $H_j$ sums both geometric tails with their complex phases. In fact, for an integer value $s$ of $Z$ its weight in $W$ is
+\[
+ \sum_{b\in\mathbb Z}z^{bL_F}\big(\ind_{s=T+bL_F}+2\cdot\ind_{T+bL_F<s<T+(b+1)L_F}+\ind_{s=T+(b+1)L_F}\big).
+\]
+This follows by expanding the geometric series and using the residue-class identity. The block $[T,T+L_F]$ has endpoint weights one and interior weights two. It contributes at most $h$ by symmetry since $T+L_F<q-T$. Each block shifted by $bL_F$ has the same weights times $z^{bL_F}$. Blocks with $b<0$ contribute at most $2z^{-L_F}$. For $b>0$ their weights at $s\ge T+L_F$ are at most $2z^{L_F}(z')^{s-T-L_F}$ for $z'>z$. Put $A(t)=\E_{Y\sim\chi}t^Y$ and $B_r(t)=A(t)^r(\E_{x\sim\chi} A(t^x)^r)^{2n}$. A retained column costs at most $M$ times the unconditional mean of any nonnegative function. Thus
+\[
+ \E_* h\ge \E_*W-2z^{-L_F}-2M z^{L_F}(z')^{-T-L_F}B_1(z'),\qquad
+ \E_* h^2\le4M z^{-2T}B_2(z).
+\]
+The second inequality follows by squaring the conditional two-sided Chernoff bound.
+
+\begingroup\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\hh{Parameters}&\hh{Retained levels $v$}&\hh{Second tilt $z'$}&\hh{Lower bound on $\err$}\\
+\midrule
+Frodo-640&12300--14700&1.075&$2^{-118.091}$\\
+Frodo-976&12200--14400&1.110&$2^{-175.980}$\\
+Frodo-1344&6250--7400&1.240&$2^{-227.508}$\\
+\bottomrule
+\end{tabular*}\endgroup
+
+\note{\textbf{Evaluating the signed sum.} For $\min(j,L_F-j)<2J$, replace $F_j$ at level $v$ by $f_j(1)^{v+1}$. By telescoping, the error is at most $b_j^{v+1}\sum_\ell |f_j(X_\ell)-f_j(1)^{X_\ell^2}|$. For each $x\ge0$, the retained expected count of coordinates with $|X_\ell|=x$ at level $v$ is at most $M Q_v\,2n\Pr[|X_1|=x]\Pr[\sum_{\ell>1}X_\ell^2=v-x^2]$ by the thinning rule. Bound the last probability by its lower coefficient plus all missing mass. At higher frequencies charge $M m_j(1)A_j^{2n}|H_j|$.}
+\note{\textbf{Ideal table.} Conditional on all key labels being distinct, Jensen's inequality over the encryption table gives at least the fresh maximum in expectation. The bounds above include a factor $1-\binom u2/2^{128}$ for at least $2^{128}$ uniform key seeds.}
+
+\startpage{sel}{A different correctness input}{Which key can a public query select?}
+The worst-user rate can depend on secret noise. Only the public keys are given to the adversary at setup. We can exploit this distinction in the \paper{17}{GHS25 Theorem 5} failure argument for explicit rejection. We first use independent words, then transfer the argument to a \jump{keylabels}{shared ideal table}. Lean checks both steps under the \jump{queries}{circuit conditions} below.
+
+\subhead{Select one public encryption-hash query}
+Let $g=q_G$, $q_H$ and $d=q_D$ cap calls to $G$, $H$ and decapsulation, respectively. Draw keys, challenge tapes and a fair hidden bit as in the finder, then fix them. Screen duplicate public keys as in the verified reduction. Use the same auxiliary simulation as \leanlink{Quantum/GHS5/FailureSearch}{Tree.search}. It records issued challenge addresses in a set $F$. At decapsulation, extract the first matching compressed entry outside $F$ and continue on every extraction outcome. Return $H$ on the extracted public inputs or $\bot$ on a miss. Skip private verification even if it would detect a failure. This uses public encryption and the challenge history only.
+
+Choose $J_0$ uniformly from $1,\ldots,g$. Just before the $J_0$-th public $G$ query, measure only its address and output the matching user's index $i_0$. Abstain on a missing query, an unknown key or duplicate public keys. Define $\sel=\E[p_{i_0}]$ with $p_\bot=0$. For $g=0$, set $\sel=0$.
+
+\subhead{Keep the query weights in the search proof}
+At a public read let $\Pi_x$ project the unnormalized reference state $v$ onto address $x$. Write $\beta_x$ for the fresh failure probability of its owner, or zero if none. Put $b(v)=\sum_x\|\Pi_x v\|^2\beta_x$. Let $R_t(v)$ sum these costs over all future read nodes of the reference subtree $t$, with each node's unnormalized state. Then $\E R_{\rm root}=g\sel$. Earlier addresses are never measured.
+
+Let $m_F(v)$ be the norm of the projection onto compressed databases with a failing cell outside $F$. Write $\epsilon$ for the maximum ciphertext probability and $T_*$ for the largest number of challenge slots sharing a salt. Put $D_*=2(1+\sqrt{T_*})\sqrt\epsilon$. For actual state $a$, remaining caps $g',d'$ and failure-finder success mass $f_t(a)$, the inductive inequality is
+\[
+ \sqrt{f_t(a)}\le\|a-v\|+m_F(v)+2\sqrt{2g'R_t(v)}+d'D_*\|v\|.
+\]
+\textbf{Read.} In the orthogonal blocks for visible address $x$ and all other cells, the one-cell mark grows by at most $2\sqrt{2\beta_x}$ times the block norm. Already marked blocks need no increment. Combining blocks in Euclidean norm costs $2\sqrt{2b(v)}$. With $R'$ the future cost, use $\sqrt b+\sqrt{(g'-1)R'}\le\sqrt{g'(b+R')}$.
+
+\textbf{Branching.} Gates preserve the norms. At observations and challenges, branch costs add in $R_t$ and the challenge address leaves the mark. At an extraction, the existing distance and mark estimates cost $D_*\|v\|$. A wrong extraction is paid by its mark, so retaining its nonnegative future cost is safe. In each case the extra vector of branch terms has norm $2\sqrt{2g'\sum R_{\rm child}}$. This also proves the bound at termination since success there is zero.
+
+\note{Initially the states agree and the mark vanishes. Take the Euclidean norm over tapes and keys, using $\E T_*\le\tau=1+\binom{N}{2}/S$ for a salt space of size $S$. The resulting failure bound is}
+\[
+ \Pr[\text{failure finder succeeds}]\le\Phi(\sel),\qquad
+ \Phi(x)=\big(2g\sqrt{2x}+2d(1+\sqrt\tau)\sqrt\epsilon\big)^2 .
+\]
+\note{The ordinary challenge draw measures the returned value, using the simulator's default on a blank cell. It does not reveal a separate blank flag. The distance and mark argument keeps the same challenge-history constraints and separate public-key collision charge as the original screened reduction.}
+\src{Lean}{\file{Tree.selector_uniform}\quad \file{failure_selection}\quad \file{theorem5_selection_user}}
+
+\startpage{lwe}{Independent key tapes}{Bounding selection by one-column LWE}
+Each user has an independent uniform $n\times n$ matrix $A$ modulo $q$. Given $A$, distinguish one column $As+e$, with independent $s,e\sim\chi^n$, from a uniform column. Let $e_{\rm sel}$ bound the absolute acceptance gap (twice the win bias) for each LWE test below, at every frequency.
+
+\subhead{Shift a random column}
+Embed the input at a uniform user $i$ and column $c$. Sample the rest honestly, reusing $A$ for user $i$. Accept if the selector outputs $i$. For ordinary LWE this happens with probability at most $1/u$ by independence of the index. A second test adds $A\xi+\eta$ to the input, with independent coordinates of $\xi,\eta$ drawn from a symmetric law $D_j$. Each shifted noise coordinate has law $\rho_j=\chi*D_j$. Both tests have identical uniform hybrids, so shifted acceptance is at most $1/u+2e_{\rm sel}$.
+
+\subhead{Change the measure at each frequency}
+Let $\alpha>1$, and use $m_j,A_j,C$ from the entry bound with the tilts below. For positive $\rho_j$ on the support of $\chi$ define
+\[
+ U_j=\left(\sum_x\rho_j(x)
+      \left(\frac{\chi(x)m_j(x)}{\rho_j(x)}\right)^\alpha\right)^{1/\alpha}.
+\]
+Write $\mathcal B$ for the event that the selector outputs the embedded user $i$. The public simulation has the same conditional law given $X$ in both experiments. Hence
+\[
+ \E_{\chi}\left[\ind_{\mathcal B}\prod_\ell m_j(X_\ell)\right]
+  =\E_{\rho_j}\left[\ind_{\mathcal B}\prod_\ell
+      \frac{\chi(X_\ell)m_j(X_\ell)}{\rho_j(X_\ell)}\right].
+\]
+Apply Hölder's inequality to the acceptance indicator and the product on the right. This bounds the weighted acceptance by $(1/u+2e_{\rm sel})^{1-1/\alpha}U_j^{2n}$. Dropping the indicator gives $A_j^{2n}$. Summing over $8u$ possible columns and eight rows gives
+\[
+ \sel\le(1+2u e_{\rm sel})\,\delta_*,\qquad
+ \delta_*=64C\sum_j m_j(1)\min\{u A_j^{2n},\,u^{1/\alpha}U_j^{2n}\}.
+\]
+Use just the first term at frequencies $\min(j,L_F-j)\ge J'$. Since $\Phi(\lambda x)\le\lambda\Phi(x)$ for $\lambda\ge1$, the failure term is at most $\Phi(\delta_*)+2u\Phi(\delta_*)e_{\rm sel}$. One can take the smaller of this and the unconditional bound.
+
+\begingroup\renewcommand{\arraystretch}{1.14}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+\hh{Parameters}&\hh{$z$}&\hh{$\alpha$}&\hh{$J'$}&\hh{$W$}&\hh{$a_1$}&\hh{$a_2$}&\hh{$\delta_*$ at $u=2^{32}$ (upper)}\\
+\midrule
+Frodo-640&1.045811&433&13&213&217564&231223&$2^{-138.352}$\\
+Frodo-976&1.066371&633&19&439&440048&71761&$2^{-199.276}$\\
+Frodo-1344&1.177980&64&48&2850&259430&0&$2^{-251.141}$\\
+\bottomrule
+\end{tabular*}\endgroup
+
+\note{\textbf{Reproduction.} Use $L_F=2048$ and $j_*=\min(j,L_F-j)$. For $l=1,2$, give each sign of $l$ mass $2^{-24}\lfloor 2^{24}a_l\max(0,W-j_*^2)/(2\cdot10^6 W)\rfloor$ in $D_j$, with remaining mass at zero. Run \file{selector.py}.}
+
+At $u=2^{32}$ and $g=w=2^{64}$, the terms $8w^2\delta_*$ are at most $2^{-7.352}$, $2^{-68.276}$ and $2^{-120.141}$ before the LWE charge. The Frodo-640 quantum guessing terms remain vacuous.
+
+\panel{\hh{What the LWE test costs.}
+For $g>0$, allow up to $g-1$ earlier public $G$ calls, $N$ local challenge draws, $q_H+N+d$ hash calls to $H$ and $d$ masked extractions. Price the adversary prefix, key generation, state preparation, oracle simulation, screening and address measurement. The \jump{keylabels}{next step} accounts for the dependence on the key-generation table.}
+
+\startpage{keylabels}{Shared ideal expansion}{Selection with shared seed expansion}
+Use $u$ users, $I$ key seeds and $R$ encryption seeds. The two seed types address disjoint parts of one ideal expansion table. Each user receives an independent public matrix and a uniform key label. Labels are hidden. The selector can see the table through quantum queries.
+
+\subhead{Access to the key subtable}
+Let $q_{\rm XOF}$ count adversary calls to the shared table, including controlled and mixed-tag calls and preparation. Fix the public keys, encryption subtable and ordinary tapes. In a uniform circuit the public selector can access the key subtable only through adversary lookups, so take $b_K=q_{\rm XOF}$. The \jump{queries}{query analysis} gives the precise conditions. The LWE tests must cover the full simulation, including encryption-only work.
+
+\panel{\hh{Selected error with an ideal table}\par
+Let $B_*$ bound the expected worst-user error for independent words, $\delta_1$ the single-user error bound and $e_{\rm sel}$ the largest selection-test LWE gap in the independent-key experiment below. For $u\le I$,
+\[
+ \sel^{\rm seed}\le (1+2u e_{\rm sel})\delta_*+
+ B_*\left(\frac{\binom u2}{I}+\frac{4b_K^2u}{I}\right)+
+ \sqrt{\frac{u\delta_1}{R}}.
+\]
+Here $\delta_*$ is the frequency sum in the \jump{lwe}{one-column argument}. The \jump{queries}{monitor} also counts encryption lookups. Use a gap that covers both the shifted and unshifted tests with the same persistent, independent table.}
+
+\subhead{Couple all key seeds at once}
+\lead{1. Replace the selected empirical rate.} For each user let $\widehat p_i$ be the failure probability over the $R$ encryption seeds in the actual table and $p_i$ the rate with fresh words for that same key. Even when the selector depends on the table, the change in its expected score is at most $\E\max_i|\widehat p_i-p_i|\le\sqrt{u\delta_1/R}$ by the \jump{max}{variance bound}.
+
+\lead{2. Handle repeated key labels.} Their probability is at most $\binom u2/I$. Conditional on any label pattern, pad the distinct key tapes with independent tapes to reach $u$ draws. The expected maximum fresh rate is at most $B_*$. Hence repetitions cost at most $B_*\binom u2/I$.
+
+\lead{3. Plant the key tapes.} Conditional on distinct labels, choose an independent raw key tape per user. Construct public keys from these tapes. Start from an independent table and overwrite the sampled key addresses with their respective tapes. This reproduces the joint distribution exactly. Keep the public keys fixed in the experiment without overwriting. The \jump{movement}{next step} bounds the change in the fresh score by $4b_K^2(u/I)B_*$.
+
+\lead{4. Use the independent-key test.} Without overwriting, the table is independent of the latent key tapes. The LWE test samples it once and keeps it throughout the simulation. The \jump{lwe}{change of measure} now applies, including the public duplicate-key screen. Only the key labels need planting here. The honest encryption seeds enter the separate monitor comparison.
+
+\smallhead{Two budgets for the selector}
+At $u=2^{32}$, take $I=R=2^{2k}$ with message lengths $k=128,192,256$. When $q_{\rm XOF}\le 2^{64}$ the three exponents for $\delta_*$ on the previous page still hold for the full right-hand side at $e_{\rm sel}=0$. At $q_{\rm XOF}\le 2^{96}+3\cdot2^{64}$ the exponents are $138.350$, $199.276$ and $251.141$. The integer check uses unrounded bounds before adding both corrections. These caps describe the adversary.
+
+\startpage{movement}{Coherent queries}{Why the hiding cost scales with failure}
+Fix the independent key tapes, public matrices, base table and selector randomness in step 3. Set $m=\max_i p_i$. The selector outputs a user or abstains. Give outcome $i$ weight $p_i$ and abstention weight zero. This defines a measurement effect $0\le W\le m\,\mathrm{Id}$ independent of the hidden label locations. The weights are for analysis only. The LWE test never evaluates the secret failure rates.
+
+\subhead{A signed average over the hidden labels}
+Write $K$ for the uniformly random ordered list of distinct key labels, $\lambda=u/I$, and $P_K$ for the projection onto their query addresses. For each fixed vector $x$,
+$\E_K\|P_K x\|^2\le\lambda\|x\|^2$. The difference $D_K$ between planted and base lookup unitaries satisfies $D_K=P_KD_KP_K$ and $\|D_K\|\le2$ since lookup leaves the address unchanged.
+
+Purify the selector and pad to $b_K$ query slots. After $t$ calls let $v_t$ and $w_{K,t}$ be the unit states in the base and planted experiments. Put $d_{K,t}=w_{K,t}-v_t$ and $s_t=(\E_K\|d_{K,t}\|^2)^{1/2}$. A hybrid at the next call gives $s_{t+1}\le s_t+2\sqrt\lambda$, so $s_t\le2t\sqrt\lambda$.
+
+For the mean difference, write the next update as a common unitary acting on $d_{K,t}$ plus the change $D_K w_{K,t}$, followed by common computation. For any fixed unit vector $x$,
+\[
+ \left|\left\langle x,\E_K D_K w_{K,t}\right\rangle\right|
+ \le2\sqrt{\lambda}\left(\sqrt\lambda+s_t\right)
+ \le2(1+2t)\lambda .
+\]
+The first inequality uses Cauchy--Schwarz on $\|P_Kx\|\,\|P_K w_{K,t}\|$. Summing from $t=0$ through $b_K-1$ yields $\|\E_K d_{K,b_K}\|\le 2b_K^2\lambda$.
+
+\panel{\hh{Center the effect.}
+Put $H_0=W-m\,\mathrm{Id}/2$. Both states have unit norm, so centering preserves the score difference. With $v=v_{b_K}$ and $d=d_{K,b_K}$,
+\[
+ \big|2\R\langle H_0 v,\E_K d\rangle+\E_K\langle d,H_0d\rangle\big|
+ \le m\|\E_K d\|+\tfrac m2\,\E_K\|d\|^2
+ \le4m b_K^2\lambda .
+\]
+Averaging gives the claimed charge because $\E m\le B_*$. Taking absolute values before averaging the hidden locations would lose the cancellation.}
+
+\subhead{Applying the bound to the CCA game}
+On good key vectors the masked search inequality holds with the query-weighted rate conditional on the table and keys. On bad vectors retain the original half-probability charge. Extend the nonnegative search cost to all keys before averaging. The public selection test therefore needs no private spread check. Concavity of $\Phi$ gives the bound at the average rate. The same reasoning works for the average of absolute per-table KEM biases.
+\note{\textbf{Lean.} \file{Prefix.weighted} proves the same bound by applying the binary test to the set of users whose probability increases on average, and then to those whose probability decreases. \file{SeedPrefix.transfer} adds repeated labels and empirical rates.}

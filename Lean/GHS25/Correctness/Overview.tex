@@ -1,0 +1,50 @@
+\bookmarkhere{summary}{Worst-user correctness for FrodoPKE}
+\heading{Worst-user correctness for FrodoPKE}
+For $u$ users, let $p_i$ be user $i$'s decryption failure probability for a fresh encryption after fixing the keys. In FrodoPKE it is the same for every message. The input to the \paper{17}{GHS25 reduction} is $\err=\E[\max_{1\le i\le u}p_i]$ (\Frodo). The previous comparison used $\err\le u\,\delta(1)$.
+
+\subhead{How much does the union bound lose?}
+Write $a$ for the single-user exponent from \href{\frodo\#page=20}{Frodo Table 4}, so $\delta(1)\le 2^{-a}$. At $u=2^{32}$ the old exponent is $a-32$. The new interval bounds the actual exponent $-\log_2\err$ from both sides. It covers independent noise and the shared ideal table on \jump{max}{page 3}.
+
+\begingroup\renewcommand{\arraystretch}{1.19}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrcr@{}}
+\toprule
+\hh{Parameters}&\hh{Single user $a$}&\hh{Old $a-32$}&\hh{New interval}&\hh{Gain in bits}\\
+\midrule
+Frodo-640  &138.7&106.7&$[118.032,\;118.091]$&\textbf{11.332}\\
+Frodo-976  &199.6&167.6&$[175.928,\;175.980]$&\textbf{8.328}\\
+Frodo-1344 &252.5&220.5&$[227.399,\;227.508]$&\textbf{6.899}\\
+\bottomrule
+\end{tabular*}\endgroup
+
+\panel{\hh{The remaining loss is real.}
+For Frodo-640, the worst-user failure rate is at least $2^{-118.091}$. At $w=2^{64}$ public calls to the encryption hash, the leading quantum term $8w^2\err$ therefore exceeds $2^{12.9}$. Even an exact value of $\err$ would leave that bound vacuous.}
+
+\subhead{Updated comparison at \(w=2^{64}\)}
+Each pair $(u,n_c)$ counts users and challenges per user. Allow $w$ calls each to the hashes $G,H$ and to decapsulation, plus $N=u n_c$ challenges. Let $P$ be the underlying public-key encryption (PKE) tester's absolute win bias for the same pair, with one hidden bit. Set $r=3w$. Entries give $-\log_2$ of the additive loss beyond the PKE term. A dash means a loss of at least~$1/2$.
+
+\begingroup\fontsize{10}{12.3}\selectfont\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{2.2pt}
+\newcommand{\verifiedrow}[1]{\textcolor{teal}{\textsf{\textbf{#1}}}}
+\newcommand{\vac}{\multicolumn{1}{c}{\textcolor{ink}{\textsf{\textbf{---}}}}}
+\newcommand{\casesthree}{$(1,1)$&$(1,2^{64})$&$(2^{32},2^{64})$}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l>{\fontsize{9.7}{12}\selectfont}lcrrr@{\hspace{9pt}}rrr@{\hspace{9pt}}rrr@{}}
+\toprule
+\hh{Model}&\hh{Bound}&\hh{PKE}&\multicolumn{3}{c}{\hh{Frodo-640}}&\multicolumn{3}{c}{\hh{Frodo-976}}&\multicolumn{3}{c}{\hh{Frodo-1344}}\\
+\cmidrule(r){4-6}\cmidrule(r){7-9}\cmidrule{10-12}
+&&\hh{term}&\casesthree&\casesthree&\casesthree\\
+\midrule
+Classical&Printed 1+3&$2P$&61.19&61.19&53.03&125.19&125.19&110.93&187.11&187.11&162.40\\
+&Printed 7+8&$4P$&61.41&61.19&53.03&125.41&125.19&110.93&187.16&187.11&162.40\\
+&\verifiedrow{Lean direct}&$2P$&63.41&63.00&54.03&127.41&127.00&111.93&188.32&188.27&163.40\\
+\addlinespace[4pt]
+Quantum&Printed 5+6+11&$4\sqrt{rP}$&\vac&\vac&\vac&28.42&28.42&28.41&60.42&60.42&60.42\\
+&Add $N$ calls&$4\sqrt{rP}$&\vac&\vac&\vac&28.42&28.42&\vac&60.42&60.42&32.08\\
+&\verifiedrow{Lean one pass}&$4rP$&\vac&\vac&\vac&55.83&55.83&44.93&119.44&119.44&96.40\\
+&\verifiedrow{Lean amplified}&$4P$&\vac&\vac&\vac&53.41&53.41&44.92&117.33&117.33&96.40\\
+\bottomrule
+\end{tabular*}\endgroup
+
+\note{\textbf{Same conventions as GHS25.pdf.} Use message lengths $k=128,192,256$, salts and coin strings of $2k$ bits and assumed ciphertext probability at most $2^{-2k}$. Use salt threshold one. Printed rows assume no repeated salt per user, classical intermediate caps $3w$ and $2w$, and quantum depth $r$. The second quantum row adds $N$ local calls by the failure finder. Exclude noise expansion and any separate public-key collision term.}
+\smallhead{Can a public query identify a weak key?}
+The worst user can be chosen using the secret key. On \jump{sel}{pages 5--8} we instead measure one randomly chosen public query. For independent noise and, under the \jump{queries}{circuit conditions}, shared ideal expansion, a reduction to learning with errors (LWE) brings the correctness exponents within 1.36 bits of the single-user inputs, plus an explicit LWE cost. The table uses the worst-user bounds.
+
+\note{\textbf{Proof status.} Lean checks the reductions and the symbolic selector bound for counted circuits. The sharper worst-user estimates and decimal evaluations use separate integer checks. See \jump{queries}{page 9} for the two query caps.}

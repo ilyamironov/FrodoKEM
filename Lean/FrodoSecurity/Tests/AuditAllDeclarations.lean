@@ -209,6 +209,7 @@ run_cmd do
     `SecurityProofs.GHSFrodo.Mixed,
     `SecurityProofs.GHSFrodo.Model,
     `SecurityProofs.GHSFrodo.Monitor,
+    `SecurityProofs.GHSFrodo.MultiUser,
     `SecurityProofs.GHSFrodo.Plant,
     `SecurityProofs.GHSFrodo.Product,
     `SecurityProofs.GHSFrodo.Profile,
