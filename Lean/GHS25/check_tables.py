@@ -7,7 +7,7 @@ Run Correctness/check.py separately to recompute the integer certificates.
 from decimal import Decimal as D, localcontext
 from math import comb
 
-from classical import classical, ex
+from classical import classical, ex, explicit
 from Correctness.comparison import CASES, PROFILES, display, losses
 from Correctness.correctness import DATA, USERS
 from Correctness.selector import PARAMS, WIDE_CAP
@@ -25,6 +25,7 @@ PAGE_ONE = {
     "ROM selected":         "63.41 63.41 63.41  127.41 127.41 127.41  188.32 188.32 187.07",
     "QROM selected once":   "- - -   55.83 55.83 55.83  119.44 119.44 118.98",
     "QROM selected amp":    "- - -   53.41 53.41 53.41  117.33 117.33 117.21",
+    "ROM explicit":         "62.68 62.68 62.68  126.67 126.67 126.67  187.06 187.06 185.77",
 }
 
 
@@ -41,6 +42,7 @@ def page_one(n, u, c):
     # Keep the original pre-expansion coin and spread assumptions.
     rows = losses(u, c, W, n)
     rows["ROM selected"] = classical(n, u, c, W)[2]
+    rows["ROM explicit"] = explicit(n, u, c, W, W, W)[0]
     change = D(0)
     if u == USERS:
         sigma = D(2) ** (-PROFILES[n][0])

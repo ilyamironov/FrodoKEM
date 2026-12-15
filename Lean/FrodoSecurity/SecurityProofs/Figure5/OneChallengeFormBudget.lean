@@ -12,7 +12,7 @@ open scoped Classical
 noncomputable section
 set_option maxHeartbeats 1200000
 variable {PK C S D R K SS : Type}
-open private send_bind send_pure send_public from SecurityProofs.Figure5.OneChallengeForm
+open private send_bind send_pure from SecurityProofs.Figure5.OneChallengeForm
 
 def joined (p : Src D R K SS C S Bool) (e : (C×S)×SS) : Src D R K SS C S Bool :=
   Figure5Mask.send (split p) >>= fun xs => resume p xs e
@@ -23,10 +23,10 @@ private theorem same_public (i : ℕ ⊕ HashIndex) (x : (PublicOracles (hashSpe
       OracleComp.lift (query (spec:=Full D R K SS C S) (.inl i) x) >>= fun y => joined (k y) e := by
   unfold joined
   change (Figure5Mask.send (OracleComp.lift (query (spec:=Q D R K SS C S) (.inl i) x) >>= fun y => split (k y) >>= fun xs => pure (⟨.inl i,y⟩::xs)) >>= _) = _
-  simp only [send_bind,bind_assoc,send_pure,pure_bind,send_public]
+  simp only [send_bind,bind_assoc,send_pure,pure_bind]
   congr 1; funext v; congr 1; funext xs
   change (if eq : (Sum.inl i : (ℕ ⊕ HashIndex) ⊕ Unit) = .inl i then _ else _) = _
-  rw [dif_pos rfl]; rfl
+  rw [dite_eq_left rfl]; rfl
 
 private theorem same_decap (ct : C×S) (k : Option SS → Src D R K SS C S Bool) (e : (C×S)×SS) :
     joined (OracleComp.lift (query (spec:=Full D R K SS C S) (.inr (.inr ())) (0,ct)) >>= k) e =

@@ -1,8 +1,8 @@
-"""Check classical implicit rejection with fresh words and a shared table."""
+"""Check both classical rejection variants with fresh words and a shared table."""
 import unittest
 from decimal import Decimal as D, localcontext
 
-from classical import USERS, WIDE_CAP, classical, ex, table_costs
+from classical import USERS, WIDE_CAP, classical, ex, explicit, table_costs
 from Correctness.comparison import CASES
 
 
@@ -37,6 +37,32 @@ class ClassicalTests(unittest.TestCase):
                     self.assertGreaterEqual(seeded, chosen)
                     if n == 640 and qx == WIDE_CAP:
                         self.assertGreater(seeded, chosen)
+
+    def test_explicit_composition(self):
+        # Compare with an independent expansion of the doubled-bias formula
+        # using different hash caps, a nonzero replay term and two selectors.
+        with localcontext() as ctx:
+            ctx.prec = 180
+            ctx.Emin = -40_000_000
+            for u in (1, USERS):
+                g, h, d, c, t = 4, 9, 7, 3, 2
+                M, S = D(2)**128, D(2)**256
+                rate = D(2)**D("-138.7" if u == 1 else "-138.352")
+                collision = D(u*(u-1)//2)*D(2)**(-15*640**2)
+                loss, g_coef, overlap_coef = explicit(640, u, c, g, h, d, t)
+                doubled = 56/M + u/S**2 + 6*u/(M*S) + 28*rate + 14/S + 3*collision
+                self.assertLess(abs(2*loss/doubled - 1), D("1e-150"))
+                unit = 2*u*rate if u == USERS else D(0)
+                self.assertEqual(+g_coef, +explicit(640, u, c, g, 0, 0)[1])
+                self.assertLess(abs(g_coef - 4*unit), D("1e-180"))
+                self.assertLess(abs(overlap_coef - 10*unit), D("1e-180"))
+
+    def test_explicit_limits(self):
+        for args in [dict(g=0, h=0, d=0), dict(g=-1), dict(c=0), dict(t=-1)]:
+            with self.assertRaises(ValueError):
+                explicit(640, **args)
+        self.assertEqual(explicit(640, g=0)[1], 0)
+        self.assertGreater(explicit(640, d=0)[0], 0)
 
     def test_linear_costs(self):
         for n, small, large in [

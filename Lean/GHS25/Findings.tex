@@ -17,10 +17,10 @@ Take $n_u=2^{32}$ users, independent uniform public matrices and fresh independe
 The chart assumes $\es\le2^{-33}$, giving a multiplier of at most two. For Frodo-976, the expected maximum lies between $2^{-175.980}$ and $2^{-175.928}$. Since $\sel\le2^{-198.276}$, the gain is at least $22.296$ bits.
 
 \subhead{How public-key selection changes the CCA proofs}
-\hypertarget{event}{}\lead{Classical.} Choose uniformly among the $q=q_G+q_H$ slots for $G$ calls and checks triggered by $H$. Select the owner of a fresh input before overlap with a challenge. Abstain otherwise, including when $q=0$. The \jump{eight}{page 5} failure term becomes $q\sel/2$.
+\hypertarget{event}{}\lead{Implicit rejection.} Choose uniformly among the $q=q_G+q_H$ slots for $G$ calls and checks triggered by $H$. Select the owner of a fresh input before overlap with a challenge. Abstain otherwise, including when $q=0$. The \jump{eight}{page 5} failure term becomes $q\sel/2$.
 
 \lead{Quantum.} Measure the address of one uniformly chosen public $G$ query in the \jump{sel}{simulated finder}. Squared amplitudes give the user weights. The proof charges $\Phi(\sel)$ once, even with amplification.
 
 \subhead{What changes the PKE term?}
-The classical “Event + select” row also tests overlap directly. In the \jump{eight}{direct bound}, replace $2P$ by $P$, drop $n_c/(2M)$ and add $\kappa/2$ for duplicate keys. The \jump{sel}{quantum monitor} replaces $4\sqrt{rP}$ at full depth by $4rP$ in one pass or $4P$ with amplification.
+The classical “Event + select” row tests overlap directly. In the \jump{eight}{direct bound}, replace $2P$ by $P$, drop $n_c/(2M)$ and add $\kappa/2$ for duplicate keys. The \jump{sel}{quantum monitor} replaces $4\sqrt{rP}$ at full depth by $4rP$ in one pass or $4P$ with amplification.
 \lineage{Scope}{We instantiate \paper{11}{GHS25 Figure 7} with FrodoPKE. FrodoKEM derives its session key differently.}
