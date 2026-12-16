@@ -12,7 +12,7 @@ namespace Frodo.Security.GHSFrodo
 open Frodo.Algebraic PKE GHS25.Selector GHS GHS.Theorem8
 open Games OracleComp USimulation UChallenge
 open Shift.Frodo (encBlock decBlock columnGap)
-open DeferredSampling (mean)
+open DeferredSampling (mean mean_const mean_le)
 open scoped Classical
 noncomputable section
 set_option linter.unusedSectionVars false
@@ -27,10 +27,28 @@ variable {d n u bits grid qXOF : ℕ} [NeZero u] {W S K I R : Type}
 
 local notation "Msg" => Shift.Frodo.Block (ZMod (2^bits))
 
-/-- Classical implicit rejection with shared ideal seed expansion.
-The first output is the public rule used by the two one-column test
-families. Its choice probabilities are those of the actual visit
-selector averaged over one independent persistent table. -/
+/-- Average the public visit probabilities over one independent persistent table.
+This fixes the rule used by both one-column tests directly from the adversary. -/
+def averagedRule (f : Table W I R n → (Fin u → Design d n) → Fin u → ℝ)
+    (nonneg : ∀ T pk i, 0 ≤ f T pk i) (total : ∀ T pk, ∑ i, f T pk i ≤ 1) :
+    Shift.Frodo.Rule (Fin u) d n :=
+  ClassicalFresh.rule (ClassicalTable.averaged f) (by
+    intro pk i
+    exact (mean_const (X:=Table W I R n) 0).symm.le.trans
+      (mean_le _ _ (fun T => nonneg T pk i))) (by
+    intro pk
+    unfold ClassicalTable.averaged
+    rw [← UCandidateAverage.mean_sum (fun T => f T pk)]
+    exact (mean_le _ _ (fun T => total T pk)).trans (mean_const 1).le)
+
+private theorem rule_eq {Q Q' : Shift.Frodo.Rule (Fin u) d n} (h : Q.choose = Q'.choose) :
+    Q = Q' := by
+  cases Q
+  cases Q'
+  exact (Shift.Frodo.Rule.mk.injEq ..).mpr h
+
+/-- Classical implicit rejection with shared ideal seed expansion. Both the
+fresh public rule and the table-indexed family of PKE tests are fixed. -/
 theorem classical_counted_xof (sample : W → Residue d)
     [SelectableType K] [SelectableType R]
     [∀ j, SelectableType ((STU.Oracles (Design d n × Msg) S (Body d n) R K).range j)]
@@ -48,34 +66,35 @@ theorem classical_counted_xof (sample : W → Residue d)
     let f := fun T => selector (P T).enc cap q dummy (A T)
     let D := ClassicalAccess.price u (Fintype.card I) (Fintype.card R) qXOF
       (min (Fintype.card R) (qXOF + (u * cap + q))) B δ₁ e (F.estimate n).delta
-    ∃ Q : Shift.Frodo.Rule (Fin u) d n,
-      (∀ A Y i, Q.choose A Y i = ClassicalTable.averaged f
-        (fun j => (A j, fun a => Y (j,a))) i) ∧
+    let Q := averagedRule f (fun T => selector_nonneg (P T).enc cap q dummy (A T))
+      (fun T => sum_selector_le (P T).enc cap q dummy (A T) (fun pk => (budget pk).within T) hq)
     ∀ (_plain : columnGap χ (Q.experiment χ).test ≤ e)
       (_shifted : ∀ j ∈ F.active, columnGap χ
         ((Q.experiment χ).shiftedTest ((F.shifts j).iid (Fin (n+n)))) ≤ e)
-      (_total : ∀ T, probFailure (P T).keygen = 0)
+      (total : ∀ T, probFailure (P T).keygen = 0)
       (ok : ∀ T, probFailure (runROM (indCCA (kem (P T)) u cap (A T))) = 0),
-    ∃ (E : Table W I R n → Lemma2.BaseTest u (Design d n) Msg (Body d n))
-      (legal : ∀ T, probFailure (Lemma2.experiment (P T) cap (E T)) = 0),
-      2 * mean (fun T => advantage (runROM (indCCA (kem (P T)) u cap (A T))) (ok T)) ≤
+    let E := fun T => selectorTest (P T) cap dummy (A T)
+    let legal := fun T => selectorTest_legal (P T) (total T) cap dummy (A T)
+    2 * mean (fun T => advantage (runROM (indCCA (kem (P T)) u cap (A T))) (ok T)) ≤
         2 * mean (fun T => advantage (Lemma2.experiment (P T) cap (E T)) (legal T)) +
         Theorem7.saltCost u cap q t (Fintype.card Msg) (Fintype.card S) +
         (q:ℝ) * D + mean (fun T => keyCollision (P T) u) +
         (qH:ℝ)/Fintype.card Msg + replay u cap qD (Fintype.card Msg) (Fintype.card S) := by
-  intro P f D
+  intro P f D Q plain shifted total ok
   obtain ⟨Ω, inst, proc, same⟩ :=
     selector_procedure (fun pk m _ (v : Cell W n) => encrypt sample (encBlock d bits) pk m v.2)
       cap dummy A budget
   have reported : ∀ T pk i, proc.output T pk i = f T pk i := same
-  refine ⟨proc.rule, ?_, ?_⟩
-  · intro X Y i
-    change mean (fun T => proc.output T (fun j => (X j, fun a => Y (j,a))) i) = _
+  have eq : proc.rule = Q := by
+    apply rule_eq
+    funext X Y i
+    change mean (fun T => proc.output T (fun j => (X j, fun a => Y (j,a))) i) =
+      ClassicalTable.averaged f (fun j => (X j, fun a => Y (j,a))) i
     simp only [reported, ClassicalTable.averaged]
-  · intro plain shifted total ok
-    exact classical_xof_selector sample cap q qH qD t hq dummy A
-      (fun T pk => (budget pk).within T) hh hd proc noise fit word hf F
-      plain shifted total ok reported
+  rw [← eq] at plain shifted
+  exact classical_xof_selector sample cap q qH qD t hq dummy A
+    (fun T pk => (budget pk).within T) hh hd proc noise fit word hf F
+    plain shifted total ok reported
 
 end
 end Frodo.Security.GHSFrodo

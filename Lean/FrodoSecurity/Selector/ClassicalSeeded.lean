@@ -50,15 +50,15 @@ theorem classical_seeded_selector (sample : W → Residue d)
     let P := fun T : Table W I R n => shortScheme sample (encBlock d bits) (decBlock d bits) T
     let f := fun T => selector (P T).enc cap q dummy (A T)
     let D := SeedPrefix.price u (Fintype.card I) (Fintype.card R) qXOF B δ₁ e (F.estimate n).delta
-    ∀ (_total : ∀ T, probFailure (P T).keygen = 0)
+    ∀ (total : ∀ T, probFailure (P T).keygen = 0)
       (ok : ∀ T, probFailure (runROM (indCCA (kem (P T)) u cap (A T))) = 0)
       (_reported : ∀ (T : Table W I R n) (k : Fin u → I) (i : Fin u),
         Seed.E model.μ (fun w => SeedPrefix.choose model w (fun j => T (.inl (k j)))
           (fun a => T (.inl a)) (fun r => T (.inr r)) i) =
         ClassicalTable.publicOutput sample f T k i),
-    ∃ (E : Table W I R n → Lemma2.BaseTest u (Design d n) Msg (Body d n))
-      (legal : ∀ T, probFailure (Lemma2.experiment (P T) cap (E T)) = 0),
-      2 * mean (fun T => advantage (runROM (indCCA (kem (P T)) u cap (A T))) (ok T)) ≤
+    let E := fun T => selectorTest (P T) cap dummy (A T)
+    let legal := fun T => selectorTest_legal (P T) (total T) cap dummy (A T)
+    2 * mean (fun T => advantage (runROM (indCCA (kem (P T)) u cap (A T))) (ok T)) ≤
         2 * mean (fun T => advantage (Lemma2.experiment (P T) cap (E T)) (legal T)) +
         Theorem7.saltCost u cap q t (Fintype.card Msg) (Fintype.card S) +
         (q:ℝ) * D + mean (fun T => keyCollision (P T) u) +

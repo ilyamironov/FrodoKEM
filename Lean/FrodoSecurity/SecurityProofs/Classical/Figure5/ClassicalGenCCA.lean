@@ -1,7 +1,10 @@
 import SecurityProofs.Classical.Figure5.ClassicalGenInterface
 
-/-! One- and many-receiver classical CCA for adversaries that request Gen
-matrices during play. The original channel budgets count the same operations
+/-! Legacy one- and many-receiver bounds for decoded matrix and noise
+queries. They do not give raw SHAKE or unrestricted permutation access.
+These bounds charge simulator rows in the divergence exponent and may
+already exceed one at small budgets. Paper.Theorem1 uses the Tight
+modules with a separate selected-slot argument. The original channel budgets count the same operations
 before and after freezing the additional Gen channel. -/
 namespace Frodo.Security.Figure5ClassicalGen
 open Frodo Ietf Games OracleSpec OracleComp Figure5Profile USimulation

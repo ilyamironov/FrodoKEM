@@ -43,6 +43,11 @@ private theorem finite_decaps (A : Attack u PK M S C R K) :
   choose n hn using fun p => bound (A p)
   exact ⟨Finset.univ.sup n, fun p => (hn p).mono (Finset.le_sup (Finset.mem_univ p))⟩
 
+/-- Least uniform pathwise decapsulation cap. This choice depends only on
+the attack tree. Use `printed_with_budget` to supply a cap directly. -/
+def decapBound (A : Attack u PK M S C R K) : ℕ :=
+  Nat.find (finite_decaps A)
+
 /-- Specialize the bounded extractor to the cutoff used in the list proof.
 Here the weaker linear correctness estimate suffices. -/
 theorem collision_control (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
@@ -50,8 +55,8 @@ theorem collision_control (P : STU.Base PK SK C M R) (total : probFailure P.keyg
     (queries : ∀ p, Within (UQueryExtraction.gCost + UQueryExtraction.fCost) (A p) q)
     (hd : ∀ p, Within UQueryExtraction.dCost (A p) qD)
     (ok : probFailure (runROM (indCCA (kem P) u cap A)) = 0) :
-    ∃ B : Theorem7.Attack u PK M S C R,
-      (∀ p, Within (STEventTrace.hashCost + pcoCost) (B p) q) ∧
+    let B := extractor P cap (Fintype.card M * u.choose 2) dummy A
+    (∀ p, Within (STEventTrace.hashCost + pcoCost) (B p) q) ∧
       2 * advantage (runROM (indCCA (kem P) u cap A)) ok ≤
         searchAdvantage (runROM (owPCA (Theorem7.st P) u cap B)) +
         (q:ℝ)/Fintype.card M + (u:ℝ)*cap*(STSecret.oneKeyFailure P total).toReal +
@@ -59,13 +64,23 @@ theorem collision_control (P : STU.Base PK SK C M R) (total : probFailure P.keyg
         1/(Fintype.card M:ℝ) := by
   let t := Fintype.card M * u.choose 2
   have budget := extractor_budget P cap t dummy A
-  refine ⟨extractor P cap t dummy A, fun p => budget.joint p q (queries p), ?_⟩
+  refine ⟨fun p => budget.joint p q (queries p), ?_⟩
   have h := extraction P total cap q qD t hc dummy A
     (fun p => (separate (A p) q (queries p)).2) hd ok
   have nonneg : 0 ≤ delta P total u := ENNReal.toReal_nonneg
   have tail : residual P u t ≤ 1 / (Fintype.card M:ℝ) := residual_cutoff P u
   exact h.trans (add_le_add ((add_le_add (add_le_add le_rfl
     (Survival.batch_le_worst P total u cap)) le_rfl).trans (le_add_of_nonneg_right nonneg)) tail)
+
+/-- At most t plaintext checks on the list branch. Below the half-space
+cutoff the other branch runs the extractor on A. At the cutoff the list
+alone suffices, potentially at very high cost. No runtime bound is claimed. -/
+def printedSolver (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
+    (cap q qD : ℕ) (A : Attack u PK M S C R K) : Theorem7.Attack u PK M S C R :=
+  let dummy := Classical.arbitrary M
+  let r := shortfall u cap q qD (Fintype.card M) (Fintype.card S) (STSecret.oneKeyFailure P total).toReal
+  let t := min ((Fintype.card M - 1) / 2) ⌈(Fintype.card M:ℝ)*r⌉₊
+  listReduction t dummy (extractor P cap (Fintype.card M * u.choose 2) dummy A)
 
 /-- The printed inequality with explicit resource accounting. An OW
 execution uses at most solverLimit public G queries and checks combined.
@@ -75,8 +90,8 @@ theorem printed_with_budget (P : STU.Base PK SK C M R) (total : probFailure P.ke
     (queries : ∀ p, Within (UQueryExtraction.gCost + UQueryExtraction.fCost) (A p) q)
     (hd : ∀ p, Within UQueryExtraction.dCost (A p) qD)
     (ok : probFailure (runROM (indCCA (kem P) u cap A)) = 0) :
-    ∃ B : Theorem7.Attack u PK M S C R,
-      (∀ p, Within (STEventTrace.hashCost + pcoCost) (B p)
+    let B := printedSolver P total cap q qD A
+    (∀ p, Within (STEventTrace.hashCost + pcoCost) (B p)
         (solverLimit u cap q qD (Fintype.card M) (Fintype.card S)
           (STSecret.oneKeyFailure P total).toReal)) ∧
       advantage (runROM (indCCA (kem P) u cap A)) ok ≤
@@ -84,7 +99,8 @@ theorem printed_with_budget (P : STU.Base PK SK C M R) (total : probFailure P.ke
         (q:ℝ)/Fintype.card M + searchAdvantage (runROM (owPCA (Theorem7.st P) u cap B)) +
         delta P total u := by
   let dummy := Classical.arbitrary M
-  obtain ⟨B, cost, h⟩ := collision_control P total cap q qD hc dummy A queries hd ok
+  let B := extractor P cap (Fintype.card M * u.choose 2) dummy A
+  obtain ⟨cost, h⟩ := collision_control P total cap q qD hc dummy A queries hd ok
   let r := shortfall u cap q qD (Fintype.card M) (Fintype.card S) (STSecret.oneKeyFailure P total).toReal
   let t := min ((Fintype.card M - 1) / 2) ⌈(Fintype.card M:ℝ)*r⌉₊
   have cover : (Fintype.card M - 1)/2 ≤ t ∨ r ≤ (t:ℝ)/Fintype.card M + 2*0 := by
@@ -96,9 +112,9 @@ theorem printed_with_budget (P : STU.Base PK SK C M R) (total : probFailure P.ke
       unfold t
       rw [min_eq_right hle]
       exact Nat.le_ceil _
-  obtain ⟨D, hd', result⟩ := with_list P total cap q qD t hc dummy _ 0
+  obtain ⟨hd', result⟩ := with_list P total cap q qD t hc dummy _ 0
     (bias_le_half _ ok) le_rfl B cost h cover
-  refine ⟨D, hd', ?_⟩
+  refine ⟨hd', ?_⟩
   rw [add_zero, Nat.cast_choose_two, show 2*(u:ℝ)*(cap*((cap:ℝ)-1)/2) =
     (u:ℝ)*cap*((cap:ℝ)-1) by ring] at result
   exact result
@@ -111,13 +127,13 @@ theorem printed (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
     (A : Attack u PK M S C R K)
     (queries : ∀ p, Within (UQueryExtraction.gCost + UQueryExtraction.fCost) (A p) q)
     (ok : probFailure (runROM (indCCA (kem P) u cap A)) = 0) :
-    ∃ B : Theorem7.Attack u PK M S C R,
-      advantage (runROM (indCCA (kem P) u cap A)) ok ≤
+    let B := printedSolver P total cap q (decapBound A) A
+    advantage (runROM (indCCA (kem P) u cap A)) ok ≤
         (u:ℝ) * cap * ((cap:ℝ) - 1) / ((Fintype.card M:ℝ)*Fintype.card S) +
         (q:ℝ)/Fintype.card M + searchAdvantage (runROM (owPCA (Theorem7.st P) u cap B)) + δ := by
-  obtain ⟨qD, hd⟩ := finite_decaps A
-  obtain ⟨B, _, h⟩ := printed_with_budget P total cap q qD hc A queries hd ok
-  exact ⟨B, h.trans (add_le_add le_rfl correct)⟩
+  have hd := Nat.find_spec (finite_decaps A)
+  obtain ⟨_, h⟩ := printed_with_budget P total cap q (decapBound A) hc A queries hd ok
+  exact h.trans (add_le_add le_rfl correct)
 
 /-- A sufficient numerical condition for the printed right side with
 at most q combined queries on both sides of the reduction. -/
@@ -128,14 +144,14 @@ theorem printed_same_budget (P : STU.Base PK SK C M R) (total : probFailure P.ke
     (ok : probFailure (runROM (indCCA (kem P) u cap A)) = 0)
     (room : (u:ℝ)*cap*Fintype.card M*(STSecret.oneKeyFailure P total).toReal +
         ((cap:ℝ)*qD - 3*(u:ℝ)*cap.choose 2) / Fintype.card S ≤ 2*(q:ℝ)) :
-    ∃ B : Theorem7.Attack u PK M S C R,
-      (∀ p, Within (STEventTrace.hashCost + pcoCost) (B p) q) ∧
+    let B := printedSolver P total cap q qD A
+    (∀ p, Within (STEventTrace.hashCost + pcoCost) (B p) q) ∧
       advantage (runROM (indCCA (kem P) u cap A)) ok ≤
         (u:ℝ) * cap * ((cap:ℝ) - 1) / ((Fintype.card M:ℝ)*Fintype.card S) +
         (q:ℝ)/Fintype.card M + searchAdvantage (runROM (owPCA (Theorem7.st P) u cap B)) +
         delta P total u := by
-  obtain ⟨D, cost, h⟩ := printed_with_budget P total cap q qD hc A queries hd ok
-  refine ⟨D, ?_, h⟩
+  obtain ⟨cost, h⟩ := printed_with_budget P total cap q qD hc A queries hd ok
+  refine ⟨?_, h⟩
   have mpos : 0 < (Fintype.card M:ℝ) := by exact_mod_cast Fintype.card_pos
   intro p
   apply (cost p).mono
@@ -153,8 +169,9 @@ theorem fixed_budget (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 
     (queries : ∀ p, Within (UQueryExtraction.gCost + UQueryExtraction.fCost) (A p) q)
     (hd : ∀ p, Within UQueryExtraction.dCost (A p) qD)
     (ok : probFailure (runROM (indCCA (kem P) u cap A)) = 0) :
-    ∃ B : Theorem7.Attack u PK M S C R,
-      (∀ p, Within (STEventTrace.hashCost + pcoCost) (B p) q) ∧
+    let dummy := Classical.arbitrary M
+    let B := listReduction q dummy (extractor P cap (Fintype.card M * u.choose 2) dummy A)
+    (∀ p, Within (STEventTrace.hashCost + pcoCost) (B p) q) ∧
       advantage (runROM (indCCA (kem P) u cap A)) ok ≤
         (u:ℝ) * cap * ((cap:ℝ) - 1) / ((Fintype.card M:ℝ)*Fintype.card S) +
         (q:ℝ)/Fintype.card M + searchAdvantage (runROM (owPCA (Theorem7.st P) u cap B)) +
@@ -162,17 +179,18 @@ theorem fixed_budget (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 
         max 0 (shortfall u cap q qD (Fintype.card M) (Fintype.card S)
           (STSecret.oneKeyFailure P total).toReal - (q:ℝ)/Fintype.card M) / 2 := by
   let dummy := Classical.arbitrary M
-  obtain ⟨B, cost, h⟩ := collision_control P total cap q qD hc dummy A queries hd ok
+  let B := extractor P cap (Fintype.card M * u.choose 2) dummy A
+  obtain ⟨cost, h⟩ := collision_control P total cap q qD hc dummy A queries hd ok
   let r := shortfall u cap q qD (Fintype.card M) (Fintype.card S) (STSecret.oneKeyFailure P total).toReal
   let e := max 0 (r - (q:ℝ)/Fintype.card M) / 2
   have he : 0 ≤ e := div_nonneg (le_max_left _ _) (by norm_num)
   have cover : r ≤ (q:ℝ)/Fintype.card M + 2*e := by
     unfold e
     linarith only [le_max_right (0:ℝ) (r - (q:ℝ)/Fintype.card M)]
-  obtain ⟨D, hd', result⟩ := with_list P total cap q qD q hc dummy _ e
+  obtain ⟨hd', result⟩ := with_list P total cap q qD q hc dummy _ e
     (bias_le_half _ ok) he B cost h (Or.inr cover)
   rw [max_self] at hd'
-  refine ⟨D, hd', ?_⟩
+  refine ⟨hd', ?_⟩
   rw [Nat.cast_choose_two, show 2*(u:ℝ)*(cap*((cap:ℝ)-1)/2) =
     (u:ℝ)*cap*((cap:ℝ)-1) by ring] at result
   exact result

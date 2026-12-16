@@ -1,10 +1,12 @@
 import SecurityProofs.Quantum.SlotHybrid
 import SecurityProofs.Quantum.Figure5.MeasuredSecurity
 
-/-! A shared-oracle Figure 4 experiment with a quantum adversary register.
+/-! A restricted Figure 5 experiment with a quantum adversary register.
 All quantum operations and projective observations act on the same state
 across receiver and challenge boundaries. Honest operations use classical
-reads of the very functions queried in superposition. -/
+reads of the same G₁, G₂ and F queried in superposition. The separately
+sampled expansion table is hidden from `Controller`. For coherent
+expansion queries see `MultiExtController` in `Figure5.MultiUserLWE`. -/
 namespace Frodo.Security.QuantumMultiSource
 open Frodo Games OracleSpec OracleComp Figure5Profile Figure5QuantumCPA Figure5MeasuredCCA
 open QuantumPuncture QuantumDecapInstrument Sequence Figure5MixtureSecurity SHAKEMatrix Figure5Expansion

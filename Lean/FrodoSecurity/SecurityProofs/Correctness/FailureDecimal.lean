@@ -1,6 +1,9 @@
 import SecurityProofs.Correctness.FailurePacked
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
+-- Permit the fixed powers of two in these statements during elaboration.
+set_option exponentiation.threshold 2048
+
 /-! The integer certificate compares tenth powers so that the published
 decimal exponent is certified exactly, without real-number approximation. -/
 namespace Frodo.Security.FailurePacked

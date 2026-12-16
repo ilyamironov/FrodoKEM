@@ -29,7 +29,7 @@ def for_typst(matrix, notes, prose, lit):
     scope = '\n\n'.join(f'#strong({lit(n["lead"])}) {prose(n["body"])}' for n in matrix['scope'])
     return f'''= #text({lit(matrix['title'])}) <matrix>
 
-The strongest checked results for each setting. An outer slot factor is a multiplier on the reduction, not an explicit collision term.
+Each slot is one challenge for one user. The CCA-to-LWE bounds and the separate CCA-to-CPA bound have different assumptions.
 
 #[
 #set text(font: sans, size: 8.5pt)
@@ -54,7 +54,7 @@ The strongest checked results for each setting. An outer slot factor is a multip
 def for_latex(matrix, notes, tex_text):
     head = [r'\clearpage', r'\hypertarget{verification-matrix}{}',
             r'\section*{' + tex_text(matrix['title']) + '}',
-            'The strongest checked results for each setting. An outer slot factor is a multiplier on the reduction, not an explicit collision term.',
+            'Each slot is one challenge for one user. The CCA-to-LWE bounds and the separate CCA-to-CPA bound have different assumptions.',
             r'\begingroup\small\renewcommand{\arraystretch}{1.18}',
             r'\begin{tabular}{@{}p{.14\linewidth}*{4}{p{.18\linewidth}}@{}}', r'\toprule',
             r' & ' + ' & '.join(r'\multicolumn{2}{c}{\textbf{' + tex_text(s) + '}}' for s in matrix['groups']) + r' \\',

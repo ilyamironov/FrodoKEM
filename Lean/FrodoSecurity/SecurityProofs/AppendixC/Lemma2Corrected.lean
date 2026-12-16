@@ -105,26 +105,5 @@ theorem owPCA_one_challenge (P : STU.Base PK SK C M R) (total : probFailure P.ke
       if qP = 0 then 0 else ((qG + qP + 1 : ℕ) : ℝ) * (STSecret.oneKeyFailure P total).toReal := by
   simpa only [correctedBound_one_challenge] using owPCA_le (K:=K) P total 1 1 qG qP 1 dummy A hg hp
 
-/-- One-adversary form. The witness is one of the two explicit distinguishers,
-selected by which has the larger normalized IND advantage. -/
-theorem exists_base_adversary (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
-    (u cap qG qP t : ℕ) (dummy : M) (A : Attacker u PK M S C R)
-    (hg : ∀ pk, Within STEventTrace.hashCost (A pk) qG)
-    (hp : ∀ pk, Within USimulation.pcoCost (A pk) qP) :
-    ∃ (B : BaseTest u PK M C) (legal : probFailure (experiment P cap B) = 0),
-      searchAdvantage (runROM (Games.owPCA (STU.st (K:=K) P) u cap (fun pk => STSecret.withG (A pk)))) ≤
-        correctedBound u cap qG qP t (Fintype.card M) (Fintype.card S) (STSecret.oneKeyFailure P total).toReal
-          (indAdvantage (experiment P cap B) legal) (indAdvantage (experiment P cap B) legal) := by
-  have both := owPCA_le (K:=K) P total u cap qG qP t dummy A hg hp
-  let w := winTest_total P total cap A dummy
-  let h := hitTest_total P total cap A dummy
-  rcases le_total (indAdvantage _ w) (indAdvantage _ h) with hw | hh
-  · refine ⟨hitTest P cap A dummy, h, both.trans ?_⟩
-    unfold correctedBound
-    gcongr
-  · refine ⟨winTest P cap A dummy, w, both.trans ?_⟩
-    unfold correctedBound
-    gcongr
-
 end
 end Frodo.Security.Lemma2

@@ -89,6 +89,9 @@ theorem fair_random_tester (base : Ietf.Primitives) (ψ : (Fin u → Pub p) → 
       (u:ℝ)*cap*Loose.Context.bound p B (testerAdv base (randomTester base ψ unit A cap)+2*β) :=
   (normalized base ψ A cap admissible).le.trans (random_tester_bound base ψ unit A cap q qD calls decaps)
 
+/-- Restricted G₁/G₂/F controller with aborts counted as false.
+The computation does not expose the sampled expansion table to the
+controller. The reduction's tester uses that table. -/
 theorem completed_random_tester (base : Ietf.Primitives) (ψ : (Fin u → Pub p) → State Z) (unit : ∀pks,‖ψ pks‖=1)
     (A : Controller p Z u) (cap q qD : ℕ) (calls : ∀view,Within slotWeight (A view) q)
     (decaps : ∀view,Within Figure5UserBudget.countDecaps (A view) qD) :

@@ -2,7 +2,7 @@
 
 For normalized IND-CPA advantage, Lean proves a bound of 16 times the column distinguisher’s advantage plus 16 times the row distinguisher’s advantage. If each advantage is at most $t/2^b$, this gives a CPA bound of $t/2^{b-5}$. The paper’s Table 4 assumes a four-bit loss, $t/2^{b-4}$. The comparison below applies both losses to the same input costs. [Normalized hybrid theorem](../SecurityProofs/PKE/Theorem3.lean)
 
-The single-challenge Figure 5 reduction has a separate 8+8 theorem for its padded list-recovery distinguisher. Its full CCA bound also includes the simulator’s noise draws, seed collisions and decryption terms. The numerical sensitivity calculations below use the paper’s displayed formulas. [Single-challenge Figure 5 bound](../SecurityProofs/Classical/Figure5/OnePrinted.lean)
+The single-challenge Figure 5 reduction has a separate 8+8 theorem for its padded list-recovery distinguisher. The exported CCA bound uses a selected slot with $32n+64$ switched draws. The older OnePrinted bound charges simulator rows in the exponent and can exceed one at small budgets. The numerical sensitivity calculations below use the paper’s displayed formulas. [Single-challenge Figure 5 bound](../SecurityProofs/Classical/Figure5/TightOneCCA.lean)
 
 Each CCA cell gives the exponent of the calculated upper bound on advantage divided by time, first with a four-bit CPA loss and then with a five-bit loss. Each displayed exponent is the strict lower endpoint of a certified interval of width 0.0001. The decimal CPA costs are exact for the reported inputs.
 

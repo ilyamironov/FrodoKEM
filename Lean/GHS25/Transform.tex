@@ -1,6 +1,6 @@
 \bookmarkhere{summary}{GHS25 on FrodoPKE}
 \heading{GHS25 on FrodoPKE}
-\paper{11}{Glabush, Hövelmanns and Stebila (GHS25)} build a key encapsulation mechanism (KEM) from public-key encryption (PKE). We bound chosen-ciphertext attack (CCA) win bias. Implicit rejection returns a fallback key on failure. The \jump{explicit}{last classical row} and all quantum rows use explicit rejection, which returns $\bot$.
+\paper{11}{Glabush, Hövelmanns and Stebila (GHS25)} build a key encapsulation mechanism (KEM) from public-key encryption (PKE). We bound chosen-ciphertext attack (CCA) win bias. Failure yields a fallback key or, in the \jump{explicit}{last classical row} and all quantum rows, explicit rejection ($\bot$).
 
 \begingroup\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.045}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}F{.11\linewidth}F{.234\linewidth}F{.612\linewidth}@{}}
@@ -9,18 +9,18 @@
 \jump{five}{Thm.\ 5}&Quantum decapsulation&With enough salts, the printed disturbance term holds. Lean counts local challenges and key collisions.\\[2pt]
 \jump{six}{Thm.\ 6}&Quantum encryption&Two tests give linear PKE terms with extra losses. Matching the printed depth and running time remains open.\\[2pt]
 \jump{seven}{Thm.\ 7}&Plaintext recovery&The bound counts plaintext checks alongside hash calls and accounts for salt repetitions.\\[2pt]
-\jump{eight}{Thm.\ 8}&Classical decapsulation&A decapsulation can match a later challenge. Stopping at the first accepted guess can bias the failure rate.\\
+\jump{eight}{Thm.\ 8}&Classical decapsulation&A new solver handles earlier decapsulation and biased guesses. Its list of checks can be exponential.\\
 \bottomrule
 \end{tabular*}\endgroup
 \subhead{Single and multiple targets}
 For $n_u$ users with $n_c$ challenges each, there are $N=n_un_c$ slots. Allow $w=2^{64}$ calls each to the encryption hash $G$, final hash $H$ and decapsulation. Set $r=3w$.
 
-Let $P$ bound the \textbf{multi-target PKE win bias} $|\Pr[\mathrm{win}]-1/2|$ under chosen-plaintext attack (IND-CPA), including simulation. All slots share one hidden bit. Only $(1,1)$ is single-target.
+Let $P$ bound the \textbf{multi-target PKE win bias} $|\Pr[\mathrm{win}]-1/2|$ under chosen-plaintext attack (IND-CPA) for each test in a row. One hidden bit governs all slots. Only $(1,1)$ is single-target. Price each test at its full simulation cost. Query caps alone leave local computation unbounded.
 
 \panel{\hh{Event.} A \jump{event}{single PKE test} reports whether a challenge shares its (public key, message, salt) with a public $G$ query, a plaintext check or another challenge. Its bias is at most $P$.\par
-\hh{Select.} The \jump{findings}{“select” rows} use the failure rate of a user chosen efficiently from public keys. For multiple users we bound it under an extra decisional learning with errors (DLWE) assumption.}
+\hh{Select.} The \jump{findings}{“select” rows} use the failure rate of a user chosen from public keys. For multiple users we bound it under an extra decisional learning with errors (DLWE) assumption.}
 
-An entry $x$ adds $2^{-x}$ to the PKE term before the charges below. A dash means a loss of at least $1/2$.
+Add about $2^{-x}$ for an entry $x$ before the charges below. A dash means a loss of at least $1/2$.
 
 \begingroup\fontsize{10}{12.3}\selectfont\renewcommand{\arraystretch}{1.085}\setlength{\tabcolsep}{2pt}
 \newcommand{\verifiedrow}[1]{\textcolor{teal}{\textsf{\textbf{#1}}}}
@@ -48,8 +48,8 @@ Quantum&Printed 5+6+11&$4\sqrt{rP}$&\vac&\vac&\vac&28.42&28.42&28.41&60.42&60.42
 \end{tabular*}\endgroup
 
 \note{\textbf{Public selection.} At $n_u=2^{32}$ the “select” rows omit the extra DLWE charge on \jump{findings}{pages 6} and \jump{sel}{7}. For one user, use the single-key bound. Add half the public-key collision probability to quantum Lean rows.}
-\note{\textbf{Inputs.} In profile order, \href{\frodo\#page=19}{Frodo Tables 1–2} and \href{\frodo\#page=20}{3–4} give message lengths $k=128,192,256$ bits and single-user failure exponents $138.7,199.6,252.5$. Use $2k$ salt bits, at least $2k$ coin bits and probability at most $2^{-2k}$ for any fixed ciphertext given a key and message. \jump{findings}{Page 6} gives the multi-user inputs for fresh sampler words.}
-\note{\textbf{Scope.} The first four classical rows use implicit rejection. “Printed” gives GHS25 theorem numbers. Teal rows use Lean proofs and external inputs. Use salt threshold one and minimum amplification. See \jump{seven}{page 4}.}
+\note{\textbf{Inputs.} \href{\frodo\#page=19}{Frodo Tables 1–2} and \href{\frodo\#page=20}{3–4} give $k=128,192,256$ message bits and failure exponents $138.7,199.6,252.5$. Use $2k$ salt bits, at least $2k$ coin bits and ciphertext probabilities at most $2^{-2k}$ per key and message.}
+\note{\textbf{Scope.} “Printed” compares GHS25 formulas. Teal rows use Lean bounds for independent uniform matrices and fresh sampler words. Python evaluates the losses at salt threshold one and minimum amplification. See \jump{seven}{page 4}.}
 \startpage{five}{Quantum random oracles \enspace / \enspace Explicit rejection}{Theorem 5 \enspace Simulating decapsulation}
 In \paper{11}{GHS25 Figure 7}, the sender draws a message $m$ and salt $s$ independently and uniformly. It encrypts $m$ under public key $\pk$ with coins $G(\pk,m,s)$ to obtain $c$. It sends $(c,s)$ and derives $H(\pk,m,c,s)$. The recipient decrypts, re-encrypts and returns a failure symbol $\bot$ on mismatch.
 
@@ -140,7 +140,7 @@ Now let $q\ge1$ bound the sum of both query counts on each run. Messages and sal
 \]
 The printed right-hand side follows when $X_t\le tq/M$. With one challenge per user take $t=1$. Then $X_1=0$ and $W\le4P+(1+q)/M+q\err$.}
 
-In $X_t$, the first term covers excess salt multiplicity and the second repeated message--salt pairs.
+The two terms of $X_t$ cover excess salt multiplicity and repeated message--salt pairs. For $P$, cover both branches of \file{Theorem7.countedTest}, which test recovery and overlap respectively.
 
 
 \subhead{The two printed classical routes on page 1}
@@ -152,36 +152,39 @@ For the KEM use $q=q_G+q_H$, intermediate hash cap $q_{\rm CPA}$ and recovery so
 \note{\textbf{Page 1 budgets.} Use $w=2^{64}$ calls each to $G$, $H$ and decapsulation. For the printed rows use distinct salts per user, $t=1$, $q=q_7=2w$, $q_{\rm CPA}=3w$ and quantum depth $3w$. The \jump{eight}{repaired solver} may exceed $q_7$. “Add $N$ calls” counts local challenges.}
 
 \hypertarget{explicit}{}\checked{Classical explicit rejection}
-Log each public $G$ answer and the ciphertext it generates. On a legal request return the key from $H$ for a matching record, or $\bot$ on a miss. With distinct public keys, an earlier challenge can match only its own forbidden ciphertext.
+Log each public $G$ answer and its ciphertext. On a legal request return the $H$ key for a matching record, or $\bot$ on a miss. With distinct keys, a challenge can match only its own forbidden ciphertext.
 
 Let $\varepsilon$ bound the point probability of a ciphertext for fixed key and message. Let $\kappa$ be the key collision probability and $Q=q_G+q_H+q_D>0$. Let $\delta_G,\delta_V$ denote \jump{findings}{selected errors} for the log and passive overlap test.
 \[
  \cca \le P+\frac{tQ+q_H+q_D}{2M}+\frac{X_t}{2}+\frac{b}{2MS}
  +\frac{Q\delta_V}{2}+q_G\delta_G+q_D\varepsilon+\frac{3\kappa}{2}.
 \]
-\note{The simulator makes at most $q_G$ calls to $G$, $q_H+q_D$ to $H$ and no decapsulations. An accepted miss predicts an unseen entry’s ciphertext. Both stages charge for duplicate keys.}
+\note{The simulator makes at most $q_G$ calls to $G$, $q_H+q_D$ to $H$ and no decapsulations. The \jump{event}{overlap test} runs on that simulation. Both stages charge for duplicate keys.}
 \src{Lean}{\file{ClassicalExplicit.to_indCPA} \quad \file{explicit_fresh_selector}}
 \endgroup
 
 \startpage{eight}{Classical random oracles \enspace / \enspace Implicit rejection}{Theorem 8 \enspace Implicit rejection}
-On rejection, \paper{11}{GHS25 Figure 7} hashes a secret fallback message in place of the recovered message. Use $\cca$ for KEM win bias, $W$ for recovery probability from \jump{seven}{page 4} and $P$ for the multi-target PKE bias bound. Use independent keys and uniform message and salt draws. Key generation and the indistinguishability games must complete almost surely.
+On rejection, \paper{11}{GHS25 Figure 7} hashes a secret fallback message. Assume independent keys, uniform independent messages and salts, and almost sure completion of key generation and the indistinguishability games. Recall KEM bias $\cca$, worst-user error $\err$ and recovery probability $W$ from \jump{seven}{page~4}.
 
-Use $q=q_G+q_H$ for the hash budget and $q_D$ for decapsulations. Let $M,S$ count messages and salts. Write $b=\U\binom{\V}{2}$ for within-user pairs and $N=\U\V$ for slots. Use $\err$ from \jump{five}{page 2}.
+Let $q=q_G+q_H$ cap public hash calls and $q_D$ cap decapsulations. Let $M,S$ count messages and salts. Write $N=\U\V$ for slots, $b=\U\binom{\V}{2}$ for within-user pairs and $\delta(1)$ for the exact single-key worst-message error.
 
-\printed{\paper{28}{GHS25 Theorem 8} \enspace / \enspace Verified as an existence statement}
+\printed{\paper{28}{GHS25 Theorem 8}}
 \[
  \cca\le W+\frac qM+\frac{2b}{MS}+\err .
 \]
-Lean proves the printed inequality for every $q\ge0$ in the finite classical model. The paper caps the input adversary. The solver may test a list exponential in the message length.
+\lead{Whose recovery probability is $W$?} The earlier Lean statement allowed any solver. Ignore the attack, check $M-1$ messages and guess the last on a miss. Then $W\ge1-\delta(1)$, so the right side is at least one. The old statement was vacuous.
 
-\lead{Keeping the same budget.} Let $\delta(1)$ be the exact expected single-key worst-message error. Write $[x]_+=\max(0,x)$ and define
+\lead{The named solver.} Lean now uses \file{printedSolver}. Write $[x]_+=\max(0,x)$ and let
 \[
- X=NM\delta(1)+\frac{\V q_D-3b}{S}.
+ X=NM\delta(1)+\frac{\V q_D-3b}{S},\qquad
+ a=\min\{\lfloor(M-1)/2\rfloor,\lceil[X-q]_+\rceil\}.
 \]
-The solver uses at most $\max\{q,\min\{\lfloor(M-1)/2\rfloor,\lceil[X-q]_+\rceil\}\}$ direct $G$ calls and plaintext checks combined. If $X\le2q$, the original cap $q$ suffices. For any $X$, keeping cap $q$ costs at most $[X-2q]_+/(2M)$ in added bias.
+If a fixed list of $a+1$ messages covers at least half the space, use it alone. Otherwise choose by fair coin between trying the list and extracting from the attack. The last guess is free. The solver makes at most $\max(q,a)$ direct $G$ calls and plaintext checks combined. Its work can be exponential.
+
+If $X\le2q$, cap $q$ suffices. For any $X$, keeping cap $q$ costs at most $[X-2q]_+/(2M)$ in added bias.
 
 \checked{A direct reduction to encryption}
-The proof detects a public query matching a challenge's $G$ input in either order, even if a plaintext check rejects. This avoids charging decryption errors on the entire challenge batch. Each $H$ call triggers at most one check. Let $t$ be the salt threshold from \jump{seven}{page 4}.
+The direct proof skips the list. It detects a public query matching a challenge's $G$ input in either order, even if a plaintext check rejects. Each $H$ call triggers at most one check.
 \panel{\hh{Implicit rejection, $q\ge1$ and integer $t\ge0$}
 \[
  \cca\le 2P+\frac{\V+tq+q_H}{2M}
@@ -190,11 +193,11 @@ The proof detects a public query matching a challenge's $G$ input in either orde
 \]
 For $\U=\V=t=1$, the loss beyond $2P$ is
 $(1+q+q_H)/(2M)+q_D/(2MS)+q\delta(1)/2$.}
-The proof handles duplicate public keys with at most $\U-1$ extra key generations and $\U(\U-1)$ public-key comparisons in preprocessing. The \jump{event}{one-test variant on page 6} screens collisions.
+Let $P$ bound both branches of \file{countedTest} on \file{Extract.solver}. They handle duplicates with at most $\U-1$ extra key generations and $\U(\U-1)$ comparisons. The \jump{event}{one-test variant} screens collisions.
 
 \subhead{Two checked gaps in the printed argument}
-\lead{Earlier decapsulation.} The game bars a challenge only after issuance. With identity encryption and a one-bit key, one earlier decapsulation gives bias $1/(4MS)$ with no public hash calls. The event on \paper{29}{GHS25’s proof of Theorem 8} misses this case.
+\lead{Earlier decapsulation.} The game bars a challenge only after issuance. With identity encryption and a one-bit key, one earlier decapsulation gives bias $1/(4MS)$ with no public hash calls. The \paper{29}{printed event} misses this case.
 
-\lead{First accepted guess.} Stopping at the first acceptance can favor errors. For $M=S=64$, encrypt as zero with probability $1/4$ and otherwise return the message. With two challenges, a false selection has probability at least $(63/64)^4(7/16)>1/4=\delta(1)$. Both examples concern intermediate steps. The repaired solver proves the theorem's inequality.
-\src{Lean}{\file{Theorem8.printed} \quad \file{printed_same_budget} \quad \file{fixed_budget} \quad \file{direct_to_indCPA}}
+\lead{First accepted guess.} Stopping at the first acceptance can favor errors. For $M=S=64$, encrypt as zero with probability $1/4$ and otherwise return the message. With two challenges, a false selection has probability at least $(63/64)^4(7/16)>1/4=\delta(1)$. Both examples concern intermediate steps.
+\src{Lean}{\file{Theorem8.printed_with_budget} \quad \file{fixed_budget} \quad \file{direct_to_indCPA}}
 \src{Checks}{\file{Earlier.bias} \quad \file{SelectedError.selection_gap}}

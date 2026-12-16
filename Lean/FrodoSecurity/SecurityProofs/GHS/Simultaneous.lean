@@ -93,8 +93,8 @@ theorem simultaneous (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 
     (hf : ∀ p, Within UQueryExtraction.fCost (A p) qH)
     (hd : ∀ p, Within UQueryExtraction.dCost (A p) qD)
     (ok : probFailure (runROM (indCCA (kem P) u cap A)) = 0) :
-    ∃ B : Theorem7.Attack u PK M S C R,
-      (∀ p, Within STEventTrace.hashCost (B p) qG) ∧
+    let B := Extract.solver cap dummy (skip A)
+    (∀ p, Within STEventTrace.hashCost (B p) qG) ∧
       (∀ p, Within pcoCost (B p) qH) ∧
       (∀ p q, Within (UQueryExtraction.gCost + UQueryExtraction.fCost) (A p) q →
         Within (STEventTrace.hashCost + pcoCost) (B p) q) ∧
@@ -103,7 +103,7 @@ theorem simultaneous (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 
         (qH:ℝ)/Fintype.card M + (u:ℝ)*cap*(STSecret.oneKeyFailure P total).toReal +
         replay u cap qD (Fintype.card M) (Fintype.card S) + keyCollision P u := by
   have hf' := fun p => skip_budget A p _ _ (hf p)
-  refine ⟨Extract.solver cap dummy (skip A), ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · intro p
     apply Extract.budget _ _ _ _ (fun _ => rfl) rfl
     rw [Extract.charge_g]
@@ -150,18 +150,20 @@ theorem paper_bound (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0
         (cap:ℝ)*qD / ((Fintype.card M:ℝ)*Fintype.card S) ≤
       2 * delta P total u + (q:ℝ)/Fintype.card M +
         3 * (u:ℝ) * cap.choose 2 / ((Fintype.card M:ℝ)*Fintype.card S)) :
-    ∃ B : Theorem7.Attack u PK M S C R,
-      (∀ p, Within (STEventTrace.hashCost + pcoCost) (B p) q) ∧
+    let B := Extract.solver cap dummy (skip A)
+    (∀ p, Within (STEventTrace.hashCost + pcoCost) (B p) q) ∧
       advantage (runROM (indCCA (kem P) u cap A)) ok ≤
         2 * (u:ℝ) * cap.choose 2 / ((Fintype.card M:ℝ)*Fintype.card S) +
         (q:ℝ)/Fintype.card M + searchAdvantage (runROM (owPCA (Theorem7.st P) u cap B)) +
         delta P total u := by
   have parts := fun p => separate (A p) q (queries p)
-  obtain ⟨B, _, _, joint, h⟩ := simultaneous P total cap q q qD dummy A
+  let B := Extract.solver cap dummy (skip A)
+  obtain ⟨_, _, joint, h⟩ := simultaneous P total cap q q qD dummy A
     (fun p => (parts p).1) (fun p => (parts p).2) hd ok
-  refine ⟨B, fun p => joint p q (queries p), ?_⟩
+  refine ⟨fun p => joint p q (queries p), ?_⟩
   have ow : 0 ≤ searchAdvantage (runROM (owPCA (Theorem7.st P) u cap B)) :=
     ENNReal.toReal_nonneg
+  unfold B at ow
   unfold replay at h
   simp only [div_eq_mul_inv] at budget h ⊢
   linarith only [ow, budget, h]
@@ -174,7 +176,9 @@ theorem simultaneous_to_indCPA (P : STU.Base PK SK C M R) (total : probFailure P
     (hf : ∀ p, Within UQueryExtraction.fCost (A p) qH)
     (hd : ∀ p, Within UQueryExtraction.dCost (A p) qD)
     (ok : probFailure (runROM (indCCA (kem P) u cap A)) = 0) :
-    ∃ (D : Lemma2.BaseTest u PK M C) (legal : probFailure (Lemma2.experiment P cap D) = 0),
+    let B := Extract.solver cap dummy (skip A)
+    ∃ b : Bool, let D := Theorem7.rowTest P cap dummy B b
+    ∃ legal : probFailure (Lemma2.experiment P cap D) = 0,
       2 * advantage (runROM (indCCA (kem P) u cap A)) ok ≤
         Lemma2.correctedBound u cap qG qH t (Fintype.card M) (Fintype.card S)
           (STSecret.oneKeyFailure P total).toReal
@@ -182,7 +186,8 @@ theorem simultaneous_to_indCPA (P : STU.Base PK SK C M R) (total : probFailure P
           (2 * advantage (Lemma2.experiment P cap D) legal) +
         (qH:ℝ)/Fintype.card M + (u:ℝ)*cap*(STSecret.oneKeyFailure P total).toReal +
         replay u cap qD (Fintype.card M) (Fintype.card S) + keyCollision P u := by
-  obtain ⟨B, hgB, hpB, _, h⟩ := simultaneous P total cap qG qH qD dummy A hg hf hd ok
+  let B := Extract.solver cap dummy (skip A)
+  obtain ⟨hgB, hpB, _, h⟩ := simultaneous P total cap qG qH qD dummy A hg hf hd ok
   obtain ⟨D, legal, bound⟩ := Theorem7.exists_base_adversary P total cap qG qH t dummy B hgB hpB
   refine ⟨D, legal, h.trans ?_⟩
   exact add_le_add_left (add_le_add_left (add_le_add_left (add_le_add_left bound _) _) _) _

@@ -37,7 +37,7 @@ variable [Fintype PK] [Fintype SK] [Fintype C] [Fintype M] [Fintype S] [Fintype 
 
 /-- The private draw selects a single component solver. Each component
 uses only the designated user's challenge and plaintext-check interfaces. -/
-private def combined (j : Fin u) (cap : ℕ) (a b : Lemma2.Attacker 1 PK M S C R) :
+def combinedSolver (j : Fin u) (cap : ℕ) (a b : Lemma2.Attacker 1 PK M S C R) :
     Lemma2.Attacker u PK M S C R :=
   chooseSolver (cap*(u-1))
     (fun pk => inRow j (a (fun _ => pk j)) cap)
@@ -46,8 +46,8 @@ private def combined (j : Fin u) (cap : ℕ) (a b : Lemma2.Attacker 1 PK M S C R
 private theorem combined_budget (j : Fin u) (cap : ℕ) (a b : Lemma2.Attacker 1 PK M S C R)
     (cost : ((ℕ ⊕ Unit) ⊕ (Unit ⊕ Unit)) → ℕ) (free : ∀ n, cost (.inl (.inl n)) = 0)
     (q : ℕ) (ha : ∀ pub, Within cost (a pub) q) (hb : ∀ pub, Within cost (b pub) q)
-    (pk : Fin u → PK) : Within cost (combined j cap a b pk) q := by
-  unfold combined chooseSolver
+    (pk : Fin u → PK) : Within cost (combinedSolver j cap a b pk) q := by
+  unfold combinedSolver chooseSolver
   refine ⟨by rw [free]; exact Nat.zero_le _, fun i => ?_⟩
   rw [free, Nat.sub_zero]
   change Within cost (onOutcome _ (fun pk => inRow j (a (fun _ => pk j)) cap)
@@ -65,7 +65,7 @@ private theorem combined_bound {u : ℕ} [NeZero u] (P : STU.Base PK SK C M R)
     (ok : probFailure (runROM (indCCA (STU.u (STU.st P)) u cap A)) = 0) :
     let p := UCandidateMachine.knownLimit u qF qD
     let N := u * cap
-    let B := combined (0 : Fin u) cap (USelectLazy.solver P cap dummy A) (pairSolver (S:=S) P)
+    let B := combinedSolver (0 : Fin u) cap (USelectLazy.solver P cap dummy A) (pairSolver (S:=S) P)
     (∀ pub, Within pcoCost (B pub) p) ∧
     indAdvantage (runROM (indCCA (STU.u (STU.st P)) u cap A)) ok ≤
         ((u + cap*u*(u-1) : ℕ) : ℝ) *
@@ -83,7 +83,7 @@ private theorem combined_bound {u : ℕ} [NeZero u] (P : STU.Base PK SK C M R)
   have selScore : score (liftB cap sel) = ow (K:=K) P cap sel := inRow_score P total j _ _ le_rfl sel
   have pairScore : score (liftB 1 pair) = ow (K:=K) P 1 pair := inRow_score P total j _ _ hc pair
   let n := cap*(u-1)
-  let B := combined j cap sel pair
+  let B := combinedSolver j cap sel pair
   constructor
   · exact combined_budget j cap sel pair pcoCost (fun _ => rfl) _
       (fun pub => USelectLazy.solver_p_budget P cap dummy A pub qF qD hf hd)
@@ -111,8 +111,8 @@ theorem exists_multiuser_owPCA_budgets {u : ℕ} [NeZero u] (P : STU.Base PK SK 
     let p := UCandidateMachine.knownLimit u qF qD
     let g := qG + (if u = 1 then 0 else qD) + (u-1)*cap
     let N := u * cap
-    ∃ B : Lemma2.Attacker u PK M S C R,
-      (∀ pub, Within pcoCost (B pub) p) ∧
+    let B := combinedSolver (0 : Fin u) cap (USelectLazy.solver P cap dummy A) (pairSolver (S:=S) P)
+    (∀ pub, Within pcoCost (B pub) p) ∧
       (∀ pub, Within STEventTrace.hashCost (B pub) (max g 1)) ∧
       indAdvantage (runROM (indCCA (STU.u (STU.st P)) u cap A)) ok ≤
         ((u + cap*u*(u-1) : ℕ) : ℝ) *
@@ -120,7 +120,7 @@ theorem exists_multiuser_owPCA_budgets {u : ℕ} [NeZero u] (P : STU.Base PK SK 
         ((u*p : ℕ) : ℝ) / Fintype.card M + (N : ℝ) * (STSecret.oneKeyFailure P total).toReal +
         guessingTerm u cap qD (Fintype.card M) (Fintype.card S) := by
   obtain ⟨hp,score⟩ := combined_bound P total cap qF qD hc dummy A hf hd ok
-  refine ⟨_, hp, ?_, score⟩
+  refine ⟨hp, ?_, score⟩
   exact combined_budget (0 : Fin u) cap (USelectLazy.solver P cap dummy A) (pairSolver (S:=S) P)
     STEventTrace.hashCost (fun _ => rfl) _
     (fun pub => (USelectLazy.solver_g_budget P cap dummy A pub qG qD hg hd).mono (le_max_left _ _))

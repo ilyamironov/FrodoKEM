@@ -3,18 +3,17 @@ import SecurityProofs.AppendixC.SaltMultiplicity
 import SecurityProofs.PKE.Theorem3MultiUser
 import SecurityProofs.AppendixC.Lemma2PaperBound
 
-/-! # Tight Multi-User, Multi-Challenge Depth-Sensitive Equation (4) (Theorem 2 CPA)
+/-! # Depth-sensitive CPA comparison for a programmed multi-user game
 
-Proves the multi-user, multi-challenge parallel-query QROM IND-CPA reduction
-(Glabush et al., Section 7.1.2, Equation (4)) with **zero `u · c` multiplier**,
-exact query depth `d`, exact total physical queries `Q`, and exact salt
-multiplicity tail `C(u * c, t + 1) / |Salt|^t` (at `t = 5` under `(u * c)^2 ≤ |Salt|`,
-`≤ 1 / |Salt|^2 ≤ 2^{-512}` for all salted FrodoKEM parameter sets).
+In `multiGameProb`, each challenge slot has independently sampled coins
+and a prekey. The proof bounds parallel depth, query count and excess
+salt multiplicity in this game. On repeated derivation inputs, a single
+programmed table value need not agree with every challenge. Transferring
+the result to honest Figure 5 requires a separate collision comparison.
 
-Also composes end-to-end with `Theorem3MultiUser` (and Theorem 4) to obtain:
-- **Zero `u · c` loss** to multi-instance matrix decision-LWE (`multiMatrixColAdv + multiMatrixRowAdv`),
-- **Sharp `8u + 8uc` single-secret uniform-secret LWE** (saving a full factor of
-  `c` on public keys and a factor of `2` on single-branch recovery). -/
+The last two theorems analyze a monitor for uniform matrices with a
+fixed public seed. No theorem here identifies its input distribution
+with the seeded ciphertext game in the first part. -/
 
 namespace Frodo.Security.Figure5MultiParallelCPA
 open Frodo Ietf Figure5Profile Figure5QuantumCPA QROM QuantumPuncture Figure5MixtureSecurity SHAKEMatrix
@@ -350,7 +349,8 @@ theorem patchList_off {α β : Type} [DecidableEq α] (f : α → β) (xs : List
 def allSlots (u c : ℕ) : List (Slot u c) :=
   (Finset.univ : Finset (Slot u c)).toList
 
-/-- Simultaneously programmed multi-user `G₂` oracle at all `u * c` challenge slots. -/
+/-- Program the challenge addresses in `allSlots` order. On a repeated
+address `patchList` retains only the first update. -/
 def progG₂ (g : G₁ p) (h : G₂ p) (pk : Fin u → Pub p)
     (m : Slot u c → Field p) (s : Slot u c → Salt p)
     (r : Slot u c → Seed p) (k : Slot u c → Field p) : G₂ p :=
@@ -453,9 +453,10 @@ def seededMultiPKE (base : Ietf.Primitives) (keys : PMF (Pub p)) (u c : ℕ) : M
   encrypt pk m := (Hybrid.inds (u * c) (fun _ => flat (Seed p))).map fun rs i =>
     (pke p base).encrypt (pk i.1) (m i) (rs (finProdFinEquiv i))
 
-/-- Acceptance probability of the multi-user parallel QROM CPA game on branch
-`b` (`true` = real KEM keys programmed into `F`, `false` = independent uniform `z`),
-with all `u * c` challenge `(r, k)` programmed into `G₂`. -/
+/-- Acceptance probability in the programmed parallel experiment.
+Each ciphertext uses its own seed, even when its derivation input
+collides with another slot. Both branches patch G₂. Only the real
+branch patches F to the published session keys. -/
 def multiGameProb (base : Ietf.Primitives) (keys : PMF (Pub p))
     (A : MultiAttack p W lanes u c) (b : Bool) : ℝ :=
   mean (Hybrid.inds u (fun _ => keys)) fun pk =>
@@ -622,10 +623,8 @@ theorem multi_dummy_branch (M : MultiPKEModel p u c) (A : MultiAttack p W lanes 
   rw [mean_add, const_mean] at havg
   exact havg.trans (add_le_add_right (overloaded_salt_prob t) _)
 
-/-- **Tight Multi-User, Multi-Challenge Depth-Sensitive Equation (4) (Theorem 2 CPA):**
-Zero `u · c` multiplier! Exact depth `d`, exact total queries `Q`, and exact
-salt-multiplicity tail `C(u * c, t + 1) / |Salt|^t` reducing directly to the
-single multi-user `IND_{c, u}-CPA` tester `multiPkeAdv (seededMultiPKE base keys u c) A`. -/
+/-- Depth-sensitive bound on the programmed game with one multi-user
+CPA test. The salt multiplicity tail is a union bound on overload. -/
 theorem multi_parallel_cpa_bound (base : Ietf.Primitives) (keys : PMF (Pub p))
     (A : MultiAttack p W lanes u c) (d Q t : ℕ)
     (depth : ∀ pk ct s z, (A pk ct s z).steps.length ≤ d)
@@ -793,9 +792,9 @@ theorem multi_parallel_cpa_bound (base : Ietf.Primitives) (keys : PMF (Pub p))
           mul_le_mul_of_nonneg_left
             (Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left htrue_le (Nat.cast_nonneg _))) (by norm_num)
 
-/-- **Salted Multi-User Depth-Sensitive Equation (4) (`t = 5`, `(u * c)^2 ≤ |Salt p|`):**
-Directly matches Glabush et al. Equation (4) (`2√(d · (Adv_{IND_{c,u}-CPA} + 20 Q / |M| + 1 / |Salt|^2))`,
-zero `u · c` loss, and `1 / |Salt|^2 ≤ 2^{-512}` for all salted FrodoKEM profiles). -/
+/-- For the programmed game, take salt multiplicity five and assume
+`(u * c)^2 ≤ |Salt|`. The tail is then at most `1 / |Salt|^2`.
+This does not charge repeated derivation inputs in honest encapsulation. -/
 theorem multi_parallel_cpa_salted_eq4 (base : Ietf.Primitives) (keys : PMF (Pub p))
     (A : MultiAttack p W lanes u c) (d Q : ℕ)
     (depth : ∀ pk ct s z, (A pk ct s z).steps.length ≤ d)
@@ -815,7 +814,7 @@ theorem multi_parallel_cpa_salted_eq4 (base : Ietf.Primitives) (keys : PMF (Pub 
     (Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left (add_le_add_right htail _) (Nat.cast_nonneg _)))
     (by norm_num))
 
-/-! ### Part 5: End-to-End Composition with Multi-User Theorem 3 + Theorem 4 (LWE) -/
+/-! ### The parallel monitor on uniform designs -/
 
 /-- Convert a `ZMod (2^d)` FrodoPKE public key `(A, B)` and ciphertext `(B', C)`
 into the algebraic `Pub p` (with fixed dummy `seedA`) and `Body p` for the
@@ -896,11 +895,8 @@ private theorem lweMonitor_ideal_eq (p : Profile) (base : Ietf.Primitives) (seed
   exact (hblind (fun j k => encodeZ p base (m (j, k)))).trans
     (hblind (fun _ _ => encodeZ p base (Vector.replicate p.secBytes 0))).symm
 
-/-- **End-to-End Tight Multi-User Quantum CPA → Multi-Instance Matrix Decision-LWE
-(ZERO `u · c` LOSS!):**
-On uniform matrices `A_j` and noise `ψ : PMF (ZMod (2^p.d))`, the real vs ideal
-multi-user parallel monitor gap is bounded directly by `multiMatrixColAdv + multiMatrixRowAdv`
-with **factor 1** (zero `u`, zero `c`, zero `8` multiplier!). -/
+/-- For uniform designs and a fixed public seed, compare the two
+monitor branches by the column and row matrix-LWE gaps of each branch. -/
 theorem multi_parallel_monitor_to_matrix_lwe (p : Profile) (base : Ietf.Primitives)
     (seed : Bytes 16) (ψ : PMF (LWEBridge.Z p.d)) (A : MultiAttack p W lanes u c) :
     haveI : NeZero (2 ^ p.d) := ⟨pow_ne_zero p.d (by norm_num)⟩
@@ -922,12 +918,10 @@ theorem multi_parallel_monitor_to_matrix_lwe (p : Profile) (base : Ietf.Primitiv
   rw [abs_sub_comm (Hybrid.win (idealMulti (q := 2 ^ p.d) (lweMonitorKernel p base seed A false)))] at htri
   linarith
 
-/-- **End-to-End Sharp Multi-User Quantum CPA → Uniform-Secret Decision-LWE
-(Theorems 3 + 4, saving a factor of `c` on public keys and factor 2 on single-branch):**
-For any `u, c ≥ 1`, any depth `d`, total queries `Q`, salt multiplicity `t`,
-and uniform-secret pivot margin `r`:
-`win (realMulti true) ≤ 8u · ε_col^unif + 8uc · ε_row^unif + (8u + 8uc) / 2^r + 4 t Q / |M| + C(uc, t+1) / |Salt|^t`
-(so taking `2√(d · ·)` gives the full end-to-end depth-sensitive uniform-secret LWE bound!). -/
+/-- In the uniform-design experiment, bound one monitor branch
+by uniform-secret column and row tests with coefficients `8u` and
+`8uc`, pivot loss, the query term and the salt tail. The fixed public
+seed in `designToPub` is independent of the actual uniform matrix. -/
 theorem multi_parallel_monitor_to_uniform_secret_lwe [NeZero u] [NeZero c]
     (p : Profile) (base : Ietf.Primitives) (seed : Bytes 16) (r t Q : ℕ)
     (ψ : PMF (LWEBridge.Z p.d)) (A : MultiAttack p W lanes u c)

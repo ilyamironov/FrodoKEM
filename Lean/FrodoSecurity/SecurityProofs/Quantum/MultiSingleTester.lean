@@ -41,12 +41,14 @@ This is an existence statement and requires no search by the running tester. -/
 theorem one_tester (base : Ietf.Primitives) (ψ : (Fin u → Pub p) → State Z) (unit : ∀pks,‖ψ pks‖=1)
     (A : Controller p Z u) (cap q qD : ℕ) (calls : ∀view,Within slotWeight (A view) q)
     (decaps : ∀view,Within Figure5UserBudget.countDecaps (A view) qD) :
-    ∃ D : Tester p, |multiGame base ψ A cap false-multiGame base ψ A cap true| ≤
+    ∃ i : Option (Fin u × Fin cap),
+      let D := chooseTester (cap:=cap) base ψ unit A i
+      |multiGame base ψ A cap false-multiGame base ψ A cap true| ≤
       (u:ℝ)*cap*Loose.Context.bound p (queryBudget p q qD u cap) (testerAdv base D) := by
   let D := chooseTester (cap:=cap) base ψ unit A
   let val := fun i : Option (Fin u × Fin cap) => testerAdv base (D i)
   obtain ⟨k,_,greatest⟩ := Finset.exists_max_image Finset.univ val Finset.univ_nonempty
-  refine ⟨D k,(multi_security_queries base ψ unit A cap q qD calls decaps).trans ?_⟩
+  refine ⟨k,(multi_security_queries base ψ unit A cap q qD calls decaps).trans ?_⟩
   let Y := Loose.Context.bound p (queryBudget p q qD u cap) (val k)
   have step (j : Fin u) (s : Fin cap) :
       Loose.Context.bound p (queryBudget p q qD u cap) (slotAdv base ψ unit A j s)≤Y :=

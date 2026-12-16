@@ -99,7 +99,8 @@ def observerBudget (lambda : ℕ) : Budget where
 def literalBudget (l : ℕ) : Budget := {(observerBudget l) with qF := 0}
 
 /-- For the literal budget, when the salt error exponent is at least 9,
-the printed right side is strictly below the normalized KEM gap 1/4.
+the printed right side is strictly below the algebraic gap 1/4.
+`literal_budget_fails_qrom` links this calculation to the oracle run.
 At one challenge a salt collision is impossible. -/
 theorem literal_budget_fails (l : ℕ) (hl : 9 ≤ l) :
     printedBound (observerBudget l) 0 <
@@ -145,6 +146,54 @@ theorem amended_budget_covers (l : ℕ) :
     have h : 0 ≤ ((2:ℝ)^l)⁻¹ := by positivity
     linarith
   linarith
+
+/-- A one-query QROM observation on the same F table as the challenge.
+The response register is measured for equality with the published key. -/
+def queryAccept (k lo hi s : Bool) : ℝ :=
+  acceptMass {(false, (fun _ : Fin 1 => s), ())}
+    (QROM.query (W := Unit) (fun a : Bool => (fun _ : Fin 1 => (cells k lo hi).F [a]))
+      (EuclideanSpace.single (false, (fun _ => false), ()) (1:ℂ)))
+
+private theorem queryAccept_eq (k lo hi s : Bool) :
+    queryAccept k lo hi s = if lo == s then 1 else 0 := by
+  have eq : (fun a : Bool => (fun _ : Fin 1 => (cells k lo hi).F [a])) =
+      (fun a : Bool => (fun _ : Fin 1 => if a then hi else lo)) := by
+    funext a i
+    cases a <;> rfl
+  rw [queryAccept, eq, basis_query]
+  by_cases h : lo = s
+  · subst s
+    simp [acceptMass]
+  · have ne : (fun _ : Fin 1 => lo) ≠ (fun _ : Fin 1 => s) := fun e => h (congrFun e 0)
+    simp [acceptMass, Ne.symm ne, h]
+
+/-- Sample the four independent bits, run the fixed-table encapsulation
+and evaluate the actual Born probability of the one-query observation. -/
+def queryGame (b : Bool) : ℝ :=
+  mean fun k : Bool => mean fun lo : Bool => mean fun hi : Bool =>
+    mean fun fresh : Bool =>
+      let challenge := fixedTable (cells k lo hi) (sfoEncAt scheme wire () () ())
+      ∑ key : Bool, (probOutput challenge (((),()),key)).toReal *
+        queryAccept k lo hi (if b then key else fresh)
+
+theorem queryGame_eq (b : Bool) : queryGame b = branch b := by
+  unfold queryGame branch
+  congr 1; funext k
+  congr 1; funext lo
+  congr 1; funext hi
+  congr 1; funext fresh
+  rw [honest]
+  rw [Finset.sum_eq_single_of_mem (if k then hi else lo) (Finset.mem_univ _)]
+  · simp [probOutput_pure, queryAccept_eq, test]
+  · intro other _ ne
+    simp [probOutput_pure, ne]
+
+/-- In the finite one-bit QROM experiment, omitting the F query gives
+a smaller bound than the measured gap. -/
+theorem literal_budget_fails_qrom (l : ℕ) (hl : 9 ≤ l) :
+    printedBound (observerBudget l) 0 < |queryGame true - queryGame false| := by
+  rw [queryGame_eq, queryGame_eq]
+  exact literal_budget_fails l hl
 
 end
 end Frodo.Security.QuantumFinalQueryBudget

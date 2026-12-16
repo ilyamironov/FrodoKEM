@@ -51,12 +51,12 @@ theorem classical_xof_selector (sample : W → Residue d)
     let f := fun T => selector (P T).enc cap q dummy (A T)
     let D := ClassicalAccess.price u (Fintype.card I) (Fintype.card R) qXOF
       (min (Fintype.card R) (qXOF + (u * cap + q))) B δ₁ e (F.estimate n).delta
-    ∀ (_total : ∀ T, probFailure (P T).keygen = 0)
+    ∀ (total : ∀ T, probFailure (P T).keygen = 0)
       (ok : ∀ T, probFailure (runROM (indCCA (kem (P T)) u cap (A T))) = 0)
       (_reported : ∀ T pk i, proc.output T pk i = f T pk i),
-    ∃ (E : Table W I R n → Lemma2.BaseTest u (Design d n) Msg (Body d n))
-      (legal : ∀ T, probFailure (Lemma2.experiment (P T) cap (E T)) = 0),
-      2 * mean (fun T => advantage (runROM (indCCA (kem (P T)) u cap (A T))) (ok T)) ≤
+    let E := fun T => selectorTest (P T) cap dummy (A T)
+    let legal := fun T => selectorTest_legal (P T) (total T) cap dummy (A T)
+    2 * mean (fun T => advantage (runROM (indCCA (kem (P T)) u cap (A T))) (ok T)) ≤
         2 * mean (fun T => advantage (Lemma2.experiment (P T) cap (E T)) (legal T)) +
         Theorem7.saltCost u cap q t (Fintype.card Msg) (Fintype.card S) +
         (q:ℝ) * D + mean (fun T => keyCollision (P T) u) +

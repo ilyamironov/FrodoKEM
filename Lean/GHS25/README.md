@@ -15,9 +15,26 @@ With $n_u$ users and $n_c$ challenges per user, there are $N=n_u n_c$ challenge 
 | [Theorem 5](../FrodoSecurity/SecurityProofs/Quantum/GHS5/Theorem5.lean) · Quantum decapsulation | The printed disturbance term holds when the number of salts is at least $\binom{N}{2}$. The per-user bound charges half the public-key collision probability. The finder can use $N$ additional calls to $G$. A [direct failure estimate](../FrodoSecurity/SecurityProofs/Quantum/GHS5/Failure.lean) avoids applying Theorem 11 to this finder. |
 | [Theorem 6](../FrodoSecurity/SecurityProofs/Quantum/RewindTheorem.lean) · Quantum encryption | For printed depth $d$, the paper charges $4\sqrt{dP}$. With $D$ simulated query groups, Lean gives $2DP$ for one pass or $4P$ with amplification, plus simulation losses. Matching the printed depth and running time remains open. |
 | [Theorem 7](../FrodoSecurity/SecurityProofs/GHS/BoundedKeygen.lean) · Plaintext recovery | Count plaintext checks together with public $G$ calls and allow for repeated salts. The printed bound follows under a sufficient numerical condition. A [checked example](../FrodoSecurity/SecurityProofs/GHS/Theorem7Counterexample.lean) shows why the checks matter. |
-| [Theorem 8](../FrodoSecurity/SecurityProofs/GHS/Printed.lean) · Classical decapsulation | An [earlier decapsulation](../FrodoSecurity/SecurityProofs/GHS/EarlierDecapsulation.lean) can match a future challenge. The [first accepted guess](../FrodoSecurity/SecurityProofs/GHS/SelectedError.lean) can favor decryption errors. A different solver proves the printed inequality and may need more queries. Lean also gives a bound at the original cap. |
+| [Theorem 8](../FrodoSecurity/SecurityProofs/GHS/Printed.lean) · Classical decapsulation | An [earlier decapsulation](../FrodoSecurity/SecurityProofs/GHS/EarlierDecapsulation.lean) can match a future challenge. The [first accepted guess](../FrodoSecurity/SecurityProofs/GHS/SelectedError.lean) can favor decryption errors. The revised statement names a solver whose list of checks can be exponential. A separate bound retains the original query cap at a possible loss in bias. |
 
-Theorems 1 and 3 serve as comparisons. This development does not prove the general Theorem 11. Pages 2–5 of the summary give the full inequalities and resource conditions.
+Theorems 1 and 3 serve as comparisons. This development does not prove the general Theorem 11. Pages 2–5 give the inequalities and query budgets. The “Printed” rows evaluate the paper’s formulas at the stated caps. A repaired solver can exceed those caps.
+
+## Which classical tests does the bound use?
+
+An earlier Lean statement of Theorem 8 allowed **any** solver. Suppose the message space has size $M$ and the single-key worst-message error is $\delta(1)$. The [list solver](../FrodoSecurity/SecurityProofs/GHS/GuessSolver.lean) can ignore the attack, check $M-1$ messages against a challenge and guess the remaining one on a miss. Its recovery probability is at least $1-\delta(1)$. Adding the worst-user error already gives at least one. The old existential inequality was therefore vacuous.
+
+The revised statements specify the following algorithms. When a theorem leaves a Boolean choice, take $P$ to cover all listed branches. The proof does not need a procedure for finding the best one.
+
+| Result | Construction in the statement |
+| --- | --- |
+| Theorem 7 | [`countedTest`](../FrodoSecurity/SecurityProofs/GHS/BoundedKeygen.lean) tests recovery or overlap after checking for duplicate keys. [`rowTest`](../FrodoSecurity/SecurityProofs/GHS/Theorem7.lean) and [`test`](../FrodoSecurity/SecurityProofs/GHS/PointBound.lean) specify the corresponding tests for the other oracle representations. |
+| Theorem 7, variants | [`public_witness`](../FrodoSecurity/SecurityProofs/GHS/PointReduction.lean) fixes the two branches of `publicTest`. [`userTest`](../FrodoSecurity/SecurityProofs/GHS/PerUser.lean) also permits either stopping or retrying on duplicate keys. |
+| Theorem 8, printed inequality | [`printedSolver`](../FrodoSecurity/SecurityProofs/GHS/Printed.lean) uses an extractor with bounded retries for duplicate keys and a [fixed message list](../FrodoSecurity/SecurityProofs/GHS/PaperBudget.lean). It chooses between them by a fair coin, or uses just the list if it covers at least half the messages. Page 5 gives the check budget. |
+| Lean direct | [`direct_to_indCPA`](../FrodoSecurity/SecurityProofs/GHS/BoundedComposition.lean) applies `countedTest` to `Extract.solver` on the input attack. It bypasses the list. Preprocessing uses at most $n_u-1$ additional key generations and $n_u(n_u-1)$ comparisons. |
+| Event + select and Explicit + select | [`selectorTest`](../FrodoSecurity/Selector/ClassicalDirect.lean) uses only the overlap branch. It runs on the given attack for implicit rejection and the compiled passive attack for explicit rejection. |
+| Separate reduction to single-user PKE | [`GHS.indCCA_to_indCPA`](../FrodoSecurity/SecurityProofs/GHS/Classical.lean) names four tests, `recoveryTest` and `overlapTest` for each of the designated-user and cross-user solvers. |
+
+**Cost remains a condition.** Lean’s `Within` counts specified queries. Local computation is unbounded, so even a zero-query adversary could search for secret keys. Naming the tests fixes which biases enter the inequalities. Applying a computational hardness assumption still requires an implementation and a cost bound for those tests, including setup, local simulation and any ideal tables.
 
 ## Classical explicit rejection
 
@@ -41,7 +58,9 @@ The [composition with IND-CPA](../FrodoSecurity/Selector/ExplicitCCA.lean) uses 
 - **Correctness.** Each public query selects a user before fresh encryption coins are drawn. Weighting each user's failure rate by that selection probability can improve on the expected worst user. The [one-key theorem](../FrodoSecurity/Selector/PublicFailure.lean) reduces this step to additional decisional learning with errors (DLWE) tests. The numerical table leaves their advantage symbolic.
 - **Quantum.** A [reversible monitor](../FrodoSecurity/Selector/OnePass.lean) runs the simulation forward and backward. Amplification reuses the challenge ciphertexts at additional computational cost. For [FrodoPKE](../FrodoSecurity/SecurityProofs/GHSFrodo/Frodo.lean), the DLWE reduction pays for public-key columns once per user and for ciphertext rows once per challenge.
 
-Page 1 uses independent uniform public matrices and fresh sampler words. The cap $2^{64}$ applies separately to each hash and to decapsulation. The entries measure additive losses before the PKE term and stated extra charges. The [shared expansion analysis](SELECTOR.md) requires a separate lookup budget and simulation hypotheses. Neither model supplies a concrete DLWE hardness estimate or a proof for fixed SHAKE or AES.
+Page 1 uses independent uniform public matrices and fresh sampler words. The cap $2^{64}$ applies separately to each hash and to decapsulation. The entries measure additive losses before the PKE term and stated extra charges. Python evaluates the table and chart. Lean also certifies the [fresh Frodo-640 coefficient](Correctness/README.md#lean-proof-for-frodo-640). The other selector coefficients and worst-user intervals rely on the numerical calculations. The chart assumes a $2^{-33}$ gap for illustration. Lean leaves that hardness assumption open.
+
+The [shared expansion analysis](SELECTOR.md#shared-ideal-expansion) has a separate lookup budget. Its quantum bound assumes the selector and monitor admit specified bounded implementations. The repository proves implications between the hypotheses but supplies no such instance for the full simulation. The classical counted result constructs its selector from a single attack program with a lookup cap across tables. Neither analysis proves security for fixed SHAKE or AES.
 
 ## Reproduce the results
 

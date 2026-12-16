@@ -5,8 +5,8 @@
   "marked_ranges": 207,
   "status_counts": {
     "unverified": 28,
-    "verified": 19,
-    "major": 19,
+    "major": 22,
+    "verified": 16,
     "minor": 10
   },
   "matrix": {
@@ -43,5 +43,5 @@
     41,
     42
   ],
-  "sha256": "148830d9b3beae85b930256bac76285437acf79457e97a741fad6cf274cdde1d"
+  "sha256": "1ad439e9409d73d900fff9c536c18405a5228f412daae5ecaf98f9563905c12e"
 }

@@ -19,13 +19,13 @@ Glabush et al. (ePrint 2025/1861), citing Grubbs et al. `[GMP22]`:
      across all twelve profiles.
 
 2. **`saltedFO` / `eFrodoKEM` & `FrodoKEM` `ANO-CCA` → Base PKE `ANO-CPA` + `IND-CPA`**
-   (`saltedFO_ano_cca`, and composed end-to-end with LWE in `frodoKEM_ano_cca_to_lwe`):
+   (`saltedFO_ano_cca`):
    Full adaptive `ANO-CCA` game in the ROM for `(G₁, G₂, F)` giving `(pk₀, pk₁, ct*, ss*)`
    and adaptive decapsulation oracles `Decaps(0, ·)` and `Decaps(1, ·)` (refusing `ct = ct*`
    for both keys, per `[GMP22]` Fig. 1). Uses the key-free `G₂`-list decapsulation simulator
    with explicit lazy-ROM coupling (handling ciphertext malleability, γ-spreadness,
    worst-message decryption failure `δ₁`, and fallback-key hiding) to reduce to base-PKE
-   `ANO-CPA` + `IND-CPA` and hence to Decision-LWE.
+   `ANO-CPA` + `IND-CPA`. The LWE comparison is a separate theorem.
 -/
 namespace Frodo.Security.Section73.Anonymity
 open Frodo Ietf OracleSpec OracleComp SimOracle

@@ -66,6 +66,14 @@ theorem transfer (P : STU.Base PK SK C M R) (A : Attack u PK M S C R K) (cap : �
 
 variable [SelectableType (PK → R)] [NeZero u]
 
+/-- Randomly combine the designated-user recovery solver and the cross-user
+solver, running the chosen solver in a single row of the multi-user game. -/
+def rowSolver (P : STU.Base PK SK C M R) (cap : ℕ)
+    (dummy : M) (A : Attack u PK M S C R K) :
+    Lemma2.Attacker u PK M S (PK × C) (PK → R) :=
+  Lemma4.combinedSolver (0 : Fin u) cap (USelectLazy.solver (tagged P) cap dummy (encode A))
+    (pairSolver (S:=S) (tagged P))
+
 /-- One randomized u-user OW-PCA solver for the row representation of GHS
 salted encryption. Both public query budgets are explicit. -/
 theorem exists_multiuser_owPCA (P : STU.Base PK SK C M R)
@@ -78,8 +86,8 @@ theorem exists_multiuser_owPCA (P : STU.Base PK SK C M R)
     let p := UCandidateMachine.knownLimit u qH qD
     let g := qG + (if u = 1 then 0 else qD) + (u-1)*cap
     let N := u * cap
-    ∃ B : Lemma2.Attacker u PK M S (PK × C) (PK → R),
-      (∀ pub, Within pcoCost (B pub) p) ∧
+    let B := rowSolver P cap dummy A
+    (∀ pub, Within pcoCost (B pub) p) ∧
       (∀ pub, Within STEventTrace.hashCost (B pub) (max g 1)) ∧
       indAdvantage (runROM (indCCA (kem P) u cap A)) ok ≤
         ((u + cap*u*(u-1) : ℕ) : ℝ) *

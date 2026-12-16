@@ -79,6 +79,14 @@ variable {PK SK C M S R : Type} {u : ℕ} [NeZero u]
   [DecidableEq PK] [DecidableEq C] [DecidableEq M] [DecidableEq S] [DecidableEq R]
   [Nonempty M] [Nonempty S] [Nonempty R] [SelectableType R]
 
+/-- The list comes from the fixed message enumeration. At the half-space
+cutoff, use that list alone. Below it, run B or the list with equal probability.
+Neither choice depends on the success probability of any adversary. -/
+def listReduction (t : ℕ) (dummy : M) (B : Theorem7.Attack u PK M S C R) :
+    Theorem7.Attack u PK M S C R :=
+  if (Fintype.card M - 1) / 2 ≤ t then Guess.listSolver ((Fintype.card M - 1) / 2 + 1) dummy
+  else mix B (Guess.listSolver (t+1) dummy)
+
 /-- Either use a private coin to combine extraction and a bounded list
 or use the list alone once it covers at least half the messages. -/
 theorem with_list (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
@@ -92,8 +100,8 @@ theorem with_list (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
     (cover : (Fintype.card M - 1)/2 ≤ t ∨
       shortfall u cap q qD (Fintype.card M) (Fintype.card S) (STSecret.oneKeyFailure P total).toReal ≤
         (t:ℝ)/Fintype.card M + 2*e) :
-    ∃ D : Theorem7.Attack u PK M S C R,
-      (∀ p, Within (STEventTrace.hashCost + pcoCost) (D p) (max q t)) ∧
+    let D := listReduction t dummy B
+    (∀ p, Within (STEventTrace.hashCost + pcoCost) (D p) (max q t)) ∧
       I ≤ 2 * (u:ℝ) * cap.choose 2 / ((Fintype.card M:ℝ)*Fintype.card S) +
         (q:ℝ)/Fintype.card M + searchAdvantage (runROM (owPCA (Theorem7.st P) u cap D)) +
         delta P total u + e := by
@@ -101,11 +109,13 @@ theorem with_list (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
   have mpos : 0 < (Fintype.card M : ℝ) := by exact_mod_cast pos
   have one := delta_one_le P total u
   have d0 : 0 ≤ (STSecret.oneKeyFailure P total).toReal := ENNReal.toReal_nonneg
+  dsimp only [listReduction]
   by_cases large : (Fintype.card M - 1) / 2 ≤ t
   · let n := (Fintype.card M - 1) / 2 + 1
-    obtain ⟨D, _, _, hd, list⟩ := guess_free (u:=u) (S:=S) P total cap n hc
+    rw [ite_eq_left large]
+    obtain ⟨_, _, hd, list⟩ := guess_free (u:=u) (S:=S) P total cap n hc
       (by unfold n; omega) dummy
-    refine ⟨D, fun p => (hd p).mono (by unfold n; omega), ?_⟩
+    refine ⟨fun p => (hd p).mono (by unfold n; omega), ?_⟩
     have ratio : 1/2 ≤ (n:ℝ)/Fintype.card M := by
       rw [div_le_div_iff₀ (by norm_num) mpos, one_mul]
       exact_mod_cast (show Fintype.card M ≤ n*2 by unfold n; omega)
@@ -113,8 +123,10 @@ theorem with_list (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
     have hash : 0 ≤ (q:ℝ) / Fintype.card M := by positivity
     have pairs : 0 ≤ 2 * (u:ℝ) * cap.choose 2 / ((Fintype.card M:ℝ)*Fintype.card S) := by positivity
     linarith! only [enough, list, hi, he, one, d0, hash, pairs]
-  · obtain ⟨D, _, _, hd, list⟩ := guess_free (u:=u) (S:=S) P total cap (t+1) hc (by omega) dummy
-    refine ⟨mix B D, fun p => mix_budget B D _ (fun _ => rfl) p _
+  · rw [ite_eq_right large]
+    let D : Theorem7.Attack u PK M S C R := Guess.listSolver (t+1) dummy
+    obtain ⟨_, _, hd, list⟩ := guess_free (u:=u) (S:=S) P total cap (t+1) hc (by omega) dummy
+    refine ⟨fun p => mix_budget B D _ (fun _ => rfl) p _
       ((hb p).mono (le_max_left _ _)) ((hd p).mono (by omega)), ?_⟩
     erw [mix_game P cap B D]
     exact balance pos (by omega : t+1 ≤ Fintype.card M) d0 one bound list (cover.resolve_left large)

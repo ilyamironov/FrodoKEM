@@ -3,24 +3,23 @@
     {
       "id": "single",
       "title": "Single-target IND-CCA",
-      "status": "verified",
-      "body": "For actual Figure~5, Lean checks the single-target IND-CCA reduction in the stated ideal-oracle setting, with explicit simulation, failure, and noise losses. This does not assert security of fixed AES or SHAKE as random oracles.",
+      "status": "major",
+      "body": "Lean verifies the classical and quantum inequalities in their ideal models. At level 640, the quantum right-hand side already exceeds one for $2^{30}$ total public hash calls. This comparison then gives no security estimate. Classical Gen and noise queries return decoded values.",
       "lean": [
         "Paper.Theorem1.one",
-        "Paper.Theorem2.one_to_lwe"
+        "Paper.Theorem2.one_to_lwe",
+        "Paper.Theorem2.count_bound_trivial"
       ]
     },
     {
       "id": "multi",
       "title": "Actual Figure 5 and the key-tagged variant",
       "status": "major",
-      "body": "For Figure~5 the checked classical multi-target bound has an outer factor $N=n_un_c$ on the per-slot loss. The tight classical reduction without that factor is for a different, key-tagged transform: $F(\\mathrm{pk},\\mu,\\mathrm{ct})$ rather than Figure~5's $F(b,\\mathrm{salt},k)$. The checked quantum depth-sensitive result is CPA, not the full adaptive CCA result. The modified scheme also has a joint depth-sensitive CPA proof, including a uniform-design matrix-LWE version. Its adaptive CCA proof stops at a secret-key-dependent hit bound.",
+      "body": "The classical and quantum Figure~5 bounds to LWE sum over $N=n_un_c$ slots. A separate classical reduction for standard FrodoKEM-640 names one multi-target CPA test without a slot multiplier. It uses ideal expansion and an ideal map to public seeds. Its local running time is open.",
       "lean": [
         "Paper.Theorem1.many",
-        "Paper.Theorem1.tight_eq3_same_law",
-        "Paper.Theorem2.multi_parallel_cpa_salted_eq4",
-        "QuantumTagged.CPA.theoremtwo_salted_eq4",
-        "Tagged.Adaptive.game_gap_by_honestHit"
+        "Paper.Theorem2.multi_ext_to_lwe_sum",
+        "Figure5Matching.cca_column640"
       ]
     },
     {
@@ -108,10 +107,11 @@
       "id": "failuretable",
       "title": "Table 4: strict failure ceilings",
       "status": "verified",
-      "body": "With independent Table~3 coefficients the one-key failure probabilities are strictly below $2^{-138.7},2^{-199.6},2^{-252.5}$ in dimension order. This bounds honest KEM failure by the p.~15 inequality; it is not a measurement of fixed SHAKE outputs.",
+      "body": "For independent Table~3 coefficients the strict bounds are $2^{-138.7},2^{-199.6},2^{-252.5}$. Lean now proves the same bounds on honest byte-level KEM disagreement with a shared ideal expansion table independent of the input tapes. The encryption seed can depend on the public key. This comparison does not instantiate fixed SHAKE.",
       "lean": [
         "FailureBounds.every_profile_strict",
-        "HonestKEM.kem_failure_le"
+        "HonestKEM.recovered_failure_eq",
+        "HonestKEM.honest_mismatch_lt"
       ]
     },
     {
@@ -135,18 +135,18 @@
       "id": "theorem1",
       "title": "Theorem 1 and Eq. (3): replace the transform or the bound",
       "status": "major",
-      "body": "The tight distribution-switch theorem is checked for a key-tagged transform, under $N^2\\le S$ and a common success experiment on $s$ independent noise draws. Its bound has the form $[(A_Q+2\\epsilon_{\\mathrm{CPA},Q})\\exp(sD_\\alpha(P\\Vert Q))]^{1-1/\\alpha}+B_P$, with the checked collision and query terms in the Lean theorem. Actual Figure~5 instead has a distinct ideal-table bound $N\\,L_{\\mathrm{slot}}+J$, with enlarged slot budgets and a separate seed-collision charge $J$.",
+      "body": "The same-law tagged reduction specifies both CPA tests. Changing noise distributions requires two additional equalities representing the OW games by one common kernel on independent draws. No proof supplies them for the scheme. The finite-coin Frodo realization is also an input. The Figure~5 reduction uses a separate selected-slot argument.",
       "lean": [
-        "Paper.Theorem1.tight_eq3_distribution_switch",
-        "Paper.Theorem1.many",
-        "Figure5TightMultiCCA.bound"
+        "Paper.Theorem1.tight_eq3_same_law",
+        "Paper.Theorem1.Conditional.tight_eq3_distribution_switch",
+        "Paper.Theorem1.many"
       ]
     },
     {
       "id": "thm1cost",
       "title": "Classical reduction running time",
       "status": "unverified",
-      "body": "Lean counts lazy table lookups, Gen calls, re-encryptions and finite-noise threshold work in explicit models. The printed comparison of total running time is not a compiled algorithm cost bound.",
+      "body": "Lean meters component operations in separate models. The finite Gaussian table differs from the IETF word sampler. Some distinguishers sample full random tables. Lazy lookup equivalence alone does not bound the cost of these distinguishers. A time-bounded use of the CPA or LWE hypotheses needs this additional argument.",
       "lean": [
         "Paper.Complexity.lazy_eq_full_table",
         "Paper.Complexity.theorem1_multi_cached_work"
@@ -156,7 +156,7 @@
       "id": "samelaw",
       "title": "Theorem 1 with no distribution switch",
       "status": "major",
-      "body": "The direct same-law tagged inequality is $\\Delta_{\\mathrm{tag},P}\\le A_P+2\\epsilon_{\\mathrm{CPA},P}+B_P$ under the tagged-game premises, with no noise-tape hypothesis. It does not remove the slot factor for Figure~5's final-hash input.",
+      "body": "Let $N$ count all challenge slots and $S$ the possible salts. For $N^2\\le S$, the same-law tagged bound adds the recovery and overlap advantages. The final hash includes the public key. Coins depend only on the message and salt. Both Figure~5 and GHS25 use different inputs.",
       "lean": [
         "Paper.Theorem1.tight_eq3_same_law",
         "Paper.Theorem1.many"
@@ -166,7 +166,7 @@
       "id": "split",
       "title": "A pair-valued random oracle",
       "status": "verified",
-      "body": "At each address, a uniform pair has independent seed and prekey coordinates. Splitting the pair into two independent ideal oracle outputs preserves the typed oracle law, not the behavior of a fixed hash implementation.",
+      "body": "At each address a uniform pair has independent seed and prekey coordinates. The proof uses three independent ideal transform hashes. It does not establish domain separation of the corresponding inputs to the single SHAKE implementation.",
       "lean": [
         "Figure5Split.fresh_pair_law"
       ]
@@ -175,7 +175,7 @@
       "id": "pkhash",
       "title": "Hashing the public key does not identify the transforms",
       "status": "major",
-      "body": "Figure~5 includes $G_1(\\mathrm{pk})$ in $G_2$, but its final hash lacks the public-key tag. The checked key-tagged bounds do not follow from the $G_2$ digest alone; Figure~5 has its own bounds and replay terms.",
+      "body": "Figure~5 includes $G_1(\\mathrm{pk})$ in $G_2$, but its final hash lacks the public-key tag. The $G_2$ digest alone does not justify the tagged bounds. Figure~5 has its own bounds and replay terms.",
       "lean": [
         "Paper.Theorem1.many",
         "Paper.Theorem1.tight_eq3_same_law",
@@ -186,23 +186,21 @@
       "id": "quantum4",
       "title": "Theorem 2 and Eq. (4): depth-sensitive CPA",
       "status": "major",
-      "body": "For Figure~5, all challenges are supplied upfront, there is no decapsulation, and the budget counts $F$ as well as $G_1,G_2$. With depth $D$, total active lanes $Q_{\\mathrm{pub}}$, and $N^2\\le S$, the checked gap is at most $2\\sqrt{D(\\epsilon_{\\mathrm{mon}}+20Q_{\\mathrm{pub}}/M+S^{-2})}$. The key-tagged scheme has the analogous CPA bound with one joint base-PKE tester and an additional $\\binom{N}{2}/(MS)$ term; its matrix-LWE version assumes independent uniform designs. Neither result establishes a fixed seeded-to-uniform Gen change.",
+      "body": "The depth-sensitive CPA statement supplies challenges upfront in a programmed game. Repeated digest, message and salt inputs need not yield the same encryption. The printed collision term is absent by construction. The separate LWE monitor takes uniform designs and a dummy matrix seed. There is no composed seeded Figure~5 result.",
       "lean": [
-        "Paper.Theorem2.multi_parallel_cpa_salted_eq4",
-        "QuantumTagged.CPA.theoremtwo_salted_eq4",
-        "QuantumTagged.CPA.Matrix.theoremtwo_matrix"
+        "Paper.Theorem2.Programmed.multi_parallel_cpa_salted_eq4",
+        "Paper.Theorem2.UniformMonitor.multi_parallel_monitor_to_matrix_lwe"
       ]
     },
     {
       "id": "quantum5",
       "title": "Eq. (5): the full depth-sensitive adaptive CCA step is open",
       "status": "unverified",
-      "body": "For actual Figure~5 the two added terms have a fixed-Gen single-slot comparison under the stated query, spread and correctness premises. Its end-to-end public ideal-Gen adaptive CCA-to-LWE proof is count-based and sums over challenge slots. For the key-tagged scheme, Lean proves an adaptive comparison to $p_{\\mathrm{hit}}^{\\mathrm{honest}}$, which still uses the secret decoder. Neither scheme has a checked end-to-end depth-sensitive adaptive CCA-to-LWE reduction.",
+      "body": "The restricted controllers can call $G_1,G_2,F$, but they cannot read the ideal noise expansion. The reduction can. The extended CCA theorem includes coherent Gen and both expansion tags and pays a count-based loss. Tight depth-sensitive adaptive CCA remains open. The tagged first-hit comparison still uses the secret decoder.",
       "lean": [
-        "Figure5MeasuredCCA.cca_eq5",
+        "Paper.Theorem2.Restricted.fair_limited_tester",
+        "Paper.Theorem2.Restricted.completed_random_tester",
         "Paper.Theorem2.multi_ext_to_lwe_sum",
-        "ScoreCarry.source_cca_bound_by_clock_of_batch",
-        "StoppedClock.sharedClockScore_mean_le",
         "Tagged.Adaptive.game_gap_by_honestHit"
       ]
     },
@@ -210,8 +208,11 @@
       "id": "quantcost",
       "title": "Quantum simulation resources",
       "status": "unverified",
-      "body": "The query, depth and compressed-table touch bounds do not imply the stated total running time or a compiled quantum gate count. No quantum CCA bit-security value follows from them.",
-      "lean": []
+      "body": "Let $q$ count the three public hash oracles. The full single-target bound exceeds one for $q^2\\ge 2^{59},2^{91},2^{123}$ at levels 640, 976 and 1344, respectively. The multi-target slot accounting can reach this limit earlier. These are limitations of the bound. No compiled gate count is certified.",
+      "lean": [
+        "Paper.Theorem2.quantumLweBound_gt_one",
+        "Paper.Theorem2.multi_sum_gt_one"
+      ]
     },
     {
       "id": "spread",
@@ -244,17 +245,18 @@
     {
       "id": "robust",
       "title": "SCFR-CCA robustness in the ROM",
-      "status": "verified",
-      "body": "The typed Figure~5 game uses one shared $G_1,G_2,F$ cache and has a checked query-dependent collision bound. The winning test allows implicit rejection; it does not require either re-encryption check to accept.",
+      "status": "minor",
+      "body": "The SCFR winning condition requires distinct public keys. Implicit rejection is allowed. For a game also counting equal public keys, allow the honest collision probability separately. Averaged over the ideal master-seed map, this probability is at most $2^{-127}$.",
       "lean": [
-        "Paper.Section73.scfr_cca_bound"
+        "Paper.Section73.scfr_cca_bound",
+        "Paper.Section73.ideal_pkCollisionProb_bound"
       ]
     },
     {
       "id": "bindpos",
       "title": "The four positive LEAK binding claims",
       "status": "verified",
-      "body": "Lean checks all four LEAK claims for the Figure~5 decapsulation output, with the full secret keys including fallbacks and one shared transform ROM. The ciphertext bounds need only the $F$ cap; the public-key bounds use all three caps.",
+      "body": "LEAK K,PK–CT uses a single key pair. In K–CT the adversary sees both pairs and may use the same pair twice. Both ciphertext bounds follow from MAL K–CT. The two properties requiring unequal public keys retain independent honest key pairs. The transform oracles are shared.",
       "lean": [
         "Paper.Section73.leak_bind_k_ct",
         "Paper.Section73.leak_bind_k_pk",
@@ -265,13 +267,12 @@
     {
       "id": "bindneg",
       "title": "The six negative binding claims for eFrodoKEM",
-      "status": "verified",
-      "body": "Lean exhibits attacks on CT–PK and CT–K for HON, LEAK and MAL, using equal ciphertexts. CT–PK wins with probability $1-\\rho$ for independently honest public keys of collision mass $\\rho$, and with probability one in MAL; CT–K has a lower bound, not an exact win probability.",
+      "status": "major",
+      "body": "The MAL interface takes the public and secret keys separately. The CT–PK, CT–K and K–PK witnesses use at most 0, 2 and 0 public hash queries, respectively. The last result assumes suitable distinct keys and a commonly rejected ciphertext. Existence of those inputs remains open.",
       "lean": [
         "Paper.Section73.hon_bind_ct_pk_attack",
-        "Paper.Section73.mal_bind_ct_pk_attack",
-        "Paper.Section73.hon_bind_ct_k_attack",
-        "Paper.Section73.mal_bind_ct_k_attack"
+        "Paper.Section73.mal_bind_ct_k_attack",
+        "Paper.Section73.mal_bind_k_pk_attack"
       ]
     },
     {
@@ -285,10 +286,11 @@
       "id": "multibounds",
       "title": "Multi-target bounds in the ROM and QROM",
       "status": "verified",
-      "body": "The archive gives multi-user, multi-challenge reductions for actual Figure~5 in classical and quantum ideal-oracle models. Both end-to-end CCA reductions retain a slot factor; this passage does not give a tighter bound.",
+      "body": "The Figure~5 CCA-to-LWE reductions retain a slot factor. For standard FrodoKEM-640 with an ideal seed map and ideal expansion, a separate classical reduction to one multi-target CPA test loses less than $2^{-49}$. It uses $2^{32}$ users, $2^{64}$ challenges per user, separate caps of $2^{64}$ on $G_2$, final-hash and decapsulation calls, and at most $2^{96}+3\\cdot 2^{64}$ expansion lookups.",
       "lean": [
         "Paper.Theorem1.many",
-        "Paper.Theorem2.multi_ext_to_lwe_sum"
+        "Paper.Theorem2.multi_ext_to_lwe_sum",
+        "Figure5Matching.cca_stat640"
       ]
     }
   ],

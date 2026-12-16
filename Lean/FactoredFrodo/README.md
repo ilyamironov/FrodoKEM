@@ -17,7 +17,9 @@ The algebraic correctness proof gives the noise identity $C-B'S=\operatorname{En
 
 ## Replay
 
-The Lean package has no external Lean dependencies. Run the proof audit, byte fixtures, import audit, source reconstruction, and extraction checks with Python 3.9+, pycparser, Git and a C preprocessor:
+The Lean package has no external Lean dependencies. Run the checks from this directory in a full checkout with Python 3.9+, pycparser, Git and a C preprocessor. The script includes the proof audit, byte fixtures, import audit, source reconstruction and extraction checks.
+
+The [official known-answer test](Tests/KatCheck.lean) reads count 0 of [FrodoKEM-640-SHAKE](../../FrodoKEM/KAT/PQCkemKAT_19888_shake.rsp). It uses the recorded key-generation and encapsulation tapes, checks the seed, compares all output bytes and decapsulates the ciphertext. It tests one profile with FIPS primitives.
 
 ```sh
 sh check.sh

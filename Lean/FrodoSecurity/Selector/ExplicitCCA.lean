@@ -58,8 +58,9 @@ theorem to_indCPA (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
     (hh : ∀ pk, Within UQueryExtraction.fCost (A pk) h)
     (hd : ∀ pk, Within UQueryExtraction.dCost (A pk) d)
     (legal : Legal cap A) (ε : ℝ) (pos : 0 ≤ ε) (spread : ∀ p, GHS5.Spread P p ε) :
-    ∃ (B : Lemma2.BaseTest u PK M C) (ok : probFailure (Lemma2.experiment P cap B) = 0),
-      2 * advantage (experiment P cap A false) (experiment_total P total cap A false legal) ≤
+    let B := Theorem8.selectorTest P cap dummy (passive P.enc A)
+    let ok := Theorem8.selectorTest_legal P total cap dummy (passive P.enc A)
+    2 * advantage (experiment P cap A false) (experiment_total P total cap A false legal) ≤
         2 * advantage (Lemma2.experiment P cap B) ok +
         Theorem7.saltCost u cap (g+h+d) t (Fintype.card M) (Fintype.card S) +
         ((g+h+d:ℕ):ℝ) * Theorem8.selectedError P cap (g+h+d) dummy (passive P.enc A) +
@@ -68,10 +69,10 @@ theorem to_indCPA (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
         2 * ((g:ℝ) * selectionError P cap g A + (d:ℝ) * ε + Theorem8.keyCollision P u) := by
   have hop := to_passive P total cap g d A hg hd legal ε pos spread
   have budget := passive_budget P.enc A g h d hg hh hd
-  obtain ⟨B,ok,bound⟩ := Theorem8.direct_selected P total cap (g+h+d) (h+d) 0 t hq dummy
+  have bound := Theorem8.direct_selected P total cap (g+h+d) (h+d) 0 t hq dummy
     (passive P.enc A) (fun pk => (budget pk).1) (fun pk => (budget pk).2.1)
     (fun pk => (budget pk).2.2) (passive_total P total cap A legal)
-  refine ⟨B,ok,(mul_le_mul_of_nonneg_left hop (by norm_num : (0:ℝ) ≤ 2)).trans ?_⟩
+  refine (mul_le_mul_of_nonneg_left hop (by norm_num : (0:ℝ) ≤ 2)).trans ?_
   rw [mul_add]
   exact add_le_add bound le_rfl
 

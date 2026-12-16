@@ -85,7 +85,8 @@ theorem extraction_to_indCPA (P : STU.Base PK SK C M R) (total : probFailure P.k
     (hf : ∀ p, Within UQueryExtraction.fCost (A p) qH)
     (hd : ∀ p, Within UQueryExtraction.dCost (A p) qD)
     (ok : probFailure (runROM (indCCA (kem P) u cap A)) = 0) :
-    ∃ (D : Lemma2.BaseTest u PK M C) (legal : probFailure (Lemma2.experiment P cap D) = 0),
+    ∃ b : Bool, let D := Theorem7.rowTest P cap dummy (extractor P cap t dummy A) b
+    ∃ legal : probFailure (Lemma2.experiment P cap D) = 0,
       2 * advantage (runROM (indCCA (kem P) u cap A)) ok ≤
         Lemma2.correctedBound u cap qG qH threshold (Fintype.card M) (Fintype.card S)
           (STSecret.oneKeyFailure P total).toReal
@@ -138,8 +139,8 @@ theorem repaired (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
     (hf : ∀ p, Within UQueryExtraction.fCost (A p) qH)
     (hd : ∀ p, Within UQueryExtraction.dCost (A p) qD)
     (ok : probFailure (runROM (indCCA (kem P) u cap A)) = 0) :
-    ∃ B : Theorem7.Attack u PK M S C R,
-      Preserves A B ∧ (∀ p, Within (STEventTrace.hashCost + pcoCost) (B p) q) ∧
+    let B := combined P cap t dummy A
+    Preserves A B ∧ (∀ p, Within (STEventTrace.hashCost + pcoCost) (B p) q) ∧
       (∀ p, Within pcoCost (B p) qH) ∧
       advantage (runROM (indCCA (kem P) u cap A)) ok ≤
         2 * (u:ℝ) * cap.choose 2 / ((Fintype.card M:ℝ)*Fintype.card S) +
@@ -147,7 +148,7 @@ theorem repaired (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
         delta P total u + correction u cap q qH qD (Fintype.card M) (Fintype.card S)
           (Survival.batch P total u cap) (residual P u t) (delta P total u) := by
   have budget := combined_budget P cap t dummy A
-  exact ⟨combined P cap t dummy A, budget, fun p => budget.joint p q (queries p),
+  exact ⟨budget, fun p => budget.joint p q (queries p),
     fun p => budget.checks p qH (hf p),
     corrected_ineq (extraction P total cap qH qD t hc dummy A hf hd ok)
       (combined_game P total cap t dummy A)⟩
@@ -207,12 +208,13 @@ theorem printed_of_batch (P : STU.Base PK SK C M R) (total : probFailure P.keyge
     (keys : residual P u t ≤ 1 / (Fintype.card M:ℝ))
     (early : cap * qD ≤ q * Fintype.card S + 3 * u * cap.choose 2)
     (correct : Survival.batch P total u cap ≤ 2 * delta P total u) :
-    ∃ B : Theorem7.Attack u PK M S C R, Preserves A B ∧
+    let B := combined P cap t dummy A
+    Preserves A B ∧
       advantage (runROM (indCCA (kem P) u cap A)) ok ≤
         2 * (u:ℝ) * cap.choose 2 / ((Fintype.card M:ℝ)*Fintype.card S) +
         (q:ℝ)/Fintype.card M + searchAdvantage (runROM (owPCA (Theorem7.st P) u cap B)) +
         delta P total u := by
-  refine ⟨combined P cap t dummy A, combined_budget P cap t dummy A,
+  refine ⟨combined_budget P cap t dummy A,
     (batch_bound P total cap q qD t hc dummy A queries hd ok keys early).trans ?_⟩
   exact add_le_add le_rfl (by linarith only [correct])
 

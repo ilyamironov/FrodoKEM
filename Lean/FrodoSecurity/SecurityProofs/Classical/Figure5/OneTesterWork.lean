@@ -1,5 +1,8 @@
 import SecurityProofs.Classical.Figure5.OneFiniteLWE
 
+-- Permit the fixed powers of two in these statements during elaboration.
+set_option exponentiation.threshold 2048
+
 /-! Coefficient-sampling work of the actual padded list tester used by the
 one-challenge reduction. The original program's other private coins remain
 live while the finite coefficient sampler is replayed on its bounded tape. -/

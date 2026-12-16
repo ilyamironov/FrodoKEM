@@ -39,8 +39,9 @@ theorem direct_selected (P : STU.Base PK SK C M R) (total : probFailure P.keygen
     (hf : ∀ p, Within UQueryExtraction.fCost (A p) qH)
     (hd : ∀ p, Within UQueryExtraction.dCost (A p) qD)
     (ok : probFailure (runROM (indCCA (kem P) u cap A)) = 0) :
-    ∃ (B : Lemma2.BaseTest u PK M C) (legal : probFailure (Lemma2.experiment P cap B) = 0),
-      2 * advantage (runROM (indCCA (kem P) u cap A)) ok ≤
+    let B := selectorTest P cap dummy A
+    let legal := selectorTest_legal P total cap dummy A
+    2 * advantage (runROM (indCCA (kem P) u cap A)) ok ≤
         2 * advantage (Lemma2.experiment P cap B) legal +
         Theorem7.saltCost u cap q t (Fintype.card M) (Fintype.card S) +
         (q:ℝ) * selectedError P cap q dummy A +
@@ -48,7 +49,7 @@ theorem direct_selected (P : STU.Base PK SK C M R) (total : probFailure P.keygen
         replay u cap qD (Fintype.card M) (Fintype.card S) := by
   let fee := fun ks : Fin u → PK × SK =>
     Theorem7.Selected.charge P ks (counts P.enc cap dummy A (Extract.pub ks))
-  obtain ⟨B, legal, bound⟩ := direct_with_fee P total cap q qH qD t dummy A queries hf hd ok fee
+  have bound := direct_with_fee P total cap q qH qD t dummy A queries hf hd ok fee
     (weighted_ne_top P cap q dummy A queries) (fun ks inj => by
       have eq : counts P.enc cap dummy A (Extract.pub ks) =
           Theorem7.Selected.visits P.enc (Extract.pub ks)
@@ -58,7 +59,6 @@ theorem direct_selected (P : STU.Base PK SK C M R) (total : probFailure P.keygen
       unfold fee
       rw [eq]
       exact Theorem7.Selected.watch_selected P ks dummy _ cap inj)
-  refine ⟨B, legal, ?_⟩
   have same (ks : Fin u → PK × SK) :
       (if Function.Injective (Extract.pub ks) then (fee ks).toReal else 0) =
       (q:ℝ) * ∑ i, selector P.enc cap q dummy A (Extract.pub ks) i * GHS5.singleWorst P (ks i) := by

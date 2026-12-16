@@ -1066,11 +1066,11 @@ theorem mal_bind_k_ct (p : Profile) (h : Primitives)
   have hbd := lazy_badF_prob ({} : Cache p) (by intro ⟨_, hm, _⟩; cases hm) (malBindKCTGame p h A) (qF + 4) hw
   simpa [collSum_zero_start, card_field] using hbd
 
-/-- **`LEAK-BIND-P-Q` honest-keygen wrapper (`[CDM24]`):**
+/-- Two-key LEAK game for properties that require distinct public keys.
 Generates two honest Figure 5 keypairs `(pk₀, sk₀), (pk₁, sk₁)`, leaks BOTH
 `(pk₀, sk₀, pk₁, sk₁)` to `A`, runs `K₀ ← Decaps(sk₀, ct₀)` and
 `K₁ ← Decaps(sk₁, ct₁)`, and checks `pred (K₀, ct₀, pk₀) (K₁, ct₁, pk₁)`. -/
-def leakBindGame (p : Profile) (h : Primitives)
+def leakBindTwoGame (p : Profile) (h : Primitives)
     (pred : (Field p × CT p × Pub p) → (Field p × CT p × Pub p) → Bool)
     (A : Pub p → SK p → Pub p → SK p → PublicComp (HSpec p) (CT p × CT p)) :
     PublicComp (HSpec p) Bool := do
@@ -1081,90 +1081,99 @@ def leakBindGame (p : Profile) (h : Primitives)
   let k₁ ← (kem p h).decaps sk₁ ct₁
   return pred (k₀, ct₀, pk₀) (k₁, ct₁, pk₁)
 
-/-- **`LEAK-BIND-K-CT` (`[CDM24]`):** Direct corollary of `mal_bind_k_ct`. -/
+/-- When PK is unconstrained, the adversary sees both honest key pairs
+and returns a key index for each ciphertext. Both indices may name the
+same key. This also allows choosing the indices after all oracle queries. -/
+abbrev LeakChoice (p : Profile) :=
+  Pub p → SK p → Pub p → SK p → PublicComp (HSpec p) (Bool × CT p × Bool × CT p)
+
+/-- LEAK with PK in neither side of the binding property. False selects
+the first key, true the second. -/
+def leakBindGame (p : Profile) (h : Primitives)
+    (pred : (Field p × CT p) → (Field p × CT p) → Bool) (A : LeakChoice p) :
+    PublicComp (HSpec p) Bool := do
+  let (pk₀, sk₀) ← (kem p h).keygen
+  let (pk₁, sk₁) ← (kem p h).keygen
+  let (i, ct₀, j, ct₁) ← A pk₀ sk₀ pk₁ sk₁
+  let k₀ ← (kem p h).decaps (if i then sk₁ else sk₀) ct₀
+  let k₁ ← (kem p h).decaps (if j then sk₁ else sk₀) ct₁
+  return pred (k₀, ct₀) (k₁, ct₁)
+
+/-- LEAK with PK required equal. Generate just one honest key pair and
+use its secret key for both decapsulations. -/
+def leakBindSingleGame (p : Profile) (h : Primitives)
+    (pred : (Field p × CT p) → (Field p × CT p) → Bool)
+    (A : Pub p → SK p → PublicComp (HSpec p) (CT p × CT p)) :
+    PublicComp (HSpec p) Bool := do
+  let (pk, sk) ← (kem p h).keygen
+  let (ct₀, ct₁) ← A pk sk
+  let k₀ ← (kem p h).decaps sk ct₀
+  let k₁ ← (kem p h).decaps sk ct₁
+  return pred (k₀, ct₀) (k₁, ct₁)
+
+/-- Honest key generation contributes one G₁ call and no F calls. -/
+private theorem keygen_within {p : Profile} (h : Primitives)
+    (w : ℕ ⊕ HashIndex → ℕ) (hw : ∀ n, w (.inl n) = 0) :
+    USimulation.Within w (kem p h).keygen (w (.inr .G₁)) := by
+  change USimulation.Within w ((liftM (pke p h).keygen : PublicComp (HSpec p) _) >>= fun x =>
+    (liftM (Games.uniform (Field p)) : PublicComp (HSpec p) _) >>= fun s =>
+      sfoKeyAt (R := Seed p) (SS := Field p) (wire p) x.1 x.2 s) _
+  have h1 := USimulation.Within.bind (free_probComp_within (p := p) w hw (pke p h).keygen) fun x =>
+    USimulation.Within.bind (free_probComp_within (p := p) w hw (Games.uniform (Field p))) fun s =>
+      (show USimulation.Within w
+        (sfoKeyAt (R := Seed p) (SS := Field p) (wire p) x.1 x.2 s) (w (.inr .G₁))
+        from ⟨le_rfl, fun _ => trivial⟩)
+  exact h1.mono (by omega)
+
+/-- LEAK-BIND-K-CT follows from MAL-BIND-K-CT for all four choices
+of the two indices, including re-use of either key. -/
 theorem leak_bind_k_ct (p : Profile) (h : Primitives)
-    (A : Pub p → SK p → Pub p → SK p → PublicComp (HSpec p) (CT p × CT p)) (qF : ℕ)
+    (A : LeakChoice p) (qF : ℕ)
     (hF : ∀ pk₀ sk₀ pk₁ sk₁, USimulation.Within wF (A pk₀ sk₀ pk₁ sk₁) qF) :
     probE (JointROM.close (fun _ _ => none)
-      (leakBindGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.1 ≠ b.2.1)) A)) (fun b => b = true) ≤
+      (leakBindGame p h (fun a b => decide (a.2 ≠ b.2 ∧ a.1 = b.1)) A)) (fun b => b = true) ≤
       (Nat.choose (qF + 4) 2 : ℝ) / 2 ^ (8 * p.secBytes) := by
-  let A_mal : PublicComp (HSpec p) (SK p × CT p × SK p × CT p) := do
+  let B : PublicComp (HSpec p) (SK p × CT p × SK p × CT p) := do
     let (pk₀, sk₀) ← (kem p h).keygen
     let (pk₁, sk₁) ← (kem p h).keygen
-    let (ct₀, ct₁) ← A pk₀ sk₀ pk₁ sk₁
-    return (sk₀, ct₀, sk₁, ct₁)
-  have heq : leakBindGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.1 ≠ b.2.1)) A =
-      malBindKCTGame p h A_mal := by
-    unfold leakBindGame malBindKCTGame A_mal
+    let (i, ct₀, j, ct₁) ← A pk₀ sk₀ pk₁ sk₁
+    return ((if i then sk₁ else sk₀), ct₀, (if j then sk₁ else sk₀), ct₁)
+  have eq : leakBindGame p h (fun a b => decide (a.2 ≠ b.2 ∧ a.1 = b.1)) A =
+      malBindKCTGame p h B := by
+    unfold leakBindGame malBindKCTGame B
     simp only [bind_assoc, pure_bind]
-    congr 1; funext ⟨pk₀, sk₀⟩; congr 1; funext ⟨pk₁, sk₁⟩; congr 1; funext ⟨ct₀, ct₁⟩
-    congr 1; funext k₀; congr 1; funext k₁
-    simp [and_comm]
-  rw [heq]
-  have hw : USimulation.Within wF A_mal qF := by
-    have hkg : USimulation.Within wF (kem p h).keygen 0 := by
-      change USimulation.Within wF ((liftM (pke p h).keygen : PublicComp (HSpec p) _) >>= fun x =>
-        (liftM (Games.uniform (Field p)) : PublicComp (HSpec p) _) >>= fun s =>
-          sfoKeyAt (R := Seed p) (SS := Field p) (wire p) x.1 x.2 s) 0
-      have h1 := USimulation.Within.bind (free_probComp_within (p := p) wF (fun _ => rfl) (pke p h).keygen) fun x =>
-        USimulation.Within.bind (free_probComp_within (p := p) wF (fun _ => rfl) (Games.uniform (Field p))) fun s =>
-          (sfoKeyAt_within x.1 x.2 s).2.2
-      exact h1.mono (by omega)
-    have h1 := USimulation.Within.bind hkg fun u0 => USimulation.Within.bind hkg fun u1 =>
-      USimulation.Within.bind (hF u0.1 u0.2 u1.1 u1.2) fun ct =>
-        (show USimulation.Within wF (pure (u0.2, ct.1, u1.2, ct.2) : PublicComp (HSpec p) _) 0 from trivial)
-    exact h1.mono (by omega)
-  exact mal_bind_k_ct p h A_mal qF hw
+  rw [eq]
+  apply mal_bind_k_ct p h B qF
+  have kg : USimulation.Within wF (kem p h).keygen 0 := keygen_within h wF (fun _ => rfl)
+  simpa only [Nat.zero_add, Nat.add_zero] using USimulation.Within.bind kg fun u =>
+    USimulation.Within.bind kg fun v =>
+      USimulation.Within.bind (hF u.1 u.2 v.1 v.2) fun x =>
+        (show USimulation.Within wF (pure ((if x.1 then v.2 else u.2), x.2.1,
+          (if x.2.2.1 then v.2 else u.2), x.2.2.2) : PublicComp (HSpec p) _) 0 from trivial)
 
-/-- **`LEAK-BIND-K,PK-CT` (`[CDM24]`):** Same `(K, pk)` with distinct `ct₀ ≠ ct₁`
-is immediately implied by `LEAK-BIND-K-CT` (in fact holds even for `MAL`). -/
+/-- LEAK-BIND-K,PK-CT is a single-key game. The malicious adversary
+supplies the same leaked secret key twice. No public-key collision is needed. -/
 theorem leak_bind_k_pk_ct (p : Profile) (h : Primitives)
-    (A : Pub p → SK p → Pub p → SK p → PublicComp (HSpec p) (CT p × CT p)) (qF : ℕ)
-    (hF : ∀ pk₀ sk₀ pk₁ sk₁, USimulation.Within wF (A pk₀ sk₀ pk₁ sk₁) qF) :
+    (A : Pub p → SK p → PublicComp (HSpec p) (CT p × CT p)) (qF : ℕ)
+    (hF : ∀ pk sk, USimulation.Within wF (A pk sk) qF) :
     probE (JointROM.close (fun _ _ => none)
-      (leakBindGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.2 = b.2.2 ∧ a.2.1 ≠ b.2.1)) A))
+      (leakBindSingleGame p h (fun a b => decide (a.2 ≠ b.2 ∧ a.1 = b.1)) A))
       (fun b => b = true) ≤
       (Nat.choose (qF + 4) 2 : ℝ) / 2 ^ (8 * p.secBytes) := by
-  have hle : probE (JointROM.close (fun _ _ => none)
-        (leakBindGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.2 = b.2.2 ∧ a.2.1 ≠ b.2.1)) A)) (fun b => b = true) ≤
-      probE (JointROM.close (fun _ _ => none)
-        (leakBindGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.1 ≠ b.2.1)) A)) (fun b => b = true) := by
-    have hfun : leakBindGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.2 = b.2.2 ∧ a.2.1 ≠ b.2.1)) A =
-        (do let (pk₀, sk₀) ← (kem p h).keygen
-            let (pk₁, sk₁) ← (kem p h).keygen
-            let (ct₀, ct₁) ← A pk₀ sk₀ pk₁ sk₁
-            let k₀ ← (kem p h).decaps sk₀ ct₀
-            let k₁ ← (kem p h).decaps sk₁ ct₁
-            return (k₀, ct₀, pk₀, k₁, ct₁, pk₁)) >>= fun t =>
-          pure (decide (t.1 = t.2.2.2.1 ∧ t.2.2.1 = t.2.2.2.2.2 ∧ t.2.1 ≠ t.2.2.2.2.1)) := by
-      unfold leakBindGame; simp [bind_assoc]
-    have hfun2 : leakBindGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.1 ≠ b.2.1)) A =
-        (do let (pk₀, sk₀) ← (kem p h).keygen
-            let (pk₁, sk₁) ← (kem p h).keygen
-            let (ct₀, ct₁) ← A pk₀ sk₀ pk₁ sk₁
-            let k₀ ← (kem p h).decaps sk₀ ct₀
-            let k₁ ← (kem p h).decaps sk₁ ct₁
-            return (k₀, ct₀, pk₀, k₁, ct₁, pk₁)) >>= fun t =>
-          pure (decide (t.1 = t.2.2.2.1 ∧ t.2.1 ≠ t.2.2.2.2.1)) := by
-      unfold leakBindGame; simp [bind_assoc]
-    rw [hfun, hfun2]
-    have hclose (P : PublicComp (HSpec p) (Field p × CT p × Pub p × Field p × CT p × Pub p))
-        (f : Field p × CT p × Pub p × Field p × CT p × Pub p → Bool) :
-        JointROM.close (fun _ _ => none) (P >>= fun t => pure (f t)) = JointROM.close (fun _ _ => none) P >>= fun t => pure (f t) := by
-      simp only [bind_pure_comp, JointROM.close, simulateQ_map]
-      let M : StateT (HSpec p).QueryCache ProbComp _ := simulateQ (idOracle ++ₛₒ randomOracle) P
-      let c : (HSpec p).QueryCache := fun _ _ => none
-      change Prod.fst <$> (f <$> M).run c = f <$> (Prod.fst <$> M.run c)
-      rw [StateT.run_map f M c, Functor.map_map, Functor.map_map]
-    rw [hclose, hclose]
-    unfold probE
-    apply ENNReal.toReal_mono (pe_ne_top _ _)
-    simp only [probEvent_bind_eq_tsum, probEvent_pure]
-    apply ENNReal.tsum_le_tsum; intro t
-    by_cases hcond : t.1 = t.2.2.2.1 ∧ t.2.2.1 = t.2.2.2.2.2 ∧ t.2.1 ≠ t.2.2.2.2.1
-    · simp [hcond, hcond.1, hcond.2.2]
-    · simp [hcond]
-  exact hle.trans (leak_bind_k_ct p h A qF hF)
+  let B : PublicComp (HSpec p) (SK p × CT p × SK p × CT p) := do
+    let (pk, sk) ← (kem p h).keygen
+    let (ct₀, ct₁) ← A pk sk
+    return (sk, ct₀, sk, ct₁)
+  have eq : leakBindSingleGame p h (fun a b => decide (a.2 ≠ b.2 ∧ a.1 = b.1)) A =
+      malBindKCTGame p h B := by
+    unfold leakBindSingleGame malBindKCTGame B
+    simp only [bind_assoc, pure_bind]
+  rw [eq]
+  apply mal_bind_k_ct p h B qF
+  have kg : USimulation.Within wF (kem p h).keygen 0 := keygen_within h wF (fun _ => rfl)
+  simpa only [Nat.zero_add, Nat.add_zero] using USimulation.Within.bind kg fun u =>
+    USimulation.Within.bind (hF u.1 u.2) fun x =>
+      (show USimulation.Within wF (pure (u.2, x.1, u.2, x.2) : PublicComp (HSpec p) _) 0 from trivial)
 
 /-- Pull the four independent ProbComp keygen draws outside the lazy ROM. -/
 private def leakBindBody (p : Profile) (h : Primitives)
@@ -1190,7 +1199,7 @@ private theorem probE_bind_eq {α β : Type} (d : ProbComp α) (f g : α → Pro
 private theorem leakBind_pull_probE (p : Profile) (h : Primitives)
     (A : Pub p → SK p → Pub p → SK p → PublicComp (HSpec p) (CT p × CT p)) :
     probE (JointROM.close (fun _ _ => none)
-      (leakBindGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.2 ≠ b.2.2)) A)) (fun b => b = true) =
+      (leakBindTwoGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.2 ≠ b.2.2)) A)) (fun b => b = true) =
     probE (do
       let (pk₀, S₀) ← (pke p h).keygen
       let s₀ ← Games.uniform (Field p)
@@ -1198,7 +1207,7 @@ private theorem leakBind_pull_probE (p : Profile) (h : Primitives)
       let s₁ ← Games.uniform (Field p)
       runLazy ({} : Cache p) (leakBindBody p h A pk₀ S₀ s₀ pk₁ S₁ s₁)) (fun r => r.1 = true) := by
   rw [runLazy_probE_eq_close]
-  unfold leakBindGame kem saltedFO leakBindBody
+  unfold leakBindTwoGame kem saltedFO leakBindBody
   simp only [bind_assoc, pure_bind]
   change probE (runLazy {} ((liftM (pke p h).keygen : PublicComp (HSpec p) _) >>= _)) _ = _
   rw [runLazy_liftM]
@@ -1368,7 +1377,7 @@ theorem leak_bind_k_pk (p : Profile) (h : Primitives)
     (h2 : ∀ pk₀ sk₀ pk₁ sk₁, USimulation.Within wG2 (A pk₀ sk₀ pk₁ sk₁) q2)
     (hF : ∀ pk₀ sk₀ pk₁ sk₁, USimulation.Within wF  (A pk₀ sk₀ pk₁ sk₁) qF) :
     probE (JointROM.close (fun _ _ => none)
-      (leakBindGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.2 ≠ b.2.2)) A)) (fun b => b = true) ≤
+      (leakBindTwoGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.2 ≠ b.2.2)) A)) (fun b => b = true) ≤
       ((Nat.choose (q1 + 2) 2 : ℝ) + (Nat.choose (q2 + 2) 2 : ℝ) + (Nat.choose (qF + 4) 2 : ℝ) +
         2 * ((q2 + 2 : ℕ) : ℝ) + 1) / 2 ^ (8 * p.secBytes) := by
   rw [leakBind_pull_probE p h A]
@@ -1430,15 +1439,15 @@ theorem leak_bind_k_ct_pk (p : Profile) (h : Primitives)
     (h2 : ∀ pk₀ sk₀ pk₁ sk₁, USimulation.Within wG2 (A pk₀ sk₀ pk₁ sk₁) q2)
     (hF : ∀ pk₀ sk₀ pk₁ sk₁, USimulation.Within wF  (A pk₀ sk₀ pk₁ sk₁) qF) :
     probE (JointROM.close (fun _ _ => none)
-      (leakBindGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.1 = b.2.1 ∧ a.2.2 ≠ b.2.2)) A))
+      (leakBindTwoGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.1 = b.2.1 ∧ a.2.2 ≠ b.2.2)) A))
       (fun b => b = true) ≤
       ((Nat.choose (q1 + 2) 2 : ℝ) + (Nat.choose (q2 + 2) 2 : ℝ) + (Nat.choose (qF + 4) 2 : ℝ) +
         2 * ((q2 + 2 : ℕ) : ℝ) + 1) / 2 ^ (8 * p.secBytes) := by
   have hle : probE (JointROM.close (fun _ _ => none)
-        (leakBindGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.1 = b.2.1 ∧ a.2.2 ≠ b.2.2)) A)) (fun b => b = true) ≤
+        (leakBindTwoGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.1 = b.2.1 ∧ a.2.2 ≠ b.2.2)) A)) (fun b => b = true) ≤
       probE (JointROM.close (fun _ _ => none)
-        (leakBindGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.2 ≠ b.2.2)) A)) (fun b => b = true) := by
-    have hfun1 : leakBindGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.1 = b.2.1 ∧ a.2.2 ≠ b.2.2)) A =
+        (leakBindTwoGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.2 ≠ b.2.2)) A)) (fun b => b = true) := by
+    have hfun1 : leakBindTwoGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.1 = b.2.1 ∧ a.2.2 ≠ b.2.2)) A =
         (do let (pk₀, sk₀) ← (kem p h).keygen
             let (pk₁, sk₁) ← (kem p h).keygen
             let (ct₀, ct₁) ← A pk₀ sk₀ pk₁ sk₁
@@ -1446,8 +1455,8 @@ theorem leak_bind_k_ct_pk (p : Profile) (h : Primitives)
             let k₁ ← (kem p h).decaps sk₁ ct₁
             return (k₀, ct₀, pk₀, k₁, ct₁, pk₁)) >>= fun t =>
           pure (decide (t.1 = t.2.2.2.1 ∧ t.2.1 = t.2.2.2.2.1 ∧ t.2.2.1 ≠ t.2.2.2.2.2)) := by
-      unfold leakBindGame; simp [bind_assoc]
-    have hfun2 : leakBindGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.2 ≠ b.2.2)) A =
+      unfold leakBindTwoGame; simp [bind_assoc]
+    have hfun2 : leakBindTwoGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.2 ≠ b.2.2)) A =
         (do let (pk₀, sk₀) ← (kem p h).keygen
             let (pk₁, sk₁) ← (kem p h).keygen
             let (ct₀, ct₁) ← A pk₀ sk₀ pk₁ sk₁
@@ -1455,7 +1464,7 @@ theorem leak_bind_k_ct_pk (p : Profile) (h : Primitives)
             let k₁ ← (kem p h).decaps sk₁ ct₁
             return (k₀, ct₀, pk₀, k₁, ct₁, pk₁)) >>= fun t =>
           pure (decide (t.1 = t.2.2.2.1 ∧ t.2.2.1 ≠ t.2.2.2.2.2)) := by
-      unfold leakBindGame; simp [bind_assoc]
+      unfold leakBindTwoGame; simp [bind_assoc]
     rw [hfun1, hfun2]
     have hclose (P : PublicComp (HSpec p) (Field p × CT p × Pub p × Field p × CT p × Pub p))
         (f : Field p × CT p × Pub p × Field p × CT p × Pub p → Bool) :
@@ -1549,8 +1558,8 @@ theorem scfr_cca_bound (p : Profile) (h : Primitives)
       let ct ← simulateQ decImpl (A pk₀ pk₁)
       return (ct, ct)
   have heq : scfrCCAGame p h A =
-      leakBindGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.2 ≠ b.2.2)) B := by
-    unfold scfrCCAGame leakBindGame B
+      leakBindTwoGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.2 ≠ b.2.2)) B := by
+    unfold scfrCCAGame leakBindTwoGame B
     simp only [bind_assoc, pure_bind]
   rw [heq]
   have b1 : ∀ pk₀ sk₀ pk₁ sk₁, USimulation.Within wG1 (B pk₀ sk₀ pk₁ sk₁) q1 := fun pk₀ sk₀ pk₁ sk₁ => by
@@ -1577,7 +1586,7 @@ def honBindGame (p : Profile) (h : Primitives)
     (pred : (Field p × CT p × Pub p) → (Field p × CT p × Pub p) → Bool)
     (A : Pub p → Pub p → PublicComp (HSpec p) (CT p × CT p)) :
     PublicComp (HSpec p) Bool :=
-  leakBindGame p h pred (fun pk₀ _ pk₁ _ => A pk₀ pk₁)
+  leakBindTwoGame p h pred (fun pk₀ _ pk₁ _ => A pk₀ pk₁)
 
 /-- `MAL-BIND-P-Q` game (`[CDM24]`): adversary chooses both `(pk₀, sk₀, ct₀)` and `(pk₁, sk₁, ct₁)`. -/
 def malBindGame (p : Profile) (h : Primitives)
@@ -1703,7 +1712,7 @@ theorem hon_bind_ct_pk_attack (p : Profile) (h : Primitives) :
       (fun r => r.1 = true) =
       probE (do let a ← (pke p h).keygen; let b ← (pke p h).keygen; return decide (a.1 ≠ b.1))
         (fun b => b = true) := by
-    unfold honBindGame leakBindGame ctAttack kem saltedFO
+    unfold honBindGame leakBindTwoGame ctAttack kem saltedFO
     simp only [bind_assoc, pure_bind, true_and]
     change probE (runLazy {} ((liftM (pke p h).keygen : PublicComp (HSpec p) _) >>= _)) _ = _
     rw [runLazy_liftM]
@@ -1780,7 +1789,7 @@ theorem hon_bind_ct_pk_attack (p : Profile) (h : Primitives) :
 /-- **Negative Claim 2 (`LEAK-BIND-CT-PK`):** Identical 0-query attack works in `LEAK`. -/
 theorem leak_bind_ct_pk_attack (p : Profile) (h : Primitives) :
     probE (JointROM.close (fun _ _ => none)
-      (leakBindGame p h (fun a b => decide (a.2.1 = b.2.1 ∧ a.2.2 ≠ b.2.2))
+      (leakBindTwoGame p h (fun a b => decide (a.2.1 = b.2.1 ∧ a.2.2 ≠ b.2.2))
         (fun pk₀ _ pk₁ _ => ctAttack p pk₀ pk₁)))
       (fun b => b = true) = 1 - pkCollisionProb p h :=
   hon_bind_ct_pk_attack p h
@@ -1789,6 +1798,7 @@ theorem leak_bind_ct_pk_attack (p : Profile) (h : Primitives) :
 wins `MAL-BIND-CT-PK` with exact probability `1`! -/
 theorem mal_bind_ct_pk_attack (p : Profile) (h : Primitives) :
     ∃ A : PublicComp (HSpec p) (Pub p × SK p × CT p × Pub p × SK p × CT p),
+      USimulation.Within (wG1 + wG2 + wF) A 0 ∧
       probE (JointROM.close (fun _ _ => none)
         (malBindGame p h (fun a b => decide (a.2.1 = b.2.1 ∧ a.2.2 ≠ b.2.2)) A))
         (fun b => b = true) = 1 := by
@@ -1801,7 +1811,7 @@ theorem mal_bind_ct_pk_attack (p : Profile) (h : Primitives) :
     exact absurd h0 (by decide)
   let sk₀ : SK p := (fun _ _ => 0, pk₀, Vector.replicate _ 0, Vector.replicate _ 0)
   let sk₁ : SK p := (fun _ _ => 0, pk₁, Vector.replicate _ 0, Vector.replicate _ 0)
-  refine ⟨pure (pk₀, sk₀, zeroCT p, pk₁, sk₁, zeroCT p), ?_⟩
+  refine ⟨pure (pk₀, sk₀, zeroCT p, pk₁, sk₁, zeroCT p), trivial, ?_⟩
   rw [runLazy_probE_eq_close]
   unfold malBindGame kem saltedFO
   simp only [pure_bind, true_and]
@@ -1857,13 +1867,13 @@ theorem hon_bind_ct_k_attack (p : Profile) (h : Primitives) :
     rw [StateT.run_map f M c, Functor.map_map, Functor.map_map]
   have heq_pk : honBindGame p h (fun a b => decide (a.2.1 = b.2.1 ∧ a.2.2 ≠ b.2.2)) (ctAttack p) =
       trace >>= fun t => pure (decide (t.2.1 = t.2.2.2.2.1 ∧ t.2.2.1 ≠ t.2.2.2.2.2)) := by
-    unfold honBindGame leakBindGame trace; simp [bind_assoc]
+    unfold honBindGame leakBindTwoGame trace; simp [bind_assoc]
   have heq_k : honBindGame p h (fun a b => decide (a.2.1 = b.2.1 ∧ a.1 ≠ b.1)) (ctAttack p) =
       trace >>= fun t => pure (decide (t.2.1 = t.2.2.2.2.1 ∧ t.1 ≠ t.2.2.2.1)) := by
-    unfold honBindGame leakBindGame trace; simp [bind_assoc]
-  have heq_b : leakBindGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.2 ≠ b.2.2)) (fun pk₀ _ pk₁ _ => ctAttack p pk₀ pk₁) =
+    unfold honBindGame leakBindTwoGame trace; simp [bind_assoc]
+  have heq_b : leakBindTwoGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.2 ≠ b.2.2)) (fun pk₀ _ pk₁ _ => ctAttack p pk₀ pk₁) =
       trace >>= fun t => pure (decide (t.1 = t.2.2.2.1 ∧ t.2.2.1 ≠ t.2.2.2.2.2)) := by
-    unfold leakBindGame trace; simp [bind_assoc]
+    unfold leakBindTwoGame trace; simp [bind_assoc]
   rw [heq_pk, hmap] at hpk
   rw [heq_b, hmap] at hbind
   rw [heq_k, hmap]
@@ -1884,14 +1894,15 @@ theorem hon_bind_ct_k_attack (p : Profile) (h : Primitives) :
 theorem leak_bind_ct_k_attack (p : Profile) (h : Primitives) :
     1 - pkCollisionProb p h - 13 / (2 : ℝ) ^ (8 * p.secBytes) ≤
       probE (JointROM.close (fun _ _ => none)
-        (leakBindGame p h (fun a b => decide (a.2.1 = b.2.1 ∧ a.1 ≠ b.1))
-          (fun pk₀ _ pk₁ _ => ctAttack p pk₀ pk₁)))
+        (leakBindGame p h (fun a b => decide (a.2 = b.2 ∧ a.1 ≠ b.1))
+          (fun _ _ _ _ => pure (false, zeroCT p, true, zeroCT p))))
         (fun b => b = true) :=
   hon_bind_ct_k_attack p h
 
 /-- **Negative Claim 6 (`MAL-BIND-CT-K`):** Same 0-query attack lifts to `MAL-BIND-CT-K`. -/
 theorem mal_bind_ct_k_attack (p : Profile) (h : Primitives) :
     ∃ A : PublicComp (HSpec p) (Pub p × SK p × CT p × Pub p × SK p × CT p),
+      USimulation.Within (wG1 + wG2 + wF) A 2 ∧
       1 - pkCollisionProb p h - 13 / (2 : ℝ) ^ (8 * p.secBytes) ≤
         probE (JointROM.close (fun _ _ => none)
           (malBindGame p h (fun a b => decide (a.2.1 = b.2.1 ∧ a.1 ≠ b.1)) A))
@@ -1900,10 +1911,17 @@ theorem mal_bind_ct_k_attack (p : Profile) (h : Primitives) :
     let (pk₀, sk₀) ← (kem p h).keygen
     let (pk₁, sk₁) ← (kem p h).keygen
     return (pk₀, sk₀, zeroCT p, pk₁, sk₁, zeroCT p)
-  refine ⟨A_mal, ?_⟩
+  refine ⟨A_mal, ?_, ?_⟩
+  · have kg : USimulation.Within (wG1 + wG2 + wF) (kem p h).keygen 1 :=
+      keygen_within h _ (fun _ => rfl)
+    exact USimulation.Within.bind kg fun x =>
+      USimulation.Within.bind kg fun y =>
+        (show USimulation.Within (wG1 + wG2 + wF)
+          (pure (x.1, x.2, zeroCT p, y.1, y.2, zeroCT p) :
+            PublicComp (HSpec p) _) 0 from trivial)
   have heq : malBindGame p h (fun a b => decide (a.2.1 = b.2.1 ∧ a.1 ≠ b.1)) A_mal =
       honBindGame p h (fun a b => decide (a.2.1 = b.2.1 ∧ a.1 ≠ b.1)) (ctAttack p) := by
-    unfold malBindGame A_mal honBindGame leakBindGame ctAttack
+    unfold malBindGame A_mal honBindGame leakBindTwoGame ctAttack
     simp [bind_assoc]
   rw [heq]
   exact hon_bind_ct_k_attack p h
@@ -1919,6 +1937,7 @@ theorem mal_bind_k_pk_attack (p : Profile) (h : Primitives)
       (∀ r : Seed p, ct.1 ≠ (pke p h).encrypt pk₀ ((pke p h).decrypt S₀ ct.1) r) ∧
       (∀ r : Seed p, ct.1 ≠ (pke p h).encrypt pk₁ ((pke p h).decrypt S₁ ct.1) r)) :
     ∃ A : PublicComp (HSpec p) (Pub p × SK p × CT p × Pub p × SK p × CT p),
+      USimulation.Within (wG1 + wG2 + wF) A 0 ∧
       probE (JointROM.close (fun _ _ => none)
         (malBindGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.2 ≠ b.2.2)) A))
         (fun b => b = true) = 1 := by
@@ -1926,7 +1945,7 @@ theorem mal_bind_k_pk_attack (p : Profile) (h : Primitives)
   let s : Field p := Vector.replicate _ 0
   let sk₀ : SK p := (S₀, pk₀, s, Vector.replicate _ 0)
   let sk₁ : SK p := (S₁, pk₁, s, Vector.replicate _ 0)
-  refine ⟨pure (pk₀, sk₀, ct, pk₁, sk₁, ct), ?_⟩
+  refine ⟨pure (pk₀, sk₀, ct, pk₁, sk₁, ct), trivial, ?_⟩
   rw [runLazy_probE_eq_close]
   have hfail : probFailure (runLazy ({} : Cache p)
       (malBindGame p h (fun a b => decide (a.1 = b.1 ∧ a.2.2 ≠ b.2.2))

@@ -1,6 +1,6 @@
 # FrodoKEM statement highlights and theorem matrix
 
-The [annotated paper](../FrodoKEM-annotated-claims.pdf) opens its verification notes with a color key and the [Theorems 1 and 2 matrix](../FrodoKEM-annotated-claims.pdf#page=56). The matrix compares printed Figure 5 and the GHS25 key-tagged modification for one user/one target, one user/many targets, and many users/many targets. It distinguishes whole-game reductions from the tagged adaptive CCA first-hit bound, which still uses the secret decoder.
+The [annotated paper](../FrodoKEM-annotated-claims.pdf) opens its verification notes with a color key and the [Theorems 1 and 2 matrix](../FrodoKEM-annotated-claims.pdf#page=56). The matrix compares printed Figure 5 and the variant with a tagged final hash for one user/one target, one user/many targets, and many users/many targets. The variant derives coins from the message and salt. GHS25 adds the public key to that input. The matrix distinguishes whole-game reductions from the tagged adaptive CCA first-hit bound, which still uses the secret decoder.
 
 Edit `theorem-matrix.json` for the matrix and `main-claims.json` or `appendix-claims.json` for statement notes. Each marked range names a note and a position on a journal page in points. The note bodies and matrix cells use LaTeX; `notes.tex` is the generated standalone LaTeX source. The PDF builder lays out the same material in Typst, with Pandoc converting the prose and math.
 

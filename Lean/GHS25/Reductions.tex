@@ -35,4 +35,6 @@ Amplified&$4P_L$&$2\CC_L$&$(4L^2-1)/3$\\
 \lead{Using the table.} In the \jump{six}{page 3 CCA bound}, use the failure charge above. For the chosen test, replace its PKE term by the direct DLWE entry and keep the guessing term. Once the rows are uniform, the ciphertexts reveal nothing about the candidate message.
 
 Bounding the monitor's acceptance gap directly saves a factor of two compared with first bounding PKE win bias by $\CC$. Matching GHS25's depth and running time remains open.
+
+\lead{Shared expansion.} A separate bound assumes a circuit that reproduces the monitor within its lookup budget and a selector with the required output laws. Lean has no such instance for the full simulation. The \jump{summary}{page 1} estimates use fresh words.
 \lineage{Lean}{\file{Tree.selector_uniform}, \file{theorem5_selection_user}, \file{Price.selector_price}.}

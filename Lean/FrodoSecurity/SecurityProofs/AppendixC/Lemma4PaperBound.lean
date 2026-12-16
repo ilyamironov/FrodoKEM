@@ -149,9 +149,18 @@ private theorem choose_score (P : STU.Base PK SK C M R) (cap n : ℕ)
   simp only [onOutcome,if_true,Fin.succ_ne_zero,if_false,Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
   field_simp
 
-/-- The corrected Lemma 4 with a single explicit randomized witness in the
-printed u-user, cap-challenge Figure 6 game. -/
-theorem exists_multiuser_owPCA {u : ℕ} [NeZero u] (P : STU.Base PK SK C M R)
+/-- Run the selection solver on one outcome and the pair solver on the
+remaining `cap * (u-1)` outcomes of a private uniform draw. Both one-user
+programs run in row zero of the same multi-user Figure 6 game. -/
+def multiuserSolver {u : ℕ} [NeZero u] (P : STU.Base PK SK C M R) (cap : ℕ)
+    (dummy : M) (A : Attack u PK M S C R K) : Lemma2.Attacker u PK M S C R :=
+  chooseSolver (cap * (u-1))
+    (fun pk => inRow 0 (USelectLazy.solver P cap dummy A (fun _ => pk 0)) cap)
+    (fun pk => inRow 0 (pairSolver P (fun _ => pk 0)) 1)
+
+/-- Corrected Lemma 4 with a single randomized solver built from `A`.
+The plaintext-check cap applies on every branch of its private choice. -/
+theorem multiuser_owPCA {u : ℕ} [NeZero u] (P : STU.Base PK SK C M R)
     (total : probFailure P.keygen = 0) (cap qF qD : ℕ) (hc : 0 < cap)
     (dummy : M) (A : Attack u PK M S C R K)
     (hf : ∀ pub, Within UQueryExtraction.fCost (A pub) qF)
@@ -159,13 +168,13 @@ theorem exists_multiuser_owPCA {u : ℕ} [NeZero u] (P : STU.Base PK SK C M R)
     (ok : probFailure (runROM (indCCA (STU.u (STU.st P)) u cap A)) = 0) :
     let p := UCandidateMachine.knownLimit u qF qD
     let N := u * cap
-    ∃ B : Lemma2.Attacker u PK M S C R,
-      (∀ pub, Within pcoCost (B pub) p) ∧
-      indAdvantage (runROM (indCCA (STU.u (STU.st P)) u cap A)) ok ≤
-        ((u + cap*u*(u-1) : ℕ) : ℝ) *
-          searchAdvantage (runROM (owPCA (STU.st (K:=K) P) u cap (fun pk => STSecret.withG (B pk)))) +
-        ((u*p : ℕ) : ℝ) / Fintype.card M + (N : ℝ) * (STSecret.oneKeyFailure P total).toReal +
-        guessingTerm u cap qD (Fintype.card M) (Fintype.card S) := by
+    let B := multiuserSolver P cap dummy A
+    (∀ pub, Within pcoCost (B pub) p) ∧
+    indAdvantage (runROM (indCCA (STU.u (STU.st P)) u cap A)) ok ≤
+      ((u + cap*u*(u-1) : ℕ) : ℝ) *
+        searchAdvantage (runROM (owPCA (STU.st (K:=K) P) u cap (fun pk => STSecret.withG (B pk)))) +
+      ((u*p : ℕ) : ℝ) / Fintype.card M + (N : ℝ) * (STSecret.oneKeyFailure P total).toReal +
+      guessingTerm u cap qD (Fintype.card M) (Fintype.card S) := by
   dsimp only
   let j : Fin u := 0
   let sel := USelectLazy.solver P cap dummy A
@@ -178,7 +187,7 @@ theorem exists_multiuser_owPCA {u : ℕ} [NeZero u] (P : STU.Base PK SK C M R)
   have pairScore : score (liftB 1 pair) = ow (K:=K) P 1 pair := inRow_score P total j _ _ hc pair
   let n := cap*(u-1)
   let B := chooseSolver n (liftB cap sel) (liftB 1 pair)
-  refine ⟨B, fun pk => ?_, ?_⟩
+  refine ⟨fun pk => ?_, ?_⟩
   · change Within pcoCost (OracleComp.lift (query (spec:=Full u M S C R) (.inl (.inl n)) ()) >>= _) _
     refine ⟨Nat.zero_le _,fun i => ?_⟩
     change Within pcoCost (onOutcome n (liftB cap sel) (liftB 1 pair) i pk) _
@@ -205,12 +214,13 @@ theorem one_challenge_printed (P : STU.Base PK SK C M R) (total : probFailure P.
     (hd : ∀ pub, Within UQueryExtraction.dCost (A pub) qD)
     (ok : probFailure (runROM (indCCA (STU.u (STU.st P)) 1 1 A)) = 0)
     (queries : qD ≤ qF * Fintype.card S) :
-    ∃ B : Lemma2.Attacker 1 PK M S C R, (∀ pub, Within pcoCost (B pub) qF) ∧
-      indAdvantage (runROM (indCCA (STU.u (STU.st P)) 1 1 A)) ok ≤
-        2 * (qF : ℝ) / Fintype.card M + 2 * (STSecret.oneKeyFailure P total).toReal +
-          2 * ow (K:=K) P 1 B := by
-  let B := USelectLazy.solver P 1 dummy A
-  refine ⟨B,fun pk => ?_,?_⟩
+    let B := USelectLazy.solver P 1 dummy A
+    (∀ pub, Within pcoCost (B pub) qF) ∧
+    indAdvantage (runROM (indCCA (STU.u (STU.st P)) 1 1 A)) ok ≤
+      2 * (qF : ℝ) / Fintype.card M + 2 * (STSecret.oneKeyFailure P total).toReal +
+        2 * ow (K:=K) P 1 B := by
+  intro B
+  refine ⟨fun pk => ?_, ?_⟩
   · simpa [UCandidateMachine.knownLimit] using USelectLazy.solver_p_budget P 1 dummy A pk qF qD hf hd
   · have h := one_user_adaptive P total 1 qF qD dummy A hf hd ok
     have hs : (0 : ℝ) < Fintype.card S := by exact_mod_cast Fintype.card_pos

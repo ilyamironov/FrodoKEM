@@ -3,6 +3,9 @@ import Mathlib.Data.Finset.Powerset
 import Mathlib.Combinatorics.Pigeonhole
 import Mathlib.Data.Nat.Choose.Bounds
 
+-- Permit the fixed powers of two in these statements during elaboration.
+set_option exponentiation.threshold 2048
+
 /-! Tail bound for a single salt occurring in at least t+1 challenge slots
 of one user. Only the salt is compared. Message/salt-pair collisions have a
 different probability and are treated in FrodoSaltCollision. -/

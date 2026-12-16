@@ -55,7 +55,7 @@ run_cmd do
     ``Theorem7.Pair.countedScan_correct, ``Theorem7.Pair.scan_correct,
     ``Theorem7.preprocessing_bound, ``Theorem7.per_user, ``Theorem7.per_user_direct,
     ``Theorem7.paper_bound, ``Theorem7.point_bound, ``Theorem7.joint_play,
-    ``Theorem7.public_reduction, ``Theorem7.online_bound, ``Theorem7.one_per_user,
+    ``Theorem7.public_witness, ``Theorem7.online_bound, ``Theorem7.one_per_user,
     ``LocalSalt.slots_bound, ``Theorem7Counterexample.external_budget_fails,
 
     -- Theorem 8. Query budgets, batch correctness and the two compositions.

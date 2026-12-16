@@ -45,6 +45,7 @@ case "$scope" in
     sh ../FactoredFrodo/check.sh
     lake build
     lake env lean Tests/AuditAllDeclarations.lean
+    lake env lean Tests/StatementAudit.lean
     lake env lean Tests/LatticeBlockCompatibility.lean
     lake env lean Tests/ModelCompatibility.lean
     tmp=$(mktemp -d)

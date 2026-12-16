@@ -4,17 +4,17 @@
       "id": "a_t2_list",
       "title": "Quantum CCA and depth-sensitive CPA",
       "status": "major",
-      "body": "The checked actual Figure 5 CCA-to-LWE result is count-based and uses ideal tables and specified noise laws, not arbitrary error. The depth-sensitive result is for front-loaded CPA; the fixed-Gen adaptive CCA components do not close a tight depth-sensitive CCA-to-LWE theorem.",
+      "body": "The extended quantum CCA bound permits coherent expansion calls. The depth-sensitive CPA bound is for a programmed game. Neither gives a tight depth-sensitive Figure~5 CCA reduction. The count-based bound is already trivial at $2^{30}$ public hash calls for level 640.",
       "lean": [
         "Paper.Theorem2.multi_ext_to_lwe",
-        "Paper.Theorem2.multi_parallel_cpa_bound"
+        "Paper.Theorem2.Programmed.multi_parallel_cpa_bound"
       ]
     },
     {
       "id": "a_gen",
       "title": "Uniform design versus ideal seeded Gen",
       "status": "major",
-      "body": "Ideal SHAKE gives an exact matrix marginal at each fixed seed; ideal AES blocks are uniform conditioned on distinctness, with a $1/\\rho$ factor in the checked gated reduction. This is neither equality of public raw-oracle games nor a security result for fixed AES/SHAKE.",
+      "body": "The classical adversary receives decoded matrices and noise rows. AES queries outside the counter layout and inverse permutation queries are absent. The ideal-generator marginal and the gated AES comparison do not establish a raw ideal-cipher interface or a fixed AES or SHAKE reduction.",
       "lean": [
         "SHAKEMatrix.matrix_law",
         "Figure5FreshMatrixAES.fixed_seed",
@@ -85,8 +85,8 @@
       "body": "The printed bound fails even at $q_G=0,q_P=1$. With $N=n_un_c$, salt-space size $S$ and $N^2\\le S$, the checked version charges $q_*=q_G+q_P$, uses guessing loss $(6\\max\\{1,q_*\\}+n_c)/|\\mathcal M|$, and replaces the failure term by $\\mathbf{1}_{q_P>0}n_u(q_*+N)\\delta(1)$; the $2\\,\\mathrm{IND\\text{-}CPA}$ term remains.",
       "lean": [
         "Lemma2Model.lemma2_counterexample",
-        "Lemma2.exists_paper_bound_salted",
-        "Lemma2.exists_paper_bound_unrestricted"
+        "Lemma2.paper_bound_salted",
+        "Lemma2.paper_bound_unrestricted"
       ]
     },
     {
@@ -106,15 +106,15 @@
       "status": "major",
       "body": "The checked $2^{-\\lambda}=S^{-2}$ term satisfies $\\lambda=2\\,\\mathrm{len}_{\\mathrm{salt}}\\ge512$ for salted profiles only and requires $(n_un_c)^2\\le S$. The unrestricted version uses explicit occupancy and collision terms, including when $S=1$.",
       "lean": [
-        "Lemma2.exists_paper_bound_salted",
-        "Lemma2.exists_paper_bound_unrestricted"
+        "Lemma2.paper_bound_salted",
+        "Lemma2.paper_bound_unrestricted"
       ]
     },
     {
       "id": "a_l2_cost",
       "title": "Lemma 2: simulation cost",
       "status": "unverified",
-      "body": "The checked testers use a private lazy table, with at most $h$ entries and $h(h+1)/2$ equality comparisons on an $h$-query path. This is not a concrete running-time comparison.",
+      "body": "The recovery and overlap tests terminate successfully and make zero external auxiliary-oracle calls. A separate generic lazy table uses at most $h(h+1)/2$ comparisons for $h$ queries. Applying that cost bound to the two tests remains open.",
       "lean": [
         "ReductionComplexity.lemma2_reduction_complexity",
         "ReductionComplexity.lazy_eq_full_table"
@@ -182,7 +182,7 @@
       "status": "major",
       "body": "For untagged Figure~8 the OW coefficient becomes $n_u[1+n_c(n_u-1)]$ and the overhead is $n_u p/M+N\\delta(1)+(Nq_D+\\binom N2)/(MS)$, with $N=n_un_c$, $M=|\\mathcal M|$, $S$ the salt-space size, and $p=q_F+\\mathbf{1}_{n_u>1}q_D$ checks. The printed singleton bound follows if $q_D\\le S q_F$; the tight tagged result is a different game.",
       "lean": [
-        "Lemma4.exists_multiuser_owPCA",
+        "Lemma4.multiuser_owPCA",
         "Lemma4.one_challenge_printed",
         "Lemma4Tight.tight_multiuser_owPCA"
       ]
@@ -193,7 +193,7 @@
       "status": "unverified",
       "body": "The audit does not certify this running-time comparison. The untagged and key-tagged versions have different plaintext-check budgets; the key-tagged one keeps the $q_F$ cap.",
       "lean": [
-        "Lemma4.exists_multiuser_owPCA",
+        "Lemma4.multiuser_owPCA",
         "ReductionComplexity.lemma4_tight_reduction_complexity"
       ]
     },
@@ -203,7 +203,7 @@
       "status": "verified",
       "body": "The checked OW-PCA reductions take an adversary as a black box. This access model does not imply either the printed query cap or the printed runtime.",
       "lean": [
-        "Lemma4.exists_multiuser_owPCA",
+        "Lemma4.multiuser_owPCA",
         "Lemma4Tight.tight_multiuser_owPCA"
       ]
     },
@@ -254,10 +254,10 @@
       "id": "a_multi_cca_est",
       "title": "Multi-challenge and multi-key CCA scaling",
       "status": "major",
-      "body": "These asymptotic comparisons use the printed Eq.~(3), not the checked Figure~5 bound, which retains the slot factor. In the corrected tagged switch the R\\'enyi power and its draw budget matter, as do the replay and duplicate-key terms.",
+      "body": "These comparisons use printed Eq.~(3). The checked Figure~5 bound retains the slot factor. For the tagged distribution switch the common success-kernel hypotheses remain unproved for the concrete scheme. The same-law comparison avoids those hypotheses.",
       "lean": [
         "Paper.Theorem1.many",
-        "Paper.Theorem1.tight_eq3_distribution_switch"
+        "Paper.Theorem1.Conditional.tight_eq3_distribution_switch"
       ]
     },
     {
@@ -299,7 +299,7 @@
       "id": "a_t3_cost",
       "title": "Theorem 3: reduction resources",
       "status": "unverified",
-      "body": "The audit meters modular matrix multiply-adds, not the whole sampler, encoder, simulator, or a quantum circuit. It does not prove the printed runtime comparison.",
+      "body": "The checked arithmetic count covers matrix multiplication. The circuit and pivot reductions have separate resource analyses. No theorem combines all stages with full-table sampling, encoding and simulation to obtain an efficient implementation of the exported tests.",
       "lean": [
         "Paper.Complexity.simulateMultiUserPKE_spec",
         "Paper.Complexity.theorem3_4_multiuser_complexity"
@@ -357,12 +357,11 @@
     {
       "id": "a_remark3",
       "title": "Remark 3: per-call versus adaptive distance",
-      "status": "minor",
-      "body": "With the stated smoothing and arbitrary-coset access, the exact-real shift gives TV at most $2\\varepsilon/(1+\\varepsilon)\\le8\\varepsilon$ per call, and at most $8N\\varepsilon$ over $N$ adaptive calls. No finite-bit sampler for the continuous shift or compiled-decoder instantiation is certified.",
+      "status": "major",
+      "body": "With smoothing and arbitrary-coset access, the generic adaptive comparison costs at most $8N\\varepsilon$ in total variation. This can exceed one. No proof instantiates the decoder as the required adaptive controller. The finite decoder proof uses a variable-width DGS oracle.",
       "lean": [
         "Paper.Remark3.remark3_single_tv",
-        "Paper.Remark3.remark3_adaptive_8eps",
-        "Paper.Theorem5.theorem5_remark3_fixed_width_dgs"
+        "Paper.Remark3.remark3_adaptive_8eps"
       ]
     },
     {

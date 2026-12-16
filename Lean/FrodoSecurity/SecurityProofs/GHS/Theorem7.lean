@@ -15,6 +15,15 @@ variable {PK SK M S C R : Type} {u : ℕ}
   [DecidableEq PK] [DecidableEq C] [DecidableEq M] [DecidableEq S] [DecidableEq R]
   [Nonempty M] [Nonempty S] [Nonempty R] [SelectableType R]
 
+local instance rowSampler : SelectableType (PK → R) := STChallenge.finiteSampler _
+
+/-- The bit chooses one of two fixed tests on the encoded search algorithm.
+Both restore ordinary ciphertexts by adding the public key internally. -/
+def rowTest (P : STU.Base PK SK C M R) (cap : ℕ) (dummy : M)
+    (A : Attack u PK M S C R) (b : Bool) : Lemma2.BaseTest u PK M C :=
+  if b then restore (Lemma2.winTest (tagged P) cap (encode A) dummy)
+  else restore (Lemma2.hitTest (tagged P) cap (encode A) dummy)
+
 /-- From an adaptive OW-PCA participant with point queries to G, construct
 an ordinary IND-CPA participant for the original PKE, with the same number
 of users and the same challenge cap. No tagged scheme appears in the bound. -/
@@ -22,28 +31,37 @@ theorem exists_base_adversary (P : STU.Base PK SK C M R) (total : probFailure P.
     (cap qG qP t : ℕ) (dummy : M) (A : Attack u PK M S C R)
     (hg : ∀ pk, Within STEventTrace.hashCost (A pk) qG)
     (hp : ∀ pk, Within pcoCost (A pk) qP) :
-    ∃ (B : Lemma2.BaseTest u PK M C) (legal : probFailure (Lemma2.experiment P cap B) = 0),
+    ∃ b : Bool, let B := rowTest P cap dummy A b
+    ∃ legal : probFailure (Lemma2.experiment P cap B) = 0,
       searchAdvantage (runROM (Games.owPCA (st P) u cap A)) ≤
         Lemma2.correctedBound u cap qG qP t (Fintype.card M) (Fintype.card S)
           (STSecret.oneKeyFailure P total).toReal
           (2 * advantage (Lemma2.experiment P cap B) legal)
           (2 * advantage (Lemma2.experiment P cap B) legal) := by
-  let : SelectableType (PK → R) := STChallenge.finiteSampler _
   let : ∀ j, SelectableType ((STU.Oracles M S (PK × C) (PK → R) Unit).range j) := by
     intro j
     rcases j with ⟨⟩|⟨⟩
     · exact inferInstanceAs (SelectableType (PK → R))
     · exact inferInstanceAs (SelectableType Unit)
-  obtain ⟨B, ok, h⟩ := Lemma2.exists_base_adversary (K:=Unit) (tagged P) total
+  have h := Lemma2.owPCA_le (K:=Unit) (tagged P) total
     u cap qG qP t dummy (encode A)
     (fun pk => encode_budget pk (A pk) _ _ (hg pk))
     (fun pk => encode_budget pk (A pk) _ _ (hp pk))
-  refine ⟨restore B, restore_total P cap B ok, ?_⟩
-  refine (game_law P cap A).trans_le ?_
-  refine (STSecret.game_secret (K:=Unit) (tagged P) u cap (encode A)).symm.trans_le ?_
-  rw [failure_tagged P total, restore_advantage P cap B ok] at h
-  rw [twice_advantage]
-  exact h
+  let W := Lemma2.winTest (tagged P) cap (encode A) dummy
+  let H := Lemma2.hitTest (tagged P) cap (encode A) dummy
+  have w := Lemma2.winTest_total (tagged P) total cap (encode A) dummy
+  have e := Lemma2.hitTest_total (tagged P) total cap (encode A) dummy
+  rw [failure_tagged P total, restore_advantage P cap W w, restore_advantage P cap H e] at h
+  have score := (game_law P cap A).trans_le
+    ((STSecret.game_secret (K:=Unit) (tagged P) u cap (encode A)).symm.trans_le h)
+  rcases le_total (indAdvantage _ (restore_total P cap W w))
+      (indAdvantage _ (restore_total P cap H e)) with wh | hw
+  · refine ⟨false, restore_total P cap H e, score.trans ?_⟩
+    simp only [rowTest, Bool.false_eq_true, ite_false, twice_advantage, Lemma2.correctedBound]
+    gcongr
+  · refine ⟨true, restore_total P cap W w, score.trans ?_⟩
+    simp only [rowTest, ite_true, twice_advantage, Lemma2.correctedBound]
+    gcongr
 
 /-- The printed expression for one user and one challenge, if q also
 covers the plaintext checks and the one challenge evaluation of G. -/
@@ -51,7 +69,8 @@ theorem one_challenge (P : STU.Base PK SK C M R) (total : probFailure P.keygen =
     (qG qP q : ℕ) (budget : qG + qP + 1 ≤ q) (dummy : M) (A : Attack 1 PK M S C R)
     (hg : ∀ pk, Within STEventTrace.hashCost (A pk) qG)
     (hp : ∀ pk, Within pcoCost (A pk) qP) :
-    ∃ (B : Lemma2.BaseTest 1 PK M C) (legal : probFailure (Lemma2.experiment P 1 B) = 0),
+    ∃ b : Bool, let B := rowTest P 1 dummy A b
+    ∃ legal : probFailure (Lemma2.experiment P 1 B) = 0,
       searchAdvantage (runROM (Games.owPCA (st P) 1 1 A)) ≤
         paperBound q 1 1 (Fintype.card M) (STSecret.oneKeyFailure P total).toReal
           (advantage (Lemma2.experiment P 1 B) legal) := by

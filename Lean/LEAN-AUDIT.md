@@ -2,35 +2,65 @@
 
 [Build instructions](BUILD.md) · [FrodoKEM claims](FrodoSecurity/SECURITY-CLAIMS.md) · [GHS25 comparison](GHS25/README.md) · [Selection assumptions](GHS25/SELECTOR.md)
 
-## Scope and results
+## Response to the December 2026 audit
 
-The three sibling packages contain 1,311 library modules and six test modules. The inventory includes the selector audit entry point. The [optional modern VCVio experiment](Extras/VCVio-1a771a60) uses a different upstream tree and is outside these counts.
+The audit examined commit `b4a1be3`. This revision also applies the statement checks to the subsequent classical Figure 5 and FrodoKEM-640 results. The numbers in the audit describe the earlier tree.
 
-The [ordinary audit](FrodoSecurity/Tests/AuditAllDeclarations.lean) and [selector audit](FrodoSecurity/Selector.lean) check private and generated declarations. They permit only `propext`, `Classical.choice` and `Quot.sound` as transitive axioms. Cryptographic assumptions, simulation requirements and numerical inputs appear as hypotheses or external calculations.
+### 1. What the classical bounds now compare
 
-| Check on Lean 4.36.0 | Result |
-| --- | --- |
-| [Frodo security claims](FrodoSecurity/FrodoSecurityClaims.lean) | 12,269 theorems in the imported `Frodo.Security` namespace |
-| Ordinary audit | 36,329 declarations in 1,219 modules |
-| [Generic GHS25](FrodoSecurity/SecurityProofs/Claims/GHS.lean) | 5,024 declarations, including 2,966 theorems and 124 required names |
-| [FrodoPKE application](FrodoSecurity/SecurityProofs/GHSFrodo/Audit.lean) | 575 declarations, including 390 theorems, plus 3,130 supporting declarations. The audit requires 131 public and 95 private source theorem names in 49 modules. |
-| Selector audit | 2,099 declarations, including 1,212 theorems in 91 modules |
+A query limit leaves local computation unrestricted. An existentially quantified CPA tester could ignore the CCA adversary and use unlimited computation. A proof that happens to construct a good tester does not constrain the witness available to a reader of its statement.
 
-The selector audit includes [the classical explicit-rejection reduction](FrodoSecurity/Selector/ExplicitCCA.lean) and [its application to FrodoPKE](FrodoSecurity/Selector/ExplicitFrodo.lean).
+The revised reductions name the construction **in the theorem type**. Some conclusions still quantify over a proof of legality or a Boolean choosing between two specified tests. Neither lets the caller substitute an arbitrary attack.
+
+| Family | How to identify the reduction |
+|---|---|
+| [Lemma 2](FrodoSecurity/SecurityProofs/AppendixC/Lemma2PaperBound.lean), [Lemma 4](FrodoSecurity/SecurityProofs/AppendixC/Lemma4PaperBound.lean) and [tight Eq. (3)](FrodoSecurity/SecurityProofs/AppendixC/Theorem1TightEq3.lean) | When the square of the slot count is at most the number of salts, the same-law result applies `winTest` and `hitTest` to `tightSolver`. Their advantages enter as a sum. The Frodo versions apply `baseTestToAdaptive` to each. |
+| [GHS25 Theorem 7](FrodoSecurity/SecurityProofs/GHS/Theorem7.lean) and [Theorem 8](FrodoSecurity/SecurityProofs/GHS/Printed.lean) | `rowTest` fixes the two choices. `printed` specifies `printedSolver` using the least decapsulation cap. `printed_with_budget` takes a supplied cap and proves the joint hash and plaintext-check limit. |
+| [GHS25 selection](FrodoSecurity/Selector/ClassicalCounted.lean) and [explicit rejection](FrodoSecurity/Selector/ExplicitCCA.lean) | The statements name the public tests. The counted classical result fixes the table average with `averagedRule`. |
+| [Figure 5](FrodoSecurity/SecurityProofs/Figure5/ResidualCCA.lean) and [FrodoKEM-640](FrodoSecurity/Selector/ColumnCCA.lean) | `eventTest` and `Figure5Matching.selectorTest` are determined by the CCA adversary and public simulation. The statistical and column bounds use the same multi-target test. |
+
+In Theorem 8 the prescribed solver can still be expensive. At the half-space cutoff it uses a fixed list alone. Below it the solver mixes list guessing with extraction. The [direct result](GHS25/README.md) avoids this list. No general local-time guarantee follows from the corrected statements.
+
+**Migration.** Replace `Lemma2.exists_paper_bound_salted` and `exists_paper_bound_unrestricted` with `paper_bound_salted` and `paper_bound_unrestricted`. Use `Lemma4.multiuser_owPCA` and `GHS.Theorem7.public_witness` in place of `exists_multiuser_owPCA` and `public_reduction` in those namespaces. Callers that previously unpacked an arbitrary solver should unfold the named test and use the remaining legality proof or branch index.
+
+### 2–5. Changes to the games and the paper exports
+
+- **Noise change.** The same-law tagged comparison remains under `Paper.Theorem1`. The tagged construction uses the public key in the final hash only. The two-law statements are under `Paper.Theorem1.Conditional`. The common-kernel representations remain hypotheses. The matrix applications under `Realization` require a finite-coin realization that has no instance here.
+- **Quantum count bound.** [CountThreshold](FrodoSecurity/SecurityProofs/Quantum/Figure5/CountThreshold.lean) proves that the full extended bound exceeds one at $2^{30}$ combined hash calls for level 640. It covers all three levels and the sum over slots. This diagnoses the loss in the reduction. Improving it remains open.
+- **Oracle access.** The main quantum CCA results expose Gen and both tagged expansion streams. The two controllers with hidden expansion now appear under `Paper.Theorem2.Restricted`. Their adversaries cannot run general public encryption with that table. The internal `one_tester` result now selects an index in the specified family of slot tests, including a constant test for the empty case.
+- **LEAK binding.** [The corrected games](FrodoSecurity/SecurityProofs/Additional/RobustnessBinding.lean) generate one honest pair for K,PK–CT. For K–CT the adversary may choose either of two pairs for each ciphertext, including the same pair twice. Both results follow from the malicious-key bound with no additional final-hash queries.
+
+### 6–7. Additional results and limits
+
+- **Honest failure.** [`honest_mismatch_lt`](FrodoSecurity/SecurityProofs/Correctness/HonestExpansion.lean) proves the Table 4 upper bounds on honest shared-secret mismatch at the IETF byte interface for all twelve profiles. The encryption seed may depend on the public key. Conditioning on the key row leaves the selected encryption row fresh because it has a different domain tag. The expansion table is uniform and independent of the joint law of the tapes and remaining primitives. The conclusion does not cover a fixed SHAKE expansion.
+- **Robustness and binding.** [HonestCollision](FrodoSecurity/SecurityProofs/Additional/HonestCollision.lean) proves an average collision bound of $2^{-127}$ for a uniform shared 128-bit matrix-seed map. SCFR requires distinct public keys. Some MAL games take the public and secret keys separately. The proofs charge the MAL witnesses at most 0, 2 and 0 public hash queries for CT–PK, CT–K and K–PK respectively. The last case assumes `hdiff`.
+- **Quantum CPA and DGS.** `Paper.Theorem2.Programmed` omits the repeated-input comparison. `UniformMonitor` studies a separate uniform-design experiment. [Theorem 5](FrodoSecurity/SecurityProofs/Lattice/Theorem5EndToEnd.lean) supplies a variable-width decoder. [Remark 3](FrodoSecurity/SecurityProofs/Lattice/Remark3DGS.lean) supplies a generic adaptive replacement bound of $8N\varepsilon$ for $N$ queries. This loss can exceed one. The duplicate export suggesting a composition has been removed.
+- **Shared expansion.** The [GHS25 selector notes](GHS25/SELECTOR.md) distinguish the classical bounded-program result from the assumed reporting laws and the uninstantiated quantum monitor. The [numerical tables](GHS25/README.md) are Python evaluations. The [separate 640 certificates](GHS25/Correctness/README.md) establish the specific inequalities used in the Figure 5 corollaries. No seeded-column hardness estimate is inferred.
+- **Cost and primitive models.** The [claim index](FrodoSecurity/SECURITY-CLAIMS.md#classical-models-and-costs) records the decoded oracle interface, independent hashes and the gap between component costs and the exported distinguishers. The final clause of [the matrix cost certificate](FrodoSecurity/SecurityProofs/Shared/ReductionComplexity.lean) now equates the simulator’s multiply-add count on every input to the stated budget. The normal-form intermediate results are exported. The old all-row noise switch is excluded from the numerical guidance. The [one-bit example](FrodoSecurity/SecurityProofs/Quantum/FinalQueryBudget.lean) now includes an explicit QROM observation.
+- **C boundary and test vectors.** The C connection relies on the parser frontend, hand-written pack, multiplication and encoding summaries, ABI assumptions and prior native solver evidence. See [SOURCE.md](FactoredFrodo/CRef_to_Lean/SOURCE.md). The ordinary checks do not rerun those historical solvers. The [official vector test](FactoredFrodo/Tests/KatCheck.lean) checks the seed and uses fixed DRBG tapes for FrodoKEM-640-SHAKE, count 0. It compares the entire public key, secret key, ciphertext and both shared secrets against the repository response. It does not verify the DRBG.
+
+## Reproducible checks
+
+The inventory covers 1,412 library modules and eight Lean test files. The library comprises 1,263 ordinary modules, 148 selector modules and the selector entry point. The [optional VCVio experiment](Extras/VCVio-1a771a60) is outside this inventory.
+
+[StatementAudit](FrodoSecurity/Tests/StatementAudit.lean) walks declaration types and values directly, independently of the cached axiom sets. It fails on a reachable axiom other than `propext`, `Classical.choice` or `Quot.sound`. It inspects 60 named conclusions for unrestricted existential witnesses and checks eleven explicit references to reduction algorithms. The syntactic checks complement review of the definitions. They cannot establish efficiency or rule out every vacuous statement.
+
+| Lean 4.36.0 check | Coverage in this revision |
+|---|---|
+| [Security claims](FrodoSecurity/FrodoSecurityClaims.lean) | 12,576 theorems in the imported security namespace |
+| [Ordinary declarations](FrodoSecurity/Tests/AuditAllDeclarations.lean) | 37,074 declarations in 1,263 modules |
+| [GHS25](FrodoSecurity/SecurityProofs/Claims/GHS.lean) | 5,041 declarations, including 2,972 theorems and 124 required names |
+| [GHS25 with FrodoPKE](FrodoSecurity/SecurityProofs/GHSFrodo/Audit.lean) | 575 declarations, including 390 theorems, plus 3,130 supporting declarations |
+| [Selection](FrodoSecurity/Selector.lean) | 2,753 declarations including 1,689 theorems in 148 modules |
+| Independent axiom traversal | 39,329 safe declarations including 23,106 theorems. Only the three standard axioms above were reachable. |
+
+These inventories overlap. The independent traversal selects declarations by their module in the imported environment. Kernel replay reads the serialized modules directly, including declarations shared with dependencies. Their totals can differ.
 
 The [kernel replay](GHS25/Replay.lean) reads the serialized declarations and checks their proof terms with Lean's kernel. It reports declarations shared with imports and checks additional proof terms for the same name under fresh names. Replay excludes unsafe or partial declarations and fails if any excluded declaration is a theorem.
 
-| Replay inventory | Modules | Distinct declarations checked | Theorems checked | Excluded | Excluded theorems |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Complete library | 1,311 | 37,954 | 22,144 | 468 | 0 |
-| [GHS25 and FrodoPKE](GHS25/modules.txt) | 237 | 5,538 | 3,368 | 75 | 0 |
-| [Selection, explicit rejection and shared expansion](GHS25/selector-modules.txt) | 91 | 2,094 | 1,215 | 8 | 0 |
-
-These checks overlap. The declaration audit uses module attribution in the imported environment. The replay uses the serialized contents of the selected modules. A generated equation theorem can occur in multiple modules, so the counts differ.
-
 ## Redundancy and unused code
 
-The [dependency exporter](FrodoSecurity/Tests/DeclarationDependencies.lean) now covers all three packages, including the selector library. It found 38,420 declarations and 354,365 references between local declarations in their elaborated types and bodies. All referenced names resolved. Fourteen modules consist of imports or audit commands and contribute no declaration of their own.
+The [dependency exporter](FrodoSecurity/Tests/DeclarationDependencies.lean) covers all three packages, including the selector library. It recorded 39,817 declarations and 368,066 references between local declarations. All references resolved. Fourteen modules contain only imports or checks.
 
 The [review script](FrodoSecurity/Tests/review_dependencies.py) checks both inventories against the source files and checks the selector replay list against the explicit imports. It looks for private definitions and theorems with neither an elaborated caller nor a source reference outside their declaration. The final scan returned no such candidates. This conservative check cannot establish that every declaration is needed. Typeclass inference, simplification, generated declarations and downstream users can all affect reachability.
 

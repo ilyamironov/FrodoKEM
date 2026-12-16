@@ -192,7 +192,7 @@ A status is about the statement in the printed passage, not the security of fixe
 #v(0.3em)
 #link(<matrix>)[Theorem comparison matrix: Figure 5 and the key-tagged scheme]
 #v(0.7em)
-#text(size: 9.5pt, fill: muted)[Based on the #link({lit(source['url'])})[checked Lean source]: {source['security_theorems']:,} security theorems and {source['declarations']:,} library declarations in {source['modules']:,} modules, with no admissions and only `propext`, `Classical.choice`, and `Quot.sound`.]
+#text(size: 9.5pt, fill: muted)[These notes describe the revised Lean sources distributed with this document. For versions and reproducible checks see LEAN-AUDIT.md in the accompanying #link({lit(source['url'])})[Lean project].]
 
 #text(size: 9.5pt, fill: muted)[Article © the authors (2025), CC BY 4.0. #link("https://doi.org/10.62056/ayivom2hd")[DOI 10.62056/ayivom2hd]. Highlights and notes are independent of the authors.]
 #pagebreak()

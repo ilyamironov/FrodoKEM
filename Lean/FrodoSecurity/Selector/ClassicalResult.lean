@@ -40,26 +40,25 @@ theorem classical_fresh_selector (sample : W → Residue d)
     let f := selector P.enc cap q dummy A
     let Q := ClassicalFresh.rule f (selector_nonneg P.enc cap q dummy A)
       (sum_selector_le P.enc cap q dummy A queries hq)
-    ∀ (_total : probFailure P.keygen = 0)
+    ∀ (total : probFailure P.keygen = 0)
       (ok : probFailure (runROM (indCCA (kem P) u cap A)) = 0)
       (_plain : columnGap χ (Q.experiment χ).test ≤ e)
       (_shifted : ∀ j ∈ F.active, columnGap χ
         ((Q.experiment χ).shiftedTest ((F.shifts j).iid (Fin (n+n)))) ≤ e),
-    ∃ (B : Lemma2.BaseTest u (Design d n) Msg (Body d n))
-      (legal : probFailure (Lemma2.experiment P cap B) = 0),
-      2 * advantage (runROM (indCCA (kem P) u cap A)) ok ≤
+    let B := selectorTest P cap dummy A
+    let legal := selectorTest_legal P total cap dummy A
+    2 * advantage (runROM (indCCA (kem P) u cap A)) ok ≤
         2 * advantage (Lemma2.experiment P cap B) legal +
         Theorem7.saltCost u cap q t (Fintype.card Msg) (Fintype.card S) +
         (q:ℝ) * ((1 + 2 * (u:ℝ) * e) * (F.estimate n).delta) +
         keyCollision P u + (qH:ℝ)/Fintype.card Msg +
         replay u cap qD (Fintype.card Msg) (Fintype.card S) := by
   intro P f Q total ok plain shifted
-  obtain ⟨B,legal,bound⟩ :=
-    direct_selected P total cap q qH qD t hq dummy A queries hf hd ok
+  have bound := direct_selected P total cap q qH qD t hq dummy A queries hf hd ok
   have price : selectedError P cap q dummy A ≤ (1 + 2 * (u:ℝ) * e) * (F.estimate n).delta :=
     ClassicalFresh.selected_rate_lwe sample word f (selector_nonneg P.enc cap q dummy A)
       (sum_selector_le P.enc cap q dummy A queries hq) F plain shifted
-  refine ⟨B, legal, bound.trans ?_⟩
+  refine bound.trans ?_
   exact add_le_add (add_le_add (add_le_add (add_le_add le_rfl
     (mul_le_mul_of_nonneg_left price (Nat.cast_nonneg q))) le_rfl) le_rfl) le_rfl
 

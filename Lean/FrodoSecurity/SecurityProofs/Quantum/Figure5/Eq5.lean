@@ -61,6 +61,8 @@ private theorem leaky_branch (base : Ietf.Primitives) (A : Strategy p Z) (b : QR
   simpa only [funext re] using! e
 
 /-- The adversary retains its workspace across queries and the challenge.
+This strategy can query G₁, G₂ and F. It cannot query the separate
+random expansion table. The extended model uses `ExtStrategy`.
 The public-key simulator uses the same expansion table and an independent
 fallback key. Both hidden-bit branches together pay Eq. (5) once. -/
 theorem cca_eq5 (base : Ietf.Primitives) (A : Strategy p Z) (b : QROM.Budget)

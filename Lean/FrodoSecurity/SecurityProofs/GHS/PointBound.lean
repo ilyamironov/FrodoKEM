@@ -19,6 +19,12 @@ variable {PK SK C M S R : Type} {u : ℕ}
   [DecidableEq PK] [DecidableEq C] [DecidableEq M] [DecidableEq S] [DecidableEq R]
   [Nonempty PK] [Nonempty M] [Nonempty S] [Nonempty R] [SelectableType R]
 
+/-- Both related tests run the same point-addressed search algorithm.
+The bit chooses recovery (true) or overlap with a hidden address (false). -/
+def test (cap : ℕ) (dummy : M) (P : STU.Base PK SK C M R)
+    (A : Attack u PK M S C R) (b : Bool) : Lemma2.BaseTest u PK M C :=
+  publicTest cap dummy (compile P A) b
+
 /-- Sufficient restrictions on the repeated-key branch alone. -/
 def SingleOnDuplicates (A : Attack u PK M S C R) : Prop :=
   ∀ pk, ¬ Function.Injective pk →
@@ -139,12 +145,13 @@ theorem point_bound (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0
     (cap q p t : ℕ) (dummy : M) (A : Attack u PK M S C R)
     (queries : ∀ pk, Within jointCost (A pk) q) (checks : ∀ pk, Within pcoCost (A pk) p)
     (single : SingleOnDuplicates A) :
-    ∃ (B : Lemma2.BaseTest u PK M C) (ok : probFailure (Lemma2.experiment P cap B) = 0),
+    ∃ b : Bool, let B := test cap dummy P A b
+    ∃ ok : probFailure (Lemma2.experiment P cap B) = 0,
       searchAdvantage (runROM (owPCA (st P) u cap A)) ≤
         4 * advantage (Lemma2.experiment P cap B) ok + (cap:ℝ)/Fintype.card M +
         saltCost u cap q t (Fintype.card M) (Fintype.card S) + distinctCost P u q p := by
-  obtain ⟨B,ok,h⟩ := public_reduction P total u cap dummy (compile P A)
-  exact ⟨B,ok,(combined_hop P cap q p dummy A queries checks single).trans
+  obtain ⟨b, ok, h⟩ := public_witness P total u cap dummy (compile P A)
+  exact ⟨b,ok,(combined_hop P cap q p dummy A queries checks single).trans
     (add_le_add (h.trans (add_le_add le_rfl (dummy_bound P cap q t dummy A queries single))) le_rfl)⟩
 
 end

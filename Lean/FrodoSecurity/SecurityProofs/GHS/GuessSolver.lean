@@ -207,26 +207,11 @@ theorem success (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
     dsimp only
     split <;> simp
 
-private theorem candidates (t : ℕ) (ht : t ≤ Fintype.card M) (dummy : M) :
-    ∃ (chosen : Finset M) (x : M) (xs : List M),
-      chosen.card = t ∧ xs.length = t - 1 ∧ ∀ m ∈ chosen, m ∈ xs ∨ m = x := by
-  obtain ⟨chosen, _, card⟩ := Finset.exists_subset_card_eq
-    (show t ≤ (Finset.univ : Finset M).card by simpa using ht)
-  have len : chosen.toList.length = t := by simpa using card
-  cases e : chosen.toList with
-  | nil =>
-    refine ⟨chosen,dummy,[],card,?_,?_⟩
-    · rw [e] at len
-      simp [← len]
-    · intro m mem
-      have h := Finset.mem_toList.mpr mem
-      simp [e] at h
-  | cons x xs =>
-    refine ⟨chosen,x,xs,card,?_,?_⟩
-    · rw [e, List.length_cons] at len
-      omega
-    · intro m mem
-      simpa [e,or_comm] using (Finset.mem_toList.mpr mem)
+/-- Use the first t distinct messages in a fixed enumeration of M.
+The head is a free final guess. Only the tail costs plaintext checks. -/
+def listSolver (t : ℕ) (dummy : M) : Theorem7.Attack u PK M S C R :=
+  let L := (Finset.univ : Finset M).toList.take t
+  solver (L.headD dummy) L.tail
 
 end Guess
 
@@ -238,14 +223,25 @@ variable [DecidableEq PK] [DecidableEq C] [DecidableEq M] [DecidableEq S]
 can return the remaining message when every check fails. -/
 theorem guess_free (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
     (cap t : ℕ) (hc : 0 < cap) (ht : t ≤ Fintype.card M) (dummy : M) :
-    ∃ B : Theorem7.Attack u PK M S C R,
-      (∀ p, Within STEventTrace.hashCost (B p) 0) ∧
+    let B : Theorem7.Attack u PK M S C R := Guess.listSolver t dummy
+    (∀ p, Within STEventTrace.hashCost (B p) 0) ∧
       (∀ p, Within pcoCost (B p) (t-1)) ∧
       (∀ p, Within (STEventTrace.hashCost + pcoCost) (B p) (t-1)) ∧
       (t:ℝ) / Fintype.card M * (1 - (STSecret.oneKeyFailure P total).toReal) ≤
         searchAdvantage (runROM (owPCA (Theorem7.st P) u cap B)) := by
-  obtain ⟨chosen, x, xs, card, len, cover⟩ := Guess.candidates t ht dummy
-  refine ⟨Guess.solver x xs, ?_, ?_, ?_, ?_⟩
+  let L := (Finset.univ : Finset M).toList.take t
+  let x := L.headD dummy
+  let xs := L.tail
+  let chosen := L.toFinset
+  have size : L.length = t := by simp [L, min_eq_left ht]
+  have nd : L.Nodup := (Finset.nodup_toList _).take
+  have card : chosen.card = t := (List.toFinset_card_of_nodup nd).trans size
+  have len : xs.length = t - 1 := by rw [show xs = L.tail from rfl, List.length_tail, size]
+  have cover : ∀ m ∈ chosen, m ∈ xs ∨ m = x := by
+    dsimp only [chosen, x, xs]
+    cases L <;> simp [or_comm]
+  dsimp only [Guess.listSolver]
+  refine ⟨?_, ?_, ?_, ?_⟩
   · intro p
     simpa only [STEventTrace.hashCost, Nat.mul_zero] using
       Guess.budget (C:=C) (S:=S) (R:=R) STEventTrace.hashCost rfl x xs p

@@ -6,8 +6,12 @@ import SecurityProofs.AppendixC.UMultiTouch
 import SecurityProofs.AppendixC.UIncorrectAverage
 import SecurityProofs.Shared.JointROM
 
-/-! Tight multi-user, multi-challenge Appendix C Lemma 4 (`[GHS25, Theorem 24]`
-/ Figure 13 key-tagged final hash `F(pk, m, ct)`).
+/-! Tight multi-user, multi-challenge Appendix C Lemma 4 for a tagged final hash.
+
+`uTagged` tags only the implicit-rejection U step, using `F(pk, m, ct)`.
+The underlying ST transform uses the same untagged coin oracle `G(m, salt)`
+for every user. The full GHS25 construction also includes the public key
+in the coin oracle. The bounds here apply to the former combination.
 
 Tagging `F` with the user's public key eliminates cross-user overlaps whenever
 the `u` generated public keys are pairwise distinct (`pkCollision P u`).
@@ -18,7 +22,7 @@ simulates all `u` users simultaneously with at most `qG` queries to `G` and
 - fallback-guessing loss `qF / |M|` (zero `u` factor),
 - within-user challenge-collision loss `u * C(cap, 2) / (|M| * |S|)`,
 - pre-challenge decapsulation loss `cap * qD / (|M| * |S|)` (zero `u` factor),
-and composing with `Lemma2.exists_paper_bound_salted` yields a tight factor-`2`
+and composing with `Lemma2.paper_bound_salted` yields a tight factor-`2`
 reduction directly to multi-user `IND_{cap, u}-CPA` of the base PKE. -/
 namespace Frodo.Security.Lemma4Tight
 open Games OracleSpec OracleComp SimOracle DeferredSampling USimulation UChallenge
@@ -29,8 +33,8 @@ set_option maxHeartbeats 1500000
 
 variable {PK SK C M Salt R K α β : Type}
 
-/-- GHS25 Figure 13 oracles: coin derivation `G(m, salt)` and key-tagged final
-hash `F(pk, m, (c, salt))`. -/
+/-- Coin derivation `G(m, salt)` is shared across keys. Only the final
+hash `F(pk, m, (c, salt))` takes the public key. -/
 abbrev TagOracles (PK M Salt C R K : Type) : OracleSpec (Unit ⊕ Unit) :=
   ((M × Salt) →ₒ R) ++ₒ ((PK × M × (C × Salt)) →ₒ K)
 
@@ -49,7 +53,8 @@ private def fCall (pk : PK) (m : M) (ct : C × Salt) : PublicComp (TagOracles PK
 private def liftCoins (p : ProbComp α) : PublicComp (TagOracles PK M Salt C R K) α :=
   simulateQ ⟨fun | query j t => OracleComp.lift (query (Sum.inl j) t)⟩ p
 
-/-- Figure 7 ST transform lifted into the key-tagged oracle signature. -/
+/-- Untagged ST of Frodo Figure 7 in an oracle signature that also
+provides a public-key-tagged final hash. ST calls only `G(m, salt)`. -/
 def stTagged [DecidableEq C] [Fintype Salt] [Nonempty Salt] (P : STU.Base PK SK C M R) :
     PKE (TagOracles PK M Salt C R K) PK (SK × PK) (C × Salt) M where
   keygen := do
@@ -66,7 +71,9 @@ def stTagged [DecidableEq C] [Fintype Salt] [Nonempty Salt] (P : STU.Base PK SK 
       let r ← gCall (PK := PK) (C := C) (K := K) m ct.2
       return if ct.1 = P.enc sk.2 m r then some m else none
 
-/-- GHS25 Figure 13 implicit-rejection `U_⊥` transform with key-tagged `F(pk, m, ct)`. -/
+/-- Implicit rejection using the key-tagged U step of GHS25 Figure 13
+over the untagged `stTagged` encryption scheme. Both acceptance and
+rejection include the public key in the final hash. -/
 def uTagged [DecidableEq C] [Fintype M] [Nonempty M] [Fintype Salt] [Nonempty Salt]
     (P : STU.Base PK SK C M R) :
     KEM (TagOracles PK M Salt C R K) PK ((SK × PK) × M) (C × Salt) K where
@@ -2546,7 +2553,8 @@ private theorem privateDraw_query_bind {u : ℕ} {X : Type} (n : ℕ) (t : unifS
       fun y => privateDraw (r y)) :=
   simulateQ_query_bind _ _ _
 
-/-- The tight `u`-user, `cap`-challenge `OW_{cap, u}-PCA` solver for GHS25 Figure 13. -/
+/-- Run the CCA adversary with a private final-hash table and record
+plaintext candidates together with the challenge history. -/
 def tightRecord (T : RowTable PK M (C × Salt) K) (pub : Fin u → PK)
     (A : OracleComp (Source u PK M Salt C R K) α) :
     Hist u cap (C × Salt) → List (Fin u × M × (C × Salt)) →
@@ -2573,6 +2581,8 @@ def tightRecord (T : RowTable PK M (C × Salt) K) (pub : Fin u → PK)
       if ct ∈ h.entries j then k none h xs
       else k (some (T (pub j, ct, none))) h xs) (fun h xs => pure (xs, h))
 
+/-- OW-PCA solver for `uTagged`. This definition samples the entire
+private table. Its oracle counts do not bound local running time. -/
 def tightSolver {u : ℕ} [NeZero u] (cap : ℕ) (dummy : M)
     (A : Attack u PK M Salt C R K) (pub : Fin u → PK) :
     OracleComp (STCoinReplace.Full u M Salt C R) (Fin u × M) := do
@@ -2982,14 +2992,11 @@ private theorem mean_le_of_sub_abs {A B C : Type} {ia1 ia2 : Fintype A} {ib1 ib2
   cases Subsingleton.elim ic1 ic2
   linarith [(abs_le.mp h).2]
 
-/-- **Tight Multi-User, Multi-Challenge Lemma 4 (`[GHS25, Theorem 24]` / Figure 13):**
-For the key-tagged `U_⊥[ST[P, G], F]` transform with `u` users (`u ≥ 1`) and `cap`
-challenges per user, the `IND_{cap, u}-CCA` advantage is bounded by **1×** the
-`u`-user, `cap`-challenge `OW_{cap, u}-PCA` advantage of `tightSolver` (making at
-most `qG` `G`-queries and `qF` plaintext-check queries), with ZERO `u` or `cap`
-multiplier on `OW_{cap, u}-PCA`, ZERO `u` factor on fallback guessing (`qF / |M|`)
-or pre-challenge decapsulations (`cap * qD / (|M| * |Salt|)`), and explicit
-public-key collision probability `pkCollision P u`. -/
+/-- Lemma 4 for tagged U over untagged ST. The success probability of
+`tightSolver` enters once. The remaining terms cover fallback guesses,
+repeated challenges, earlier decapsulations, correctness and public-key
+collisions. See `tightSolver_hashCost` and `tightSolver_pcoCost` for the
+solver's query bounds. -/
 theorem tight_multiuser_owPCA {u : ℕ} [NeZero u]
     (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
     (cap qF qD : ℕ) (dummy : M) (A : Attack u PK M Salt C R K)
@@ -3359,11 +3366,9 @@ theorem tight_multiuser_owPCA {u : ℕ} [NeZero u]
   rw [how_eq] at hmain
   linarith only [hmain, hfail_le]
 
-/-- **Tight Multi-User, Multi-Challenge Composition (Lemma 4 + Lemma 2):**
-Composing `tight_multiuser_owPCA` with `Lemma2.exists_paper_bound_salted` yields
-a **factor-`2`** reduction from `IND_{cap, u}-CCA` of GHS25 Figure 13 (`uTagged P`)
-directly to multi-user `IND_{cap, u}-CPA` of the base PKE `STBaseIND.plain P`,
-with ZERO `u` or `cap` multiplier on `Adv^{IND_{cap, u}-CPA}`! -/
+/-- The tagged CCA adversary runs inside `tightSolver`. Its recovery and
+overlap tests each use the original user count and challenge cap. Bounding
+both IND-CPA advantages by the same number gives coefficient two. -/
 theorem tight_multiuser_base_IND {u : ℕ} [NeZero u]
     (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
     (cap qG qF qD : ℕ) (dummy : M) (A : Attack u PK M Salt C R K)
@@ -3372,22 +3377,25 @@ theorem tight_multiuser_base_IND {u : ℕ} [NeZero u]
     (hd : ∀ pub, Within dCost (A pub) qD)
     (salts : (u * cap)^2 ≤ Fintype.card Salt)
     (legal : probFailure (runROM (Games.indCCA (uTagged P) u cap A)) = 0) :
-    ∃ (B : Lemma2.BaseTest u PK M C) (legalB : probFailure (Lemma2.experiment P cap B) = 0),
-      indAdvantage (runROM (Games.indCCA (uTagged P) u cap A)) legal ≤
-        2 * indAdvantage (Lemma2.experiment P cap B) legalB +
-        (6 * ((max 1 (qG + qF) : ℕ) : ℝ) + (qF : ℝ) + (cap : ℝ)) / Fintype.card M +
-        1 / (Fintype.card Salt : ℝ)^2 +
-        ((u : ℝ) * (cap.choose 2 : ℝ) + (cap : ℝ) * (qD : ℝ)) /
-          ((Fintype.card M : ℝ) * Fintype.card Salt) +
-        (((u * cap : ℕ) : ℝ) + (if qF = 0 then 0 else ((qG + qF + u * cap : ℕ) : ℝ) * u)) *
-          (STSecret.oneKeyFailure P total).toReal +
-        pkCollision P u := by
+    let solver := tightSolver (K := K) cap dummy A
+    indAdvantage (runROM (Games.indCCA (uTagged P) u cap A)) legal ≤
+      (indAdvantage (Lemma2.experiment P cap (Lemma2.winTest P cap solver dummy))
+          (Lemma2.winTest_total P total cap solver dummy) +
+       indAdvantage (Lemma2.experiment P cap (Lemma2.hitTest P cap solver dummy))
+          (Lemma2.hitTest_total P total cap solver dummy)) +
+      (6 * ((max 1 (qG + qF) : ℕ) : ℝ) + (qF : ℝ) + (cap : ℝ)) / Fintype.card M +
+      1 / (Fintype.card Salt : ℝ)^2 +
+      ((u : ℝ) * (cap.choose 2 : ℝ) + (cap : ℝ) * (qD : ℝ)) /
+        ((Fintype.card M : ℝ) * Fintype.card Salt) +
+      (((u * cap : ℕ) : ℝ) + (if qF = 0 then 0 else ((qG + qF + u * cap : ℕ) : ℝ) * u)) *
+        (STSecret.oneKeyFailure P total).toReal +
+      pkCollision P u := by
   have h1 := tight_multiuser_owPCA (K := K) P total cap qF qD dummy A hf hd legal
-  obtain ⟨B, legalB, h2⟩ := Lemma2.exists_paper_bound_salted (K := K) P total u cap qG qF dummy
+  have h2 := Lemma2.paper_bound_salted (K := K) P total u cap qG qF dummy
     (tightSolver (K := K) cap dummy A)
     (tightSolver_hashCost (K := K) cap qG dummy A hg)
     (tightSolver_pcoCost (K := K) cap qF dummy A hf) salts
-  refine ⟨B, legalB, ?_⟩
+  dsimp only at h2 ⊢
   have ha : (6 * ((max 1 (qG + qF) : ℕ) : ℝ) + (qF : ℝ) + (cap : ℝ)) / Fintype.card M =
       6 * ((max 1 (qG + qF) : ℕ) : ℝ) / Fintype.card M + (qF : ℝ) / Fintype.card M + (cap : ℝ) / Fintype.card M := by
     ring

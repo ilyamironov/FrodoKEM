@@ -44,6 +44,10 @@ theorem limitedTester_eq (base : Ietf.Primitives) (ψ : (Fin u → Pub p) → St
   · exact congrArg (mixed _) (funext slot)
   · rfl
 
+/-- Restricted controller with only G₁, G₂ and F as public hash
+oracles. The sampled expansion table is available to the simulator,
+but the controller has no query port for it. See `multi_ext_to_lwe_sum`
+for a model with coherent expansion access. -/
 theorem fair_limited_tester (base : Ietf.Primitives) (ψ : (Fin u → Pub p) → State Z)
     (unit : ∀pks,‖ψ pks‖=1) (A : Controller p Z u) (cap q qD : ℕ)
     (calls : ∀view,Within slotWeight (A view) q)

@@ -6,6 +6,7 @@ export PYTHONDONTWRITEBYTECODE=1
 lake build
 lake env lean Tests/Audit.lean
 lake env lean Tests/IetfVectors.lean
+lake env lean --run Tests/KatCheck.lean
 lake env python3 Tests/imports.py
 python3 CRef_to_Lean/check-source.py
 python3 CRef_to_Lean/caller-heap/extract.py

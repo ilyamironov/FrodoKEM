@@ -23,6 +23,27 @@ variable {PK SK C M S R K : Type} {u : ℕ} [NeZero u]
   [SelectableType K] [SelectableType R]
   [∀ j, SelectableType ((STU.Oracles (PK × M) S C R K).range j)]
 
+/-- On distinct public keys, extract the first public overlap from the CCA
+attack. The collision term covers the fixed response on duplicate keys. -/
+def selectorSolver (cap : ℕ) (dummy : M) (A : Attack u PK M S C R K) :
+    Theorem7.Attack u PK M S C R := fun pk =>
+  if Function.Injective pk then Extract.solver cap dummy A pk else pure (0,dummy)
+
+/-- The single IND-CPA tester for the selector reductions. The false branch
+of Theorem 7 reports overlap and never needs a secret key from the game. -/
+def selectorTest (P : STU.Base PK SK C M R) (cap : ℕ) (dummy : M)
+    (A : Attack u PK M S C R K) : Lemma2.BaseTest u PK M C :=
+  Theorem7.test cap dummy P (selectorSolver cap dummy A) false
+
+theorem selectorTest_legal (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
+    (cap : ℕ) (dummy : M) (A : Attack u PK M S C R K) :
+    probFailure (Lemma2.experiment P cap (selectorTest P cap dummy A)) = 0 := by
+  let D := Theorem7.compile P (selectorSolver cap dummy A)
+  let E := Theorem7.eventReduction cap dummy D
+  change probFailure (runROM (indCPA (STBaseIND.plain P) u cap (STBaseIND.internalize E))) = 0
+  rw [← STBaseIND.internalize_auxiliary P u cap E]
+  exact Theorem7.event_legal P total u cap dummy D
+
 /-- A direct reduction with the expected charge on injective public-key
 lists, plus the probability of a repeated public key in doubled bias. -/
 theorem direct_with_fee (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
@@ -38,18 +59,18 @@ theorem direct_with_fee (P : STU.Base PK SK C M R) (total : probFailure P.keygen
         probOutput (close ∅ (Theorem7.online P (Extract.pub ks) dummy true
           (Theorem7.compileAt P (Extract.pub ks) a) (Hist.empty (limit:=cap)) ∅ ∅)) true +
         fee ks) :
-    ∃ (B : Lemma2.BaseTest u PK M C) (legal : probFailure (Lemma2.experiment P cap B) = 0),
-      2 * advantage (runROM (indCCA (kem P) u cap A)) ok ≤
+    let B := selectorTest P cap dummy A
+    let legal := selectorTest_legal P total cap dummy A
+    2 * advantage (runROM (indCCA (kem P) u cap A)) ok ≤
         2 * advantage (Lemma2.experiment P cap B) legal +
         Theorem7.saltCost u cap q t (Fintype.card M) (Fintype.card S) +
         expect (STEventTrace.keys P.keygen u) (fun ks =>
           if Function.Injective (Extract.pub ks) then (fee ks).toReal else 0) +
         keyCollision P u + (qH:ℝ)/Fintype.card M +
         replay u cap qD (Fintype.card M) (Fintype.card S) := by
-  let D : Theorem7.Attack u PK M S C R := fun pk =>
-    if Function.Injective pk then Extract.solver cap dummy A pk else pure (0,dummy)
+  let D := selectorSolver cap dummy A
   have budget (p) : Within Theorem7.jointCost (D p) q := by
-    unfold D
+    unfold D selectorSolver
     split
     · apply Extract.budget _ _ _ _ (fun _ => rfl) rfl
       rw [Theorem7.jointCost, Extract.charge_joint]
@@ -62,12 +83,11 @@ theorem direct_with_fee (P : STU.Base PK SK C M R) (total : probFailure P.keygen
   let E := Theorem7.eventReduction cap dummy (Theorem7.compile P D)
   have legal := Theorem7.event_legal P total u cap dummy (Theorem7.compile P D)
   have law : runROM (Games.indCPA (Theorem7.basePKE P) u cap E) =
-      Lemma2.experiment P cap (STBaseIND.internalize E) :=
+      Lemma2.experiment P cap (selectorTest P cap dummy A) :=
     STBaseIND.internalize_auxiliary P u cap E
   have test := Theorem7.event_to_ind P u cap dummy (Theorem7.compile P D) legal
   rw [← twice_advantage] at test
   have h := test.trans (add_le_add le_rfl (Theorem7.dummy_bound P cap q t dummy D budget single))
-  refine ⟨STBaseIND.internalize E, law ▸ legal, ?_⟩
   simp only [advantage, ← law]
   refine (cca_touch P total cap qH qD A hf hd ok).trans
     (add_le_add_left (add_le_add_left (le_trans ?_ (add_le_add (add_le_add h le_rfl) le_rfl)) _) _)

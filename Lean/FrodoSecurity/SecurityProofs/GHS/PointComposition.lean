@@ -26,7 +26,8 @@ theorem point_to_indCPA (P : STU.Base PK SK C M R) (total : probFailure P.keygen
     (hf : ∀ p, Within UQueryExtraction.fCost (A p) qH)
     (hd : ∀ p, Within UQueryExtraction.dCost (A p) qD)
     (ok : probFailure (runROM (indCCA (kem P) u cap A)) = 0) :
-    ∃ (D : Lemma2.BaseTest u PK M C) (legal : probFailure (Lemma2.experiment P cap D) = 0),
+    ∃ b : Bool, let D := Theorem7.test cap dummy P (extractor P cap t dummy A) b
+    ∃ legal : probFailure (Lemma2.experiment P cap D) = 0,
       2 * advantage (runROM (indCCA (kem P) u cap A)) ok ≤
         4 * advantage (Lemma2.experiment P cap D) legal + (cap:ℝ)/Fintype.card M +
         Theorem7.saltCost u cap q width (Fintype.card M) (Fintype.card S) +

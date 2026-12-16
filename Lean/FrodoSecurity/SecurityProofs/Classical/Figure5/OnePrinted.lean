@@ -1,9 +1,11 @@
 import SecurityProofs.Classical.Figure5.OnePadded
 import SecurityProofs.Classical.Figure5.GaussianDivergence
 
-/-! One user and one challenge, using the actual raw ideal generator,
+/-! Legacy single-slot comparison with an ideal generator,
 tagged expansion, and the profile's printed Table 3 divergence ceiling.
-The two uniform-secret LWE distinguishers both use the padded true branch. -/
+Both tests use the padded true branch. This version charges every simulator
+row in the divergence exponent and can exceed one at small budgets.
+For the selected-slot comparison use Figure5TightOneCCA.one. -/
 namespace Frodo.Security.Figure5OnePrinted
 
 open Frodo Ietf USimulation Figure5Profile

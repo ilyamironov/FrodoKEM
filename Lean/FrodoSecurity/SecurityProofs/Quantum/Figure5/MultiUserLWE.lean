@@ -3,11 +3,12 @@ import SecurityProofs.Quantum.SlotCompileCorrect
 import SecurityProofs.Quantum.SlotAveraging
 import SecurityProofs.Quantum.MultiCoins
 
-/-! # End-to-End Multi-User (`u, c ≥ 1`) Quantum Figure 5 IND-CCA → Uniform-Secret LWE
+/-! # Extended-oracle multi-user (`u, c ≥ 1`) Quantum Figure 5 IND-CCA → Uniform-Secret LWE
 
-Closes all four remaining multi-user gaps between Theorem 2 and Theorems 3–4
-across all twelve FrodoKEM profiles (both ideal SHAKE and ideal AES matrix
-generators):
+Each slot is bounded by the single-user reduction. Its hash cap includes
+the cost of simulating other slots and decapsulations. At level 640,
+a squared slot budget of at least 2^59 already makes this bound exceed
+one, regardless of LWE hardness. See `CountThreshold`.
 
 1. **Full coherent multi-user quantum oracles (`MultiExtController p Z u`):**
    coherent superposition access to ALL SIX FrodoKEM symmetric primitives —
@@ -18,7 +19,7 @@ generators):
 2. **Decoupled shared raw-byte noise-expansion table `T`** across all `u` users
    and `cap` slots (with exact budgets `qK' = qK + (u - 1)` and
    `qE' = qE + (u * cap - 1) + qD`);
-3. **Exact non-vacuous paper Rényi switch `s = 32n + 64`** (`transfer p 1 1`,
+3. **Single-slot Rényi switch `s = 32n + 64`** (`transfer p 1 1`,
    factor `1.946 / 1.550 / 3.118`, independent of `u, cap, q, qD, qK, qE`),
    keeping all simulated users and slots at exact finite Table 3 noise;
 4. **Ideal SHAKE / ideal AES `Gen` → uniform `A` (`1 / acceptance p`) → `8 + 8`
@@ -1163,7 +1164,7 @@ theorem singleExtSlot_eq_extSource {u cap : ℕ} (base : Primitives)
   singleExtSlot_eq_extSource_N base ψ unit A j s b (extSlotWidth base A j s)
     (extSlotWidth_ge base A j s)
 
-/-! ### Part 5: Pathwise Query Budgets & End-to-End Multi-User Quantum Theorem 2 → LWE -/
+/-! ### Part 5: Pathwise query budgets and the slot reduction -/
 
 /-- Query weight selectors for `ExtSource p Z u`. -/
 def gWeight : (ℕ ⊕ ExtOp) ⊕ (Unit ⊕ Unit) → ℕ
@@ -1437,8 +1438,9 @@ theorem slotExtStrategy_bounded {u cap : ℕ} (base : Primitives)
   simp only [one_mul, zero_mul, add_zero] at bf bd bk be
   exact compileExt_fits _ _ _ true _ _ _ _ _ bg bf bd bk be
 
-/-- **End-to-End Multi-User (`u, cap ≥ 1`) Quantum Figure 5 IND-CCA → Uniform-Secret
-Exact Rounded-Gaussian Decision-LWE (Sum Form, All 12 Profiles).** -/
+/-- Sum the single-user count bound over all challenge slots,
+averaging over the other users' coins. Each summand has a specified
+uniform-secret decision-LWE tester. -/
 theorem multi_ext_to_lwe_sum {u cap : ℕ} [LinearOrder (Derive p)] (base : Primitives)
     (ψ : (Fin u → Pub p) → State Z) (unit : ∀ pks, ‖ψ pks‖ = 1)
     (A : MultiExtController p Z u) (qG qF qD qK qE t : ℕ)
@@ -1466,17 +1468,9 @@ theorem multi_ext_to_lwe_sum {u cap : ℕ} [LinearOrder (Derive p)] (base : Prim
     (slotExtBudget p qG qF qD u cap) (qK + (u - 1)) (qE + (u * cap - 1) + qD) t
     (slotExtStrategy_bounded base ψ unit A j s os qG qF qD qK qE caps) le_rfl le_rfl
 
-/-- **End-to-End Multi-User (`u, cap ≥ 1`) Quantum Figure 5 IND-CCA → Uniform-Secret
-Exact Rounded-Gaussian Decision-LWE (Single Concrete Witness, All 12 Profiles).**
-
-Closes ALL FOUR remaining multi-user gaps between Theorem 2 and Theorems 3–4:
-- Coherent quantum access to `G₁`, `G₂`, `F`, `Gen` (unbounded), `0x5F` (`qK`),
-  and `0x96` (`qE`), plus adaptive classical `Decaps(j, ct)` across all `u` users;
-- Decoupled raw-byte noise expansion table `T` with exact budgets `qK + (u - 1)`
-  and `qE + (u * cap - 1) + qD`;
-- Exact non-vacuous paper Rényi divergence switch at `s = 32n + 64`;
-- Ideal SHAKE / ideal AES `Gen` → uniform `A` (`1 / acceptance p`) → `8 + 8`
-  Theorem 3 + Theorem 4 uniform-secret exact rounded-Gaussian decision-LWE. -/
+/-- Upper bound by the number of slots times the largest summand
+over slots and other users' coins. This existential form does not
+give an efficient algorithm to choose the maximizing slot and coins. -/
 theorem multi_ext_to_lwe {u cap : ℕ} [NeZero u] [NeZero cap] [LinearOrder (Derive p)]
     (base : Primitives) (ψ : (Fin u → Pub p) → State Z) (unit : ∀ pks, ‖ψ pks‖ = 1)
     (A : MultiExtController p Z u) (qG qF qD qK qE t : ℕ)

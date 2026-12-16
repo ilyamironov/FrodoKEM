@@ -6,33 +6,22 @@ import SecurityProofs.AppendixC.Lemma4Tight
 import SecurityProofs.PKE.Theorem3MultiUser
 import SecurityProofs.PKE.Theorem4BitReduction
 
-/-! # Lazy-Table ROM Equivalence and Explicit Reduction Complexity Bounds
+-- Permit the fixed powers of two in these statements during elaboration.
+set_option exponentiation.threshold 2048
 
-Addresses the running-time, table-size, and complexity obligations for Theorems 1 and 3 and
-Lemmas 2 and 4 (ePrint 2025/1861):
+/-! # Component costs of the reductions
 
-1. **Part 1 — Generic Finite-List Lazy-Table ROM Equivalence (`LazyROM`):**
-   Replaces exponentially large full random-oracle tables `H : α → β` (such as `Table p`, `G₁`,
-   `G₂`, `F`, `G`) with finite association lists `List (α × β)` whose size is bounded by the
-   query budget `q` (`cache.length ≤ q`) and whose linear lookup cost is bounded by
-   `q * (q + 1) / 2` key equality comparisons, while proving **exact distributional equality**
-   with the full random-function table (`lazy_eq_full_table`, `lazy2_eq_full_table`).
-
-2. **Part 2 — Theorem 1 Multi-User Cached Reduction Complexity:**
-   Extends `Figure5OneTesterWork.guess_work` from single-user (`u = 1, c = 1`, `e + d * g`) to
-   arbitrary multi-user `Figure5TightMultiCCA.listMultiCached` (`u, c ≥ 1`) with cached
-   re-encryption budget `qE + (u*c - 1) + d + 1_{d>0}(qG + (u*c - 1) + d)`, exact 330-bit
-   Gaussian word count and comparison bound, and lazy `PublicGenLazy` matrix generation
-   (zero exponentially large `Table p` materialization).
-
-3. **Part 3 — Explicit Complexity Budgets for Lemmas 2 and 4:**
-   Certifies zero external random-oracle queries and exact challenge / `PCO` / lazy-table
-   budgets for `Lemma2.winTest`, `Lemma2.hitTest`, and `Lemma4Tight.tightSolver`.
-
-4. **Part 4 — Explicit Arithmetic & Boolean Circuit Complexity for Multi-User Theorem 3 + 4:**
-   Meters exact mod-`q` matrix multiply-add operations for multi-user `FrodoPKE` key generation
-   and encryption simulation in `Theorem3MultiUser`, and composes directly with Theorem 4's
-   explicit LUT3 Boolean preprocessing circuit (`NormalForm.BitCircuit.circuit_theorem4`). -/
+1. `lazy_eq_full_table` proves the law and comparison count for a generic
+   association-list implementation of a finite random oracle.
+2. `theorem1_multi_cached_work` meters the padded tester with a finite
+   Gaussian sampler using 330-bit words. The IETF sampler uses 16-bit words.
+   Lazy Gen is a separate theorem for bounded players.
+3. The Lemma 2 and 4 results prove legality and external query bounds.
+   They do not transfer the generic comparison count to those tests.
+4. The multi-user matrix operation count and the two preprocessing
+   circuit bounds concern different components. The circuit proof uses
+   the factor-four variant of Theorem 4. It does not price the pivot proof
+   or the complete adaptive distinguisher. -/
 
 namespace Frodo.Security.ReductionComplexity
 
@@ -402,10 +391,8 @@ variable {PK SK C M Salt R K : Type}
   [DecidableEq PK] [DecidableEq C] [DecidableEq M] [DecidableEq Salt] [DecidableEq R]
   [Nonempty M] [Nonempty Salt] [Nonempty R] [Nonempty K] [SelectableType R] [SelectableType K]
 
-/-- **Lemma 2 Reduction Complexity (`Lemma2.winTest` & `Lemma2.hitTest`):**
-Both base `IND_{cap, u}-CPA` reductions constructed in `Lemma2` completely internalize the
-random oracle `G` via lazy private caching (`0` external random-oracle queries, `STBaseIND.internalize`),
-preserve exact legality (`probFailure = 0`), and invoke the source OW-PCA adversary `A` once. -/
+/-- The two base IND-CPA tests internalize the auxiliary oracle and
+have zero probability of failure. Their local lookup costs are unmetered. -/
 theorem lemma2_reduction_complexity (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
     (u cap : ℕ) (dummy : M) (A : Lemma2.Attacker u PK M Salt C R) :
     (∀ pub, Within (STBaseIND.queryCost 1 0) (Lemma2.winTest P cap A dummy pub) 0) ∧
@@ -510,15 +497,9 @@ theorem simulateMultiUserPKE_spec {q n nb mb u c : ℕ}
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
   ring
 
-/-- **Combined Multi-User Theorem 3 + Theorem 4 Explicit Complexity Certificate (all 12 Frodo profiles):**
-Combines:
-1. Exact multi-user algebraic operation count `theorem3MatrixOps p.n 8 8 u c` for simulating all
-   `u` public keys and `u * c` challenges in `Theorem3MultiUser.adaptive_frodo_uniform_secret`,
-2. Exact Boolean LUT3 gate budget `preprocessBudget p.n p.n (p.d - 1)` for the column Theorem 4
-   circuit and `preprocessBudget p.n (p.n + 8) (p.d - 1)` for the row Theorem 4 circuit (from
-   `NormalForm.BitCircuit.preprocess_size`), and
-3. The sharp multi-user adaptive `IND_{c, u}-CPA` → uniform-secret decision-LWE security bound
-   (`16u · ε_col + 16uc · ε_row + 32u · 2^{-t} + 32uc · 2^{-t}`). -/
+/-- Size and advantage bounds for two preprocessing circuits, together
+with the multiply-add count of the specified batched matrix computation.
+The matrix count is proved for every input to the simulator. -/
 theorem theorem3_4_multiuser_complexity
     {d n nb mb u c : ℕ} [NeZero u] [NeZero c] [NeZero nb] [NeZero mb]
     (χ : PMF (RingQ d))
@@ -536,10 +517,16 @@ theorem theorem3_4_multiuser_complexity
               invoke d n (n + nb) testRow ((preprocess n (n + nb) d).eval (Sum.elim (packet Y b₀) (packet z.1 z.2))))) -
            Hybrid.win (sourceIdeal (fun Y b₀ z =>
               invoke d n (n + nb) testRow ((preprocess n (n + nb) d).eval (Sum.elim (packet Y b₀) (packet z.1 z.2)))))| ∧
-    theorem3MatrixOps n nb mb u c = u * (n * nb * n) + u * c * (mb * n * n + mb * nb * n) := by
+    ∀ (As : Fin u → Matrix (Fin n) (Fin n) (RingQ d))
+      (Ss Es : Fin u → Matrix (Fin n) (Fin nb) (RingQ d))
+      (S's E's : Fin u → Fin c → Matrix (Fin mb) (Fin n) (RingQ d))
+      (E''s Ms : Fin u → Fin c → Matrix (Fin mb) (Fin nb) (RingQ d)),
+      (simulateMultiUserPKE As Ss Es S's E's E''s Ms).2 = theorem3MatrixOps n nb mb u c := by
   have hcol := circuit_theorem4 d n n χ testCol
   have hrow := circuit_theorem4 d n (n + nb) χ testRow
-  exact ⟨hcol.1, hrow.1, hcol.2, hrow.2, rfl⟩
+  refine ⟨hcol.1, hrow.1, hcol.2, hrow.2, ?_⟩
+  intro As Ss Es S's E's E''s Ms
+  exact (simulateMultiUserPKE_spec As Ss Es S's E's E''s Ms).2.2
 
 end Theorem3And4Complexity
 

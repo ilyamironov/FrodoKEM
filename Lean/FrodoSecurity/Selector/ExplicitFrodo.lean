@@ -62,9 +62,9 @@ theorem explicit_fresh_selector (sample : W → Residue d)
       (_pPlain : columnGap χ (V.experiment χ).test ≤ eP)
       (_pShifted : ∀ j ∈ F.active, columnGap χ
         ((V.experiment χ).shiftedTest ((F.shifts j).iid (Fin (n+n)))) ≤ eP),
-    ∃ (B : Lemma2.BaseTest u (Design d n) Msg (Body d n))
-      (ok : probFailure (Lemma2.experiment P cap B) = 0),
-      2 * advantage (experiment P cap A false)
+    let B := Theorem8.selectorTest P cap dummy J
+    let ok := Theorem8.selectorTest_legal P (fresh_keygen_total n sample _ _) cap dummy J
+    2 * advantage (experiment P cap A false)
         (experiment_total P (fresh_keygen_total n sample _ _) cap A false legal) ≤
         2 * advantage (Lemma2.experiment P cap B) ok +
         Theorem7.saltCost u cap q t (Fintype.card Msg) (Fintype.card S) +
@@ -76,7 +76,7 @@ theorem explicit_fresh_selector (sample : W → Residue d)
   intro P q J budget G V gPlain gShifted pPlain pShifted
   have total : probFailure P.keygen = 0 := fresh_keygen_total n sample _ _
   have pos : 0 ≤ p := ENNReal.toReal_nonneg.trans (atom 0)
-  obtain ⟨B,ok,bound⟩ := ClassicalExplicit.to_indCPA P total cap qG qH qD t hq dummy A
+  have bound := ClassicalExplicit.to_indCPA P total cap qG qH qD t hq dummy A
     hg hh hd legal _ (pow_nonneg pos _) (spreadAll n sample _ _ p atom)
   have gPrice := selectionError_lwe sample cap qG A hg word F gPlain gShifted
   have pPrice : Theorem8.selectedError P cap q dummy J ≤
@@ -84,7 +84,7 @@ theorem explicit_fresh_selector (sample : W → Residue d)
     ClassicalFresh.selected_rate_lwe sample word (Theorem8.selector P.enc cap q dummy J)
       (Theorem8.selector_nonneg P.enc cap q dummy J)
       (Theorem8.sum_selector_le P.enc cap q dummy J budget hq) F pPlain pShifted
-  refine ⟨B,ok,bound.trans (add_le_add ?_ ?_)⟩
+  refine bound.trans (add_le_add ?_ ?_)
   · exact add_le_add (add_le_add (add_le_add (add_le_add le_rfl
       (mul_le_mul_of_nonneg_left pPrice (Nat.cast_nonneg q))) le_rfl) le_rfl) le_rfl
   · exact mul_le_mul_of_nonneg_left (add_le_add (add_le_add

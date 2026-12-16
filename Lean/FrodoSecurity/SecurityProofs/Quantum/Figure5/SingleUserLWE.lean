@@ -2,11 +2,15 @@ import SecurityProofs.Quantum.Figure5.SingleUserDecouple
 import SecurityProofs.Classical.Figure5.ChallengeRenyi
 import SecurityProofs.Classical.Figure5.OnePadded
 
-/-! End-to-end single-user (`u = 1, c = 1`) quantum Figure 5 IND-CCA reduction
+/-! Extended-oracle single-user (`u = 1, c = 1`) quantum Figure 5 IND-CCA reduction
 to two uniform-secret exact rounded-Gaussian decision-LWE experiments across
 all twelve FrodoKEM profiles (both ideal SHAKE and ideal AES matrix generators).
 
-Closes all four single-user gaps between Theorem 2 and Theorem 3/4:
+The reduction bounds a difference of probabilities. It does not
+establish a running time. For level 640 the upper bound exceeds one
+as soon as the squared G₁/G₂/F budget reaches 2^59. See `CountThreshold`.
+
+The four steps are
 1. Coherent quantum adversary access to `Gen` (unbounded), `0x5F` (`qK`), and
    `0x96` (`qE`) alongside `G₁`, `G₂`, `F`, and adaptive classical decapsulations;
 2. Decoupling the shared raw-byte noise-expansion table `T` from `(rk, re)`;
@@ -576,8 +580,8 @@ theorem freshHitProb_to_uniform_lwe (base : Ietf.Primitives) (A : ExtStrategy p 
       linarith
     linarith
 
-/-- End-to-end single-user quantum Figure 5 IND-CCA bound at a supplied
-uniform-secret rounded-Gaussian decision-LWE estimate `ε`. -/
+/-- Single-user count bound at a supplied uniform-secret rounded-Gaussian
+decision-LWE estimate. Its blind term can force the bound above one. -/
 def quantumLweBound (p : Profile) (B : QROM.Budget) (qK qE : ℕ) (ε : ℝ) : ℝ :=
   let q := B.q + B.qF
   let N := 1 * (16 * p.n) + 1 * (16 * p.n + 64)
@@ -590,7 +594,7 @@ def quantumLweBound (p : Profile) (B : QROM.Budget) (qK qE : ℕ) (ε : ℝ) : �
   2 * plantCost p B.q B.qD +
   QROM.simulationLoss B + 2 * QROM.correctnessLoss B
 
-/-- **Single-user (`u = 1, c = 1`) end-to-end quantum FrodoKEM IND-CCA →
+/-- **Single-user (`u = 1, c = 1`) extended-oracle quantum FrodoKEM IND-CCA →
 uniform-secret exact rounded-Gaussian decision-LWE theorem.**
 Covers all twelve profiles (both ideal SHAKE and ideal AES matrix generators),
 coherent quantum queries to `G₁`, `G₂`, `F`, `Gen` (unbounded), `0x5F` (`qK`),

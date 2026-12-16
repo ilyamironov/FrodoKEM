@@ -4,7 +4,7 @@ Start with the [annotated published paper](../FrodoKEM-annotated-claims.pdf). Se
 
 [GHS25 in Lean](../GHS25/README.md) compares the [published and verified bounds](../GHS25/GHS25.pdf) for Theorems 5–8. The [FrodoPKE application](../GHS25/SELECTOR.md) covers the classical and quantum selector assumptions for all three profiles.
 
-[FrodoPaperTheorems.lean](FrodoPaperTheorems.lean) exports the five main theorems under `Frodo.Security.Paper`. To inspect the classical and quantum multi-user Figure 5 statements:
+[FrodoPaperTheorems.lean](FrodoPaperTheorems.lean) groups results corresponding to Theorems 1–5 under `Frodo.Security.Paper`. The [audit response](../LEAN-AUDIT.md) identifies the conditional results and changed theorem names. To inspect the classical and quantum multi-user Figure 5 statements, run the following in Lean.
 
 ```lean
 import FrodoPaperTheorems
@@ -17,7 +17,7 @@ The [chapter imports](SecurityProofs/Claims) collect the proofs and the [claims 
 
 ## Build
 
-Extract the three directories into the same parent directory. See [BUILD.md](../BUILD.md) for exact pins and C replay prerequisites. `FrodoSecurity` imports the sibling [FactoredFrodo](../FactoredFrodo/README.md) package for the algorithms, byte formats and C refinements, and [VCVioCore](../VCVioCore/ATTRIBUTION.md) for the oracle model. The `lean-toolchain` files pin Lean 4.36.0. The [manifest](lake-manifest.json) pins Mathlib v4.36.0 and its dependencies.
+Keep the three Lean packages together under `Lean/` in the full repository. The official known-answer test reads the response file under `FrodoKEM/KAT/`. See [BUILD.md](../BUILD.md) for exact pins and C replay prerequisites. `FrodoSecurity` imports the sibling [FactoredFrodo](../FactoredFrodo/README.md) package for the algorithms, byte formats and C refinements, and [VCVioCore](../VCVioCore/ATTRIBUTION.md) for the oracle model. The `lean-toolchain` files pin Lean 4.36.0. The [manifest](lake-manifest.json) pins Mathlib v4.36.0 and its dependencies.
 
 ```sh
 cd FactoredFrodo

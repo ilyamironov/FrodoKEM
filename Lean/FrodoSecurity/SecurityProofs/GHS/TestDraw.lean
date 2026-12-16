@@ -14,11 +14,6 @@ variable {PK SK M S C R X : Type} {u : ℕ}
   [DecidableEq PK] [DecidableEq C] [DecidableEq M] [DecidableEq S]
   [Fintype M] [Nonempty M] [Fintype S] [Nonempty S] [SelectableType R]
 
-def test (cap : ℕ) (dummy : M) (P : STU.Base PK SK C M R)
-    (A : Attack u PK M S C R) (b : Bool) : Lemma2.BaseTest u PK M C :=
-  if b then internalize (winTest cap (compile P A) dummy)
-  else internalize (eventReduction cap dummy (compile P A))
-
 /-- Both testers return false on an aborted private computation. -/
 def privateDraw (d : ProbComp X) (k : X → INDComp Trivial u M C Bool) :
     INDComp Trivial u M C Bool :=

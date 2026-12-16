@@ -1,34 +1,31 @@
 import SecurityProofs.Lattice.DecisionOracle.ClosedDecoder
 import SecurityProofs.Lattice.FiniteDecoder.PathCircuit
 import SecurityProofs.Lattice.GaussianSampler.Readout
-import SecurityProofs.Lattice.Remark3DGS
 
-/-! # Unified end-to-end polynomial bit-time Theorem 5 + Remark 3 composition
+/-! # Polynomial bit-time Theorem 5 with a variable-width DGS oracle
 
-Combines all verified components of Theorem 5 (ePrint 2025/1861, §C.1.5) into a single
-unified end-to-end theorem `certified_bit_time_decoder`:
+The decoder uses variable-width DGS samples. Remark 3 proves a
+separate bound for a generic adaptive controller. This file does
+not realize the decoder as such a controller.
 
 1. **Closed-radius BDD soundness (`≤ 4⁻ᵗ`)** against an opaque fresh-coin decision-LWE oracle
    (`BDDOpaque.certified_closed_decoder`).
-2. **Remark 3 fixed-width DGS simulation (`≤ 8 N ε` TV distance)** across all
-   `N = (2n+1) · t · queryTotal n K L · m` adaptive DGS queries via Peikert's `[Pei10, Thm 3.1]`
-   Gaussian convolution (`BDDRemark3.remark3_adaptive_8eps`).
-3. **Bit-exact grid square root** (`BDDClosedRadius.grid_root_bits`).
-4. **Bit-exact adaptive coordinate & score-comparison register controller** across every seed walk
+2. **Bit-exact grid square root** (`BDDClosedRadius.grid_root_bits`).
+3. **Bit-exact adaptive coordinate & score-comparison register controller** across every seed walk
    (`BDDApprox.path_projection`, `BDDApprox.controller_work`).
-5. **Bit-exact LWE row construction** (`RowBits.binary_row`) for every safe DGS reply and
+4. **Bit-exact LWE row construction** (`RowBits.binary_row`) for every safe DGS reply and
    compiled scalar Gaussian noise draw.
-6. **Bit-exact terminal coordinate decoding, inner radius checking, and outer closed-radius
+5. **Bit-exact terminal coordinate decoding, inner radius checking, and outer closed-radius
    squared-distance verification** (`RowBits.decode_binary`, `RowBits.check_binary`,
    `checkSqBinary`).
-7. **One unified explicit polynomial total bit-time bound** `totalBitTime` bounding the sum of
+6. **One unified explicit polynomial total bit-time bound** `totalBitTime` bounding the sum of
    all six bit-circuit stages (plus table setup, online draws, DGS call count, and fair-bit
    count). -/
 
 namespace Frodo.Security.Lattice.Theorem5EndToEnd
 
 open MeasureTheory BDDBasisMetric BDDCovariance BDDGridBudget BDDWalk BDDDescent BDDDirection
-open BDDFullRadius BDDApprox BDDFiniteGaussian BDDOpaque BDDRemark3
+open BDDFullRadius BDDApprox BDDFiniteGaussian BDDOpaque
 open BDDClosedRadius (innerRadius upper samples seeds grid outer_risk seedCount radicand denominator rootWidth valid)
 open BDDOracleWords (wordLimit)
 open WordSampler (setupPolynomial)
@@ -356,20 +353,16 @@ end Helpers
 noncomputable section
 set_option maxHeartbeats 800000
 
-/-- **Unified End-to-End Polynomial Bit-Time Theorem 5 (with Remark 3 Fixed-Width DGS Composition):**
+/-- **Polynomial bit-time Theorem 5 with variable-width DGS**
 
 Under the closed-radius BDD promise and fresh-coin decision-LWE advantage of
 `BDDOpaque.certified_closed_decoder`, plus input encoding width `W` covering the rational
 bases `M`, target `x`, squared radius `S`, and scalar Gaussian width `s`:
 
 1. **Soundness:** the closed-radius decoder recovers `z` except with probability `≤ (1/4)^t`.
-2. **Remark 3 Fixed-Width DGS Composition (`[Pei10, Thm 3.1]`):** any adaptive `N`-query
-   algorithm (`N = (2n+1) · t · queryTotal n K L · m`) distinguishing the variable-width DGS
-   oracle from Peikert's fixed-width coset DGS simulation (`s_0 ≥ η_ε(Λ)`) has TV distance
-   at most `8 · N · ε`.
-3. **Resource Counts:** exact DGS draw count `N`, decision-oracle slot count, and polynomial
+2. **Resource Counts:** exact DGS draw count `N`, decision-oracle slot count, and polynomial
    fair-bit count.
-4. **Bit-Exactness & Component Bit-Time Bounds:**
+3. **Bit-Exactness & Component Bit-Time Bounds:**
    - Outer grid square-root computation (`rootBits`) equals `upper n S` in `≤ 100·(rootWidth W b + 2)³` bits;
    - One-time Gaussian `bitTable` compilation runs in `≤ 32·setupPolynomial (2K)` bits;
    - Every online Gaussian draw (`drawBits`) matches `sampleCode` in `≤ onlinePolynomial` bits;
@@ -379,7 +372,7 @@ bases `M`, target `x`, squared radius `S`, and scalar Gaussian width `s`:
    - Every terminal decoding (`decodeBinary`), inner radius check (`checkBinary`), and outer
      closed-radius verification (`checkSqBinary`) matches its rational specification exactly in
      polynomial bit-time.
-5. **Unified Total Bit-Time Certificate:** summing all concrete stage costs over every seed,
+4. **Unified Total Bit-Time Certificate:** summing all concrete stage costs over every seed,
    repetition, walk, row, and verification yields a single polynomial bound `≤ totalBitTime`. -/
 theorem certified_bit_time_decoder
     (q n m L u H a Q t W b : ℕ) [NeZero q]
@@ -580,21 +573,6 @@ theorem certified_bit_time_decoder
     have h123 := Nat.add_le_add h12 h3
     exact Nat.add_le_add_right (Nat.add_le_add_right (Nat.add_le_add_right (Nat.add_le_add_right (Nat.add_le_add_right h123 _) _) _) _) _
   exact ⟨hfail, hcalls, hdgs, hfair, hroot.1, hroot.2, htable, hdraw, hCctrl, hrows, hterm, htot⟩
-
-/-- **Remark 3 + Theorem 5 Adaptive DGS Composition Corollary:**
-Replacing all `N = (2n+1) · t · queryTotal n K L · m` adaptive variable-width DGS queries in
-`certified_bit_time_decoder` with Peikert's `[Pei10, Thm 3.1]` fixed-width coset DGS simulation
-(at base width `r ≥ η_ε(Λ)`, `0 ≤ ε < 1`) changes the acceptance/decoding probability of ANY
-adaptive `N`-query decoder `A` by at most `8 · N · ε`. -/
-theorem theorem5_remark3_fixed_width_dgs
-    {n : ℕ} {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α]
-    (D : E n ≃L[ℝ] E n) {r ε : ℝ} (hr : 0 < r)
-    (he : 0 ≤ ε) (he1 : ε < 1) (hsmooth : SmoothingAt (lattice D) r ε)
-    (A : AdaptiveDGS n r α) (N : ℕ) (hN : A.Within N) (E : Set α) :
-    |(A.run (fun s _ => simAt D r s hr)).toMeasure.real E -
-     (A.run (fun s hs => BDDDGSFiber.law D s (hr.trans_le hs))).toMeasure.real E| ≤
-      8 * (N : ℝ) * ε :=
-  remark3_adaptive_8eps D hr he he1 hsmooth A N hN E
 
 end
 end Frodo.Security.Lattice.Theorem5EndToEnd

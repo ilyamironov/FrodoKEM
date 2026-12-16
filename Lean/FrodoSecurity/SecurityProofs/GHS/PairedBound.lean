@@ -85,13 +85,9 @@ private theorem contribution_bound (P : STU.Base PK SK C M R) (total : probFailu
         contribution P cap ks dummy (A (pub ks))) ≤
       4 * advantage (Lemma2.experiment P cap (test cap dummy P A b)) ok +
         (cap:ℝ)/Fintype.card M := by
-  obtain ⟨B, ok, choice, h⟩ := public_witness P total u cap dummy (compile P A)
-  have named : ∃ b, B = test cap dummy P A b := by
-    rcases choice with left | right
-    · exact ⟨true, left⟩
-    · exact ⟨false, right⟩
-  obtain ⟨b,rfl⟩ := named
+  obtain ⟨b, ok, h⟩ := public_witness P total u cap dummy (compile P A)
   refine ⟨b,ok,?_⟩
+  unfold test
   rw [← point_public P cap A] at h
   have branch_eq (x : Bool) :
       searchAdvantage (runROM (branch P u cap dummy x (compile P A))) =

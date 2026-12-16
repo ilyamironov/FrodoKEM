@@ -6,6 +6,23 @@ import Selector.Budget
 import Selector.CCA
 import Selector.Cache
 import Selector.CacheUnitary
+import Selector.CertAggregate
+import Selector.CertCCA
+import Selector.CertChecks
+import Selector.CertCos
+import Selector.CertLag
+import Selector.CertLagData
+import Selector.CertLagTable
+import Selector.CertMagnitude
+import Selector.CertMoment
+import Selector.CertMomentData
+import Selector.CertParams
+import Selector.CertPrice
+import Selector.CertProof
+import Selector.CertRows
+import Selector.CertSampler
+import Selector.CertSquare
+import Selector.CertSupport
 import Selector.ClassicalAverage
 import Selector.ClassicalBudget
 import Selector.ClassicalCCA
@@ -35,6 +52,19 @@ import Selector.ClassicalWatch
 import Selector.ClassicalWeights
 import Selector.ClassicalXOF
 import Selector.Column
+import Selector.ColumnCCA
+import Selector.ColumnContrast
+import Selector.ColumnFresh
+import Selector.ColumnGenerator
+import Selector.ColumnJoint
+import Selector.ColumnPMF
+import Selector.ColumnPrice
+import Selector.ColumnSeed
+import Selector.ColumnSelection
+import Selector.ColumnSum
+import Selector.ColumnSupport
+import Selector.ColumnTangent
+import Selector.ColumnWeights
 import Selector.Concrete
 import Selector.Decode
 import Selector.Envelope
@@ -53,6 +83,29 @@ import Selector.ExplicitSelection
 import Selector.ExplicitStep
 import Selector.ExplicitTotal
 import Selector.ExplicitVisits
+import Selector.FigureBudget
+import Selector.FigureBudgetMix
+import Selector.FigureBuffers
+import Selector.FigureCCA
+import Selector.FigureCell
+import Selector.FigureCellDefs
+import Selector.FigureFresh
+import Selector.FigureIdentity
+import Selector.FigureJoint
+import Selector.FigureJointCore
+import Selector.FigureKeyLaw
+import Selector.FigureKeyLawSlots
+import Selector.FigureKeys
+import Selector.FigureKeysDefs
+import Selector.FigureNoise
+import Selector.FigureNoiseBase
+import Selector.FigurePrice
+import Selector.FigureRate
+import Selector.FigureScores
+import Selector.FigureSeeded
+import Selector.FigureSelection
+import Selector.FigureTable
+import Selector.FigureTransfer
 import Selector.FilterBias
 import Selector.Final
 import Selector.ForkCache
@@ -88,6 +141,10 @@ import Selector.SelectorPrice
 import Selector.Shift
 import Selector.Single
 import Selector.Source
+import Selector.StatCCA
+import Selector.StatMoment
+import Selector.StatProof
+import Selector.StatRisk
 import Selector.TapeLaw
 
 /-! # GHS25 selector and expansion query audit
@@ -137,6 +194,10 @@ run_cmd do
 #print axioms Frodo.Security.GHS.ClassicalExplicit.to_indCPA
 #print axioms Frodo.Security.GHS.ClassicalExplicit.selectionError_le_worst
 #print axioms Frodo.Security.GHSFrodo.explicit_fresh_selector
+#print axioms Frodo.Security.GHS.Theorem8.selectorTest_legal
+#print axioms Frodo.Security.GHS.Theorem8.direct_with_fee
+#print axioms Frodo.Security.GHS.Theorem8.direct_average
+#print axioms Frodo.Security.GHSFrodo.classical_xof_selector
 #print axioms Frodo.Security.GHS.Theorem8.direct_selected
 #print axioms Frodo.Security.GHSFrodo.classical_fresh_selector
 #print axioms Frodo.Security.GHSFrodo.classical_seeded_selector
@@ -153,3 +214,23 @@ run_cmd do
 #print axioms FilterBias.Binary.optimal
 #print axioms FilterBias.Binary.sharp
 #print axioms Price.selector_price
+#print axioms GHS25.Selector.Shift.Frodo.selected_joint_seeded_lwe
+#print axioms Frodo.Security.Figure5Matching.weighted_selection
+#print axioms Frodo.Security.Figure5Matching.cca_selector640
+#print axioms Frodo.Security.Figure5Matching.cca_selector640_bits
+#print axioms Frodo.Security.Figure5Matching.Cert640.delta_le
+#print axioms Frodo.Security.Figure5Matching.sampler_wordLaw
+#print axioms Frodo.Security.Figure5Matching.frequency640_le
+#print axioms Frodo.Security.Figure5Matching.failure_charge640
+#print axioms Frodo.Security.Figure5Matching.cca_selector640_certified
+#print axioms GHS25.Selector.Shift.Frodo.selected_joint_unshifted
+#print axioms GHS25.Selector.Shift.Frodo.selected_one_column
+#print axioms Frodo.Security.Figure5Matching.Cert640.stat_delta
+#print axioms Frodo.Security.Figure5Matching.statistical640
+#print axioms Frodo.Security.Figure5Matching.cca_stat640
+#print axioms Frodo.Security.Figure5Matching.seeded_support640
+#print axioms Frodo.Security.Figure5Matching.wordPMF_ietf
+#print axioms Frodo.Security.Figure5Matching.seedColumnGap_eq_colAdv
+#print axioms Frodo.Security.Figure5Matching.weighted_column
+#print axioms Frodo.Security.Figure5Matching.cca_column640
+#print axioms Frodo.Security.Figure5Matching.cca_column640_bits

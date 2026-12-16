@@ -47,15 +47,16 @@ theorem exists_point_owPCA (P : STU.Base PK SK C M R) (total : probFailure P.key
     let p := UCandidateMachine.knownLimit u qH qD
     let g := qG + (if u = 1 then 0 else qD) + (u-1)*cap
     let N := u * cap
-    ∃ B : Theorem7.Attack u PK M S C R,
-      (∀ pub, Within pcoCost (B pub) p) ∧
+    let B := Theorem7.pointSolver (rowSolver P cap dummy A)
+    (∀ pub, Within pcoCost (B pub) p) ∧
       (∀ pub, Within STEventTrace.hashCost (B pub) (u * max g 1)) ∧
       2 * advantage (runROM (indCCA (kem P) u cap A)) ok ≤
         ((u + cap*u*(u-1) : ℕ) : ℝ) * searchAdvantage (runROM (owPCA (Theorem7.st P) u cap B)) +
         ((u*p : ℕ) : ℝ) / Fintype.card M + (N : ℝ) * (STSecret.oneKeyFailure P total).toReal +
         guessingTerm u cap qD (Fintype.card M) (Fintype.card S) := by
-  obtain ⟨B,checks,reads,score⟩ := exists_multiuser_owPCA P total cap qH qD qG hc dummy A hf hd hg ok
-  refine ⟨Theorem7.pointSolver B, fun pub => Theorem7.pointSolver_pco B pub _ (checks pub),
+  let B := rowSolver P cap dummy A
+  obtain ⟨checks,reads,score⟩ := exists_multiuser_owPCA P total cap qH qD qG hc dummy A hf hd hg ok
+  refine ⟨fun pub => Theorem7.pointSolver_pco B pub _ (checks pub),
     fun pub => Theorem7.pointSolver_g B pub _ (reads pub), ?_⟩
   rw [point_score (K:=K) P cap B, failure_tagged] at score
   rw [twice_advantage]
@@ -113,8 +114,8 @@ theorem one_challenge (P : STU.Base PK SK C M R) (total : probFailure P.keygen =
     (hg : ∀ pub, Within UQueryExtraction.gCost (A pub) qG)
     (ok : probFailure (runROM (indCCA (kem P) 1 1 A)) = 0)
     (budget : qD ≤ (2*qG + qH) * Fintype.card S) :
-    ∃ B : Theorem7.Attack 1 PK M S C R,
-      (∀ pub, Within pcoCost (B pub) qH) ∧
+    let B := Theorem7.pointSolver (USelectLazy.solver (tagged P) 1 dummy (encode A))
+    (∀ pub, Within pcoCost (B pub) qH) ∧
       (∀ pub, Within STEventTrace.hashCost (B pub) qG) ∧
       advantage (runROM (indCCA (kem P) 1 1 A)) ok ≤
         ((qG + qH : ℕ) : ℝ) / Fintype.card M +
@@ -122,7 +123,7 @@ theorem one_challenge (P : STU.Base PK SK C M R) (total : probFailure P.keygen =
         (STSecret.oneKeyFailure P total).toReal := by
   let B := Theorem7.pointSolver (USelectLazy.solver (tagged P) 1 dummy (encode A))
   obtain ⟨hp,hr,_,_,h⟩ := point_owPCA_budgets P total 1 qH qD qG dummy A hf hd hg ok
-  refine ⟨B,?_,?_,?_⟩
+  refine ⟨?_,?_,?_⟩
   · simpa only [UCandidateMachine.knownLimit, ite_true, Nat.add_zero] using hp
   · simpa only [ite_true, Nat.sub_self, Nat.zero_mul, Nat.add_zero] using hr
   · have hs : (0 : ℝ) < Fintype.card S := by exact_mod_cast Fintype.card_pos
@@ -135,7 +136,7 @@ theorem one_challenge (P : STU.Base PK SK C M R) (total : probFailure P.keygen =
       Nat.sub_self, Nat.choose_eq_zero_of_lt (by decide : 1 < 2),
       Nat.cast_one, Nat.cast_zero, one_mul, zero_mul, add_zero] at h
     have ow : 0 ≤ searchAdvantage (runROM (owPCA (Theorem7.st P) 1 1 B)) := ENNReal.toReal_nonneg
-    unfold B at ow ⊢
+    unfold B at ow
     push_cast at hit ⊢
     simp only [div_eq_mul_inv] at h hit ⊢
     linarith [ENNReal.toReal_nonneg (a:=STSecret.oneKeyFailure P total)]

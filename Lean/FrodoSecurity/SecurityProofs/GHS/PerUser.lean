@@ -19,7 +19,7 @@ variable {PK SK C M S R : Type} {u : ℕ} [NeZero u]
 
 open Theorem8.Duplicate
 
-private def distinctOnly (dummy : M) (A : Attack u PK M S C R) : Attack u PK M S C R :=
+def distinctOnly (dummy : M) (A : Attack u PK M S C R) : Attack u PK M S C R :=
   fun pk => if Function.Injective pk then A pk else pure (0,dummy)
 
 private theorem stopped (dummy : M) (A : Attack u PK M S C R)
@@ -53,7 +53,8 @@ term, even with many users or challenges and a large hash-query budget. -/
 theorem per_user_direct (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
     (cap q p t : ℕ) (dummy : M) (A : Attack u PK M S C R)
     (queries : ∀ pk, Within jointCost (A pk) q) (checks : ∀ pk, Within pcoCost (A pk) p) :
-    ∃ (B : Lemma2.BaseTest u PK M C) (ok : probFailure (Lemma2.experiment P cap B) = 0),
+    ∃ b : Bool, let B := test cap dummy P (distinctOnly dummy A) b
+    ∃ ok : probFailure (Lemma2.experiment P cap B) = 0,
       searchAdvantage (runROM (owPCA (st P) u cap A)) ≤
         4 * advantage (Lemma2.experiment P cap B) ok + (cap:ℝ)/Fintype.card M +
         saltCost u cap q t (Fintype.card M) (Fintype.card S) +
@@ -102,13 +103,21 @@ private theorem disjoint (P : STU.Base PK SK C M R) (total : probFailure P.keyge
   intro ks _
   split <;> simp
 
+/-- The two bits choose the duplicate-key policy and the base test.
+These are fixed choices of circuit, independent of all game randomness. -/
+def userTest (P : STU.Base PK SK C M R) (cap T : ℕ) (dummy : M)
+    (A : Attack u PK M S C R) (retry b : Bool) : Lemma2.BaseTest u PK M C :=
+  let D := distinctOnly dummy A
+  test cap dummy P (if retry then improve P dummy T D else D) b
+
 /-- Theorem 7 with the paper's q·δ(u) charge. The joint budget counts
 public G queries and plaintext checks on the same execution. The bound
 holds for every salt threshold and every cutoff on extra KeyGen calls. -/
 theorem per_user (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
     (cap q t T : ℕ) (hc : 0 < cap) (hq : 0 < q) (dummy : M) (A : Attack u PK M S C R)
     (queries : ∀ pk, Within jointCost (A pk) q) :
-    ∃ (B : Lemma2.BaseTest u PK M C) (ok : probFailure (Lemma2.experiment P cap B) = 0),
+    ∃ retry b : Bool, let B := userTest P cap T dummy A retry b
+    ∃ ok : probFailure (Lemma2.experiment P cap B) = 0,
       searchAdvantage (runROM (owPCA (st P) u cap A)) ≤
         4 * advantage (Lemma2.experiment P cap B) ok + (cap:ℝ)/Fintype.card M +
         saltCost u cap q t (Fintype.card M) (Fintype.card S) +
@@ -116,8 +125,11 @@ theorem per_user (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
   unfold Theorem8.residual
   rw [min_def]
   split
-  · simpa only [ite_eq_right hq.ne'] using per_user_direct P total cap q q t dummy A queries
+  · obtain ⟨b, ok, bound⟩ := per_user_direct P total cap q q t dummy A queries
       (fun pk => checks_le _ _ (queries pk))
+    refine ⟨false, b, ok, ?_⟩
+    rw [ite_eq_right hq.ne'] at bound
+    exact bound
   let D := distinctOnly dummy A
   let E := improve P dummy T D
   have single : SingleOnDuplicates E := fun pk h =>
@@ -135,7 +147,9 @@ theorem per_user (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
   unfold duplicateCost at both
   unfold E D at b
   unfold D at gain
-  exact ⟨B,ok,by linarith only [gain, upper, both, b]⟩
+  refine ⟨true,B,ok,?_⟩
+  simp only [userTest, ↓reduceIte]
+  linarith only [gain, upper, both, b]
 
 /-- Explicit condition on scheme and resource parameters alone for
 recovering the printed expression in the ordinary random-salt game. -/
@@ -145,12 +159,13 @@ theorem paper_bound (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0
     (slack : (u:ℝ)*cap.choose (t+1)/(Fintype.card S:ℝ)^t +
         (u:ℝ)*cap.choose 2/((Fintype.card M:ℝ)*Fintype.card S) + Theorem8.residual P u T ≤
       (t:ℝ)*q/Fintype.card M) :
-    ∃ (B : Lemma2.BaseTest u PK M C) (ok : probFailure (Lemma2.experiment P cap B) = 0),
+    ∃ retry b : Bool, let B := userTest P cap T dummy A retry b
+    ∃ ok : probFailure (Lemma2.experiment P cap B) = 0,
       searchAdvantage (runROM (owPCA (st P) u cap A)) ≤
         paperBound q t cap (Fintype.card M) (Theorem8.delta P total u)
           (advantage (Lemma2.experiment P cap B) ok) := by
-  obtain ⟨B,ok,h⟩ := per_user P total cap q t T hc hq dummy A queries
-  refine ⟨B,ok,h.trans ?_⟩
+  obtain ⟨r,B,ok,h⟩ := per_user P total cap q t T hc hq dummy A queries
+  refine ⟨r,B,ok,h.trans ?_⟩
   unfold saltCost paperBound
   simp only [div_eq_mul_inv] at slack ⊢
   linarith only [slack]
@@ -161,7 +176,8 @@ joint cap on direct G queries and plaintext checks. -/
 theorem one_per_user (P : STU.Base PK SK C M R) (total : probFailure P.keygen = 0)
     (q : ℕ) (hq : 0 < q) (dummy : M) (A : Attack u PK M S C R)
     (queries : ∀ pk, Within jointCost (A pk) q) :
-    ∃ (B : Lemma2.BaseTest u PK M C) (ok : probFailure (Lemma2.experiment P 1 B) = 0),
+    ∃ retry b : Bool, let B := userTest P 1 (Fintype.card M * u.choose 2) dummy A retry b
+    ∃ ok : probFailure (Lemma2.experiment P 1 B) = 0,
       searchAdvantage (runROM (owPCA (st P) u 1 A)) ≤
         paperBound q 1 1 (Fintype.card M) (Theorem8.delta P total u)
           (advantage (Lemma2.experiment P 1 B) ok) := by

@@ -1,28 +1,26 @@
 import SecurityProofs.AppendixC.Theorem1TightEq3
 import SecurityProofs.PKE.Theorem3MultiUser
 
-/-! # End-to-End Tight Multi-User Theorem 1 (Equation (3)) on Concrete FrodoPKE
+/-! # Tagged CCA bounds for a supplied algebraic FrodoPKE realization
 
-Bridges `Lemma4Tight` / `Theorem1TightEq3` (key-tagged salted FO `U_tag[ST[PKE, G], F]`,
-GHS25 Fig. 13) directly to `Theorem3MultiUser` (`adaptive_matrix_bound` and
-`adaptive_frodo_uniform_secret`) on concrete algebraic `FrodoPKE` across all 12 FrodoKEM
-profiles, closing the end-to-end **zero-`u · c`-loss** multi-user classical
-`IND_{c, u}-CCA` → multi-instance matrix LWE reduction (and sharp `32u + 32uc`
-uniform-secret decision-LWE reduction):
+`indCPA_eq_realMulti` compiles a legal base test into an adaptive tree for
+Theorem 3. Each bound below uses the compiled recovery and overlap tests
+of the same CCA adversary against tagged U over untagged ST. The final
+hash includes the public key, while the coin oracle is `G(m, salt)`.
+Matrix LWE charges each test separately. At Frodo dimensions each test
+has uniform-secret LWE coefficients `16u` for its column distinguisher
+and `16u · cap` for its row distinguisher.
 
-- `indCPA_eq_realMulti`: exact equality between `Lemma2.experiment` on any Frodo-shaped
-  algebraic PKE (`FrodoRealization`) and `Theorem3MultiUser.realMulti` on the compiled
-  `AdaptiveAdversary`.
-- `finiteCoinFrodo`: concrete finite-coin realization of `FrodoRealization` for any sampler
-  `sample : Fin Ns → ZMod q` (covering both 16-bit FrodoKEM Table 3 and 330-bit finite
-  rounded Gaussians).
-- `tight_frodo_cca_same_law_matrix_lwe`: same-distribution (`P = Q`) tight multi-user
-  `IND_{c, u}-CCA` → multi-instance matrix decision-LWE with **zero `u · c` loss**.
-- `tight_frodo_cca_eq3_matrix_lwe`: full Equation (3) with Rényi distribution switch
-  `P → Q` → multi-instance matrix decision-LWE with **zero `u · c` loss** outside Rényi.
-- `tight_frodo_cca_profile_uniform_secret`: full Equation (3) instantiated on all 12 FrodoKEM
-  profiles (`p.n, 2^p.d, 8, 8`) end-to-end to uniform-secret decision-LWE (saving a full
-  factor of `c` on public keys via Theorem 3 + Theorem 4). -/
+All statements require the caller to supply `FrodoRealization`, including
+its public-key and encryption laws. This file supplies no instance for the
+specification. The profile parameter fixes dimensions only. Neither the
+key-tagged transform nor the law of a uniform public matrix establishes
+the corresponding claim for the byte-level FrodoKEM scheme.
+
+The two same-law bounds require no change of measure. The separate
+`tight_frodo_cca_eq3_matrix_lwe` additionally assumes both shared-kernel
+identities. The tape laws and number of draws are free parameters unless
+the caller establishes these identities for the proposed noise switch. -/
 
 namespace Frodo.Security.Theorem1TightFrodo
 
@@ -131,7 +129,11 @@ variable [Fintype R] [Nonempty R] [DecidableEq R]
 - `ctOf (B', C)` maps an algebraic ciphertext `(B', C)` into `C` (e.g. identity or byte serialization),
 - `keygen` outputs a public key distributed identically to `(realDesign χ n nb).map (fun X => pkOf (X.1, columns X.2))`,
 - `enc (pkOf (A, B)) m r = ctOf (body (encRows (A, Bᵀ) r) (encode m))` where uniform `r : R`
-  induces the exact `inds mb (lweRow χ (A, Bᵀ))` distribution. -/
+  induces the exact `inds mb (lweRow χ (A, Bᵀ))` distribution.
+
+The last condition is a finite sampling assumption. Every output mass of
+`encRows` must be an integer multiple of `1 / |R|`. A finite approximation
+to a rounded Gaussian does not establish this law for the exact Gaussian. -/
 structure FrodoRealization (q n nb mb : ℕ) [NeZero q] (PK SK C Msg R : Type)
     [Fintype R] [Nonempty R] (χ : PMF (ZMod q)) (encode : Msg → Mat q mb nb) where
   pke : STU.Base PK SK C Msg R
@@ -147,7 +149,7 @@ structure FrodoRealization (q n nb mb : ℕ) [NeZero q] (PK SK C Msg R : Type)
       (PMF.uniformOfFintype R).map (encRows X) = Hybrid.inds mb (fun _ => lweRow χ X)
 
 /-- Compile any `Lemma2.BaseTest` (an `OracleComp` over `PublicOracles Trivial ++ₒ cpaSpec`)
-directly into a `Theorem3MultiUser.AdaptiveTree`! -/
+directly into a `Theorem3MultiUser.AdaptiveTree`. -/
 def compileToTree (ctOf : Body q n nb mb → C) :
     OracleComp (PublicOracles STBaseIND.Trivial ++ₒ cpaSpec u Msg C) Bool →
       AdaptiveTree q n nb mb u Msg :=
@@ -658,7 +660,7 @@ theorem indCPA_eq_realMulti {c : ℕ} [SelectableType R]
     rw [hzero] at hplay
     exact hplay
 
-/-! ## Headline End-to-End Tight Multi-User Theorem 1 (Equation (3)) on Concrete FrodoPKE -/
+/-! ## Theorem 1 for the tagged transform, assuming the realization laws -/
 
 variable {Salt K X_noise : Type}
 variable [Fintype Salt] [Nonempty Salt] [DecidableEq Salt]
@@ -667,8 +669,37 @@ variable [SelectableType Msg] [SelectableType Salt] [SelectableType R] [Selectab
 variable [∀ j : Unit ⊕ Unit, SelectableType ((Lemma4Tight.TagOracles PK Msg Salt C R K).range j)]
 variable [∀ j : Unit ⊕ Unit, SelectableType ((STU.Oracles Msg Salt C R K).range j)]
 
-/-- **End-to-End Tight Multi-User `IND_{c, u}-CCA` → Multi-Instance Matrix Decision-LWE
-(Same Distribution `P = Q`, ZERO `u · c` Loss on Concrete FrodoPKE):** -/
+/-- Matrix decision-LWE terms for one compiled IND-CPA test. -/
+def matrixLoss (cap : ℕ) (χ : PMF (ZMod q)) (encode : Msg → Mat q mb nb)
+    (B : AdaptiveAdversary q n nb mb u Msg) : ℝ :=
+  let judge := adaptiveJudge (c := cap) B encode
+  2 * multiMatrixColAdv u nb χ (matrixColTest χ judge) +
+  2 * multiMatrixRowAdv u cap mb χ judge
+
+private theorem indCPA_le_matrixLoss {cap : ℕ}
+    {χ : PMF (ZMod q)} {encode : Msg → Mat q mb nb}
+    (F : FrodoRealization q n nb mb PK SK C Msg R χ encode)
+    (B : Lemma2.BaseTest u PK Msg C) (ok : probFailure (Lemma2.experiment F.pke cap B) = 0) :
+    indAdvantage (Lemma2.experiment F.pke cap B) ok ≤
+      matrixLoss cap χ encode (baseTestToAdaptive F B) := by
+  rw [indCPA_eq_realMulti F B ok]
+  exact Theorem3MultiUser.adaptive_matrix_bound cap χ (baseTestToAdaptive F B) encode
+
+/-- Uniform-secret decision-LWE terms for one compiled IND-CPA test at
+Frodo dimensions. Public columns are charged once per key. -/
+def uniformSecretLoss [NeZero u] (p : Profile) (t cap : ℕ) [NeZero cap]
+    (ψ : PMF (LWEBridge.Z p.d)) (encode : Msg → Mat (2 ^ p.d) 8 8)
+    (B : AdaptiveAdversary (2 ^ p.d) p.n 8 8 u Msg) : ℝ :=
+  let sel := Figure5IdealGenUniformSecret.selector p t
+  let judge := adaptiveJudge (c := cap) B encode
+  let cols := LWEBridge.columnTest p.d p.n (frodoColTest p (multiColDistinguisher ψ judge))
+  let rows := LWEBridge.rowTest p.d p.n (frodoRowTest p (multiRowDistinguisher ψ judge))
+  ((16 * u : ℕ) : ℝ) * LWEBridge.uniformSecretAdv ψ sel cols +
+  ((16 * u * cap : ℕ) : ℝ) * LWEBridge.uniformSecretAdv ψ sel rows +
+  ((16 * u + 16 * u * cap : ℕ) : ℝ) / (2 : ℝ) ^ t
+
+/-- Same-law reduction for a realization satisfying the indicated Frodo
+matrix laws. Each explicit IND-CPA test contributes its own LWE terms. -/
 theorem tight_frodo_cca_same_law_matrix_lwe [NeZero u]
     {χ : PMF (ZMod q)} {encode : Msg → Mat q mb nb}
     (F : FrodoRealization q n nb mb PK SK C Msg R χ encode)
@@ -679,30 +710,30 @@ theorem tight_frodo_cca_same_law_matrix_lwe [NeZero u]
     (hd : ∀ pub, Within Lemma4Tight.dCost (A pub) qD)
     (salts : (u * cap) ^ 2 ≤ Fintype.card Salt)
     (legal : probFailure (runROM (Games.indCCA (Lemma4Tight.uTagged (K := K) F.pke) u cap A)) = 0) :
-    ∃ (B : AdaptiveAdversary q n nb mb u Msg),
-      indAdvantage (runROM (Games.indCCA (Lemma4Tight.uTagged (K := K) F.pke) u cap A)) legal ≤
-        4 * multiMatrixColAdv u nb χ (matrixColTest (c := cap) χ (adaptiveJudge (c := cap) B encode)) +
-        4 * multiMatrixRowAdv u cap mb χ (adaptiveJudge (c := cap) B encode) +
-        (6 * ((max 1 (qG + qF) : ℕ) : ℝ) + (qF : ℝ) + (cap : ℝ)) / Fintype.card Msg +
-        1 / (Fintype.card Salt : ℝ) ^ 2 +
-        ((u : ℝ) * (cap.choose 2 : ℝ) + (cap : ℝ) * (qD : ℝ)) /
-          ((Fintype.card Msg : ℝ) * Fintype.card Salt) +
-        (((u * cap : ℕ) : ℝ) + (if qF = 0 then 0 else ((qG + qF + u * cap : ℕ) : ℝ) * u)) *
-          (STSecret.oneKeyFailure F.pke F.keygen_total).toReal +
-        Lemma4Tight.pkCollision F.pke u := by
-  obtain ⟨Bbase, legalB, h1⟩ := Lemma4Tight.tight_multiuser_base_IND (K := K) F.pke F.keygen_total
+    let solver := Lemma4Tight.tightSolver (K := K) cap dummy A
+    let recovery := baseTestToAdaptive F (Lemma2.winTest F.pke cap solver dummy)
+    let overlap := baseTestToAdaptive F (Lemma2.hitTest F.pke cap solver dummy)
+    indAdvantage (runROM (Games.indCCA (Lemma4Tight.uTagged (K := K) F.pke) u cap A)) legal ≤
+      (matrixLoss cap χ encode recovery + matrixLoss cap χ encode overlap) +
+      (6 * ((max 1 (qG + qF) : ℕ) : ℝ) + (qF : ℝ) + (cap : ℝ)) / Fintype.card Msg +
+      1 / (Fintype.card Salt : ℝ) ^ 2 +
+      ((u : ℝ) * (cap.choose 2 : ℝ) + (cap : ℝ) * (qD : ℝ)) /
+        ((Fintype.card Msg : ℝ) * Fintype.card Salt) +
+      (((u * cap : ℕ) : ℝ) + (if qF = 0 then 0 else ((qG + qF + u * cap : ℕ) : ℝ) * u)) *
+        (STSecret.oneKeyFailure F.pke F.keygen_total).toReal +
+      Lemma4Tight.pkCollision F.pke u := by
+  intro solver recovery overlap
+  have h := Theorem1TightEq3.tight_eq3_same_law (K := K) F.pke F.keygen_total
     cap qG qF qD dummy A hg hf hd salts legal
-  refine ⟨baseTestToAdaptive F Bbase, ?_⟩
-  have h2 := indCPA_eq_realMulti (q := q) (n := n) (nb := nb) (mb := mb) (u := u) F Bbase legalB
-  have h3 := Theorem3MultiUser.adaptive_matrix_bound cap χ (baseTestToAdaptive F Bbase) encode
-  have h23 : 2 * indAdvantage (Lemma2.experiment F.pke cap Bbase) legalB ≤
-      4 * multiMatrixColAdv u nb χ (matrixColTest (c := cap) χ (adaptiveJudge (c := cap) (baseTestToAdaptive F Bbase) encode)) +
-      4 * multiMatrixRowAdv u cap mb χ (adaptiveJudge (c := cap) (baseTestToAdaptive F Bbase) encode) := by
-    rw [h2]; linarith [h3]
-  exact h1.trans (add_le_add_left (add_le_add_left (add_le_add_left (add_le_add_left (add_le_add_left h23 _) _) _) _) _)
+  have tests := add_le_add
+    (indCPA_le_matrixLoss F _ (Lemma2.winTest_total F.pke F.keygen_total cap solver dummy))
+    (indCPA_le_matrixLoss F _ (Lemma2.hitTest_total F.pke F.keygen_total cap solver dummy))
+  exact h.trans (add_le_add_left (add_le_add_left (add_le_add_left
+    (add_le_add_left (add_le_add_left tests _) _) _) _) _)
 
-/-- **End-to-End Tight Multi-User Equation (3) with Rényi Distribution Switch `P → Q`
-→ Multi-Instance Matrix Decision-LWE (ZERO `u · c` Loss Outside Rényi on Concrete FrodoPKE):** -/
+/-- Conditional noise switch. In addition to two realizations, the caller
+must link the `P` and `Q` tapes to the actual two solver experiments through
+`hreprP` and `hreprQ`. No such link follows from `χP` and `χQ` alone. -/
 theorem tight_frodo_cca_eq3_matrix_lwe [NeZero u]
     (P Q : X_noise → ℝ) (a : ℝ) (ha : 1 < a) (s : ℕ)
     (hp : ∀ x, 0 ≤ P x) (hq : ∀ x, 0 ≤ Q x)
@@ -725,68 +756,37 @@ theorem tight_frodo_cca_eq3_matrix_lwe [NeZero u]
     (hreprQ : searchAdvantage (runROM (Games.owPCA (STU.st (K := K) FQ.pke) u cap
       (fun pub => STSecret.withG (Lemma4Tight.tightSolver (K := K) cap dummy A pub)))) =
       ∑' t, Renyi.tapeMass s Q t * win t) :
-    ∃ (B : AdaptiveAdversary q n nb mb u Msg),
-      indAdvantage (runROM (Games.indCCA (Lemma4Tight.uTagged (K := K) FP.pke) u cap A)) legal ≤
-        (((if qF = 0 then 0 else ((qG + qF + u * cap : ℕ) : ℝ) * u * (STSecret.oneKeyFailure FQ.pke FQ.keygen_total).toReal) +
-          6 * ((max 1 (qG + qF) : ℕ) : ℝ) / Fintype.card Msg +
-          1 / (Fintype.card Salt : ℝ) ^ 2 +
-          (cap : ℝ) / Fintype.card Msg +
-          4 * multiMatrixColAdv u nb χQ (matrixColTest (c := cap) χQ (adaptiveJudge (c := cap) B encode)) +
-          4 * multiMatrixRowAdv u cap mb χQ (adaptiveJudge (c := cap) B encode)) *
-          Real.exp ((s : ℝ) * Renyi.fullDivergence P Q a)) ^ (1 - 1 / a) +
-        (qF : ℝ) / Fintype.card Msg +
-        ((u : ℝ) * (cap.choose 2 : ℝ) + (cap : ℝ) * (qD : ℝ)) /
-          ((Fintype.card Msg : ℝ) * Fintype.card Salt) +
-        ((u * cap : ℕ) : ℝ) * (STSecret.oneKeyFailure FP.pke FP.keygen_total).toReal +
-        Lemma4Tight.pkCollision FP.pke u := by
-  have hstep3 := Lemma4Tight.tight_multiuser_owPCA (K := K) FP.pke FP.keygen_total cap qF qD dummy A hf hd legal
-  have hstep2 : searchAdvantage (runROM (Games.owPCA (STU.st (K := K) FP.pke) u cap
-        (fun pub => STSecret.withG (Lemma4Tight.tightSolver (K := K) cap dummy A pub)))) ≤
-      (searchAdvantage (runROM (Games.owPCA (STU.st (K := K) FQ.pke) u cap
-        (fun pub => STSecret.withG (Lemma4Tight.tightSolver (K := K) cap dummy A pub)))) *
-        Real.exp ((s : ℝ) * Renyi.fullDivergence P Q a)) ^ (1 - 1 / a) := by
-    rw [hreprP, hreprQ]
-    exact Renyi.lemma3 s P Q a ha hp hq hP hQ hac hm win hw hw1
-  obtain ⟨Bbase, legalB, hstep1⟩ := Lemma2.exists_paper_bound_salted (K := K) FQ.pke FQ.keygen_total
-    u cap qG qF dummy (Lemma4Tight.tightSolver (K := K) cap dummy A)
-    (Lemma4Tight.tightSolver_hashCost (K := K) cap qG dummy A hg)
-    (Lemma4Tight.tightSolver_pcoCost (K := K) cap qF dummy A hf) salts
-  refine ⟨baseTestToAdaptive FQ Bbase, ?_⟩
-  have h2 := indCPA_eq_realMulti (q := q) (n := n) (nb := nb) (mb := mb) (u := u) FQ Bbase legalB
-  have h3 := Theorem3MultiUser.adaptive_matrix_bound cap χQ (baseTestToAdaptive FQ Bbase) encode
-  have hexp_nn : 0 ≤ 1 - 1 / a := by
-    have ha0 : 0 < a := lt_trans zero_lt_one ha
-    have hinv : 1 / a < 1 := by rw [div_lt_one ha0]; exact ha
-    linarith
-  have hq_nn : 0 ≤ searchAdvantage (runROM (Games.owPCA (STU.st (K := K) FQ.pke) u cap
-      (fun pub => STSecret.withG (Lemma4Tight.tightSolver (K := K) cap dummy A pub)))) :=
-    ENNReal.toReal_nonneg
-  have hmono :
-      (searchAdvantage (runROM (Games.owPCA (STU.st (K := K) FQ.pke) u cap
-        (fun pub => STSecret.withG (Lemma4Tight.tightSolver (K := K) cap dummy A pub)))) *
-        Real.exp ((s : ℝ) * Renyi.fullDivergence P Q a)) ^ (1 - 1 / a) ≤
+    let solver := Lemma4Tight.tightSolver (K := K) cap dummy A
+    let recovery := baseTestToAdaptive FQ (Lemma2.winTest FQ.pke cap solver dummy)
+    let overlap := baseTestToAdaptive FQ (Lemma2.hitTest FQ.pke cap solver dummy)
+    indAdvantage (runROM (Games.indCCA (Lemma4Tight.uTagged (K := K) FP.pke) u cap A)) legal ≤
       (((if qF = 0 then 0 else ((qG + qF + u * cap : ℕ) : ℝ) * u * (STSecret.oneKeyFailure FQ.pke FQ.keygen_total).toReal) +
         6 * ((max 1 (qG + qF) : ℕ) : ℝ) / Fintype.card Msg +
         1 / (Fintype.card Salt : ℝ) ^ 2 +
         (cap : ℝ) / Fintype.card Msg +
-        4 * multiMatrixColAdv u nb χQ (matrixColTest (c := cap) χQ (adaptiveJudge (c := cap) (baseTestToAdaptive FQ Bbase) encode)) +
-        4 * multiMatrixRowAdv u cap mb χQ (adaptiveJudge (c := cap) (baseTestToAdaptive FQ Bbase) encode)) *
-        Real.exp ((s : ℝ) * Renyi.fullDivergence P Q a)) ^ (1 - 1 / a) := by
-    apply Real.rpow_le_rpow (mul_nonneg hq_nn (Real.exp_pos _).le) _ hexp_nn
-    apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
-    have h23 : 2 * indAdvantage (Lemma2.experiment FQ.pke cap Bbase) legalB ≤
-        4 * multiMatrixColAdv u nb χQ (matrixColTest (c := cap) χQ (adaptiveJudge (c := cap) (baseTestToAdaptive FQ Bbase) encode)) +
-        4 * multiMatrixRowAdv u cap mb χQ (adaptiveJudge (c := cap) (baseTestToAdaptive FQ Bbase) encode) := by
-      rw [h2]; linarith [h3]
-    exact hstep1.trans (by
-      have hadd := add_le_add_right h23
-        ((if qF = 0 then 0 else ((qG + qF + u * cap : ℕ) : ℝ) * u * (STSecret.oneKeyFailure FQ.pke FQ.keygen_total).toReal) +
-          6 * ((max 1 (qG + qF) : ℕ) : ℝ) / Fintype.card Msg +
-          1 / (Fintype.card Salt : ℝ) ^ 2 + (cap : ℝ) / Fintype.card Msg)
-      linarith [hadd])
-  exact hstep3.trans (add_le_add_left (add_le_add_left (add_le_add_left (add_le_add_left (hstep2.trans hmono) _) _) _) _)
+        (matrixLoss cap χQ encode recovery + matrixLoss cap χQ encode overlap)) *
+        Real.exp ((s : ℝ) * Renyi.fullDivergence P Q a)) ^ (1 - 1 / a) +
+      (qF : ℝ) / Fintype.card Msg +
+      ((u : ℝ) * (cap.choose 2 : ℝ) + (cap : ℝ) * (qD : ℝ)) /
+        ((Fintype.card Msg : ℝ) * Fintype.card Salt) +
+      ((u * cap : ℕ) : ℝ) * (STSecret.oneKeyFailure FP.pke FP.keygen_total).toReal +
+      Lemma4Tight.pkCollision FP.pke u := by
+  intro solver recovery overlap
+  have h := Theorem1TightEq3.tight_eq3_distribution_switch (K := K) P Q a ha s hp hq hP hQ hac hm
+    FP.pke FQ.pke FP.keygen_total FQ.keygen_total cap qG qF qD dummy A hg hf hd salts legal
+    win hw hw1 hreprP hreprQ
+  have tests := add_le_add
+    (indCPA_le_matrixLoss FQ _ (Lemma2.winTest_total FQ.pke FQ.keygen_total cap solver dummy))
+    (indCPA_le_matrixLoss FQ _ (Lemma2.hitTest_total FQ.pke FQ.keygen_total cap solver dummy))
+  refine h.trans (add_le_add_left (add_le_add_left (add_le_add_left
+    (add_le_add_left ?_ _) _) _) _)
+  refine Real.rpow_le_rpow ?_ (mul_le_mul_of_nonneg_right (add_le_add_right tests _) (Real.exp_pos _).le) ?_
+  · simp only [Games.indAdvantage_eq]
+    split_ifs <;> positivity
+  · exact sub_nonneg.mpr ((div_le_one (zero_lt_one.trans ha)).mpr ha.le)
 
-/-- **End-to-End Tight Multi-User Equation (3) → Uniform-Secret Decision-LWE across all 12 FrodoKEM Profiles:** -/
+/-- Same-law uniform-secret reduction at the dimensions of `p`. The realization
+and noise law must be supplied separately for each application. -/
 theorem tight_frodo_cca_profile_uniform_secret [NeZero u]
     (p : Profile) (t cap qG qF qD : ℕ) [NeZero cap]
     {ψ : PMF (LWEBridge.Z p.d)} {encode : Msg → Mat (2 ^ p.d) 8 8}
@@ -799,39 +799,32 @@ theorem tight_frodo_cca_profile_uniform_secret [NeZero u]
     (hd : ∀ pub, Within Lemma4Tight.dCost (A pub) qD)
     (salts : (u * cap) ^ 2 ≤ Fintype.card Salt)
     (legal : probFailure (runROM (Games.indCCA (Lemma4Tight.uTagged (K := K) F.pke) u cap A)) = 0) :
-    let sel := Figure5IdealGenUniformSecret.selector p t
-    ∃ (B : AdaptiveAdversary (2 ^ p.d) p.n 8 8 u Msg),
-      let C' := LWEBridge.columnTest p.d p.n (frodoColTest p (multiColDistinguisher ψ (adaptiveJudge (c := cap) B encode)))
-      let R' := LWEBridge.rowTest p.d p.n (frodoRowTest p (multiRowDistinguisher ψ (adaptiveJudge (c := cap) B encode)))
-      indAdvantage (runROM (Games.indCCA (Lemma4Tight.uTagged (K := K) F.pke) u cap A)) legal ≤
-        ((32 * u : ℕ) : ℝ) * LWEBridge.uniformSecretAdv ψ sel C' +
-        ((32 * u * cap : ℕ) : ℝ) * LWEBridge.uniformSecretAdv ψ sel R' +
-        ((32 * u + 32 * u * cap : ℕ) : ℝ) / (2 : ℝ) ^ t +
-        (6 * ((max 1 (qG + qF) : ℕ) : ℝ) + (qF : ℝ) + (cap : ℝ)) / Fintype.card Msg +
-        1 / (Fintype.card Salt : ℝ) ^ 2 +
-        ((u : ℝ) * (cap.choose 2 : ℝ) + (cap : ℝ) * (qD : ℝ)) /
-          ((Fintype.card Msg : ℝ) * Fintype.card Salt) +
-        (((u * cap : ℕ) : ℝ) + (if qF = 0 then 0 else ((qG + qF + u * cap : ℕ) : ℝ) * u)) *
-          (STSecret.oneKeyFailure F.pke F.keygen_total).toReal +
-        Lemma4Tight.pkCollision F.pke u := by
-  haveI : NeZero (2 ^ p.d) := ⟨pow_ne_zero p.d (by norm_num)⟩
-  intro sel
-  obtain ⟨Bbase, legalB, h1⟩ := Lemma4Tight.tight_multiuser_base_IND (K := K) F.pke F.keygen_total
+    let solver := Lemma4Tight.tightSolver (K := K) cap dummy A
+    let recovery := baseTestToAdaptive F (Lemma2.winTest F.pke cap solver dummy)
+    let overlap := baseTestToAdaptive F (Lemma2.hitTest F.pke cap solver dummy)
+    indAdvantage (runROM (Games.indCCA (Lemma4Tight.uTagged (K := K) F.pke) u cap A)) legal ≤
+      (uniformSecretLoss p t cap ψ encode recovery + uniformSecretLoss p t cap ψ encode overlap) +
+      (6 * ((max 1 (qG + qF) : ℕ) : ℝ) + (qF : ℝ) + (cap : ℝ)) / Fintype.card Msg +
+      1 / (Fintype.card Salt : ℝ) ^ 2 +
+      ((u : ℝ) * (cap.choose 2 : ℝ) + (cap : ℝ) * (qD : ℝ)) /
+        ((Fintype.card Msg : ℝ) * Fintype.card Salt) +
+      (((u * cap : ℕ) : ℝ) + (if qF = 0 then 0 else ((qG + qF + u * cap : ℕ) : ℝ) * u)) *
+        (STSecret.oneKeyFailure F.pke F.keygen_total).toReal +
+      Lemma4Tight.pkCollision F.pke u := by
+  intro solver recovery overlap
+  have h := Theorem1TightEq3.tight_eq3_same_law (K := K) F.pke F.keygen_total
     cap qG qF qD dummy A hg hf hd salts legal
-  refine ⟨baseTestToAdaptive F Bbase, ?_⟩
-  have h2 := indCPA_eq_realMulti (q := 2 ^ p.d) (n := p.n) (nb := 8) (mb := 8) (u := u) F Bbase legalB
-  have h3 := Theorem3MultiUser.adaptive_frodo_uniform_secret (u := u) (c := cap) p t ψ (baseTestToAdaptive F Bbase) encode
-  have h23 : 2 * indAdvantage (Lemma2.experiment F.pke cap Bbase) legalB ≤
-      ((32 * u : ℕ) : ℝ) * LWEBridge.uniformSecretAdv ψ sel
-        (LWEBridge.columnTest p.d p.n (frodoColTest p (multiColDistinguisher ψ (adaptiveJudge (c := cap) (baseTestToAdaptive F Bbase) encode)))) +
-      ((32 * u * cap : ℕ) : ℝ) * LWEBridge.uniformSecretAdv ψ sel
-        (LWEBridge.rowTest p.d p.n (frodoRowTest p (multiRowDistinguisher ψ (adaptiveJudge (c := cap) (baseTestToAdaptive F Bbase) encode)))) +
-      ((32 * u + 32 * u * cap : ℕ) : ℝ) / (2 : ℝ) ^ t := by
-    rw [h2]
-    have h2x := mul_le_mul_of_nonneg_left h3 (by norm_num : (0 : ℝ) ≤ 2)
-    refine h2x.trans_eq ?_
-    dsimp only [sel]; push_cast; ring
-  exact h1.trans (add_le_add_left (add_le_add_left (add_le_add_left (add_le_add_left (add_le_add_left h23 _) _) _) _) _)
+  have one (B : Lemma2.BaseTest u PK Msg C) (ok : probFailure (Lemma2.experiment F.pke cap B) = 0) :
+      indAdvantage (Lemma2.experiment F.pke cap B) ok ≤
+        uniformSecretLoss p t cap ψ encode (baseTestToAdaptive F B) := by
+    rw [indCPA_eq_realMulti F B ok]
+    exact Theorem3MultiUser.adaptive_frodo_uniform_secret (u := u) (c := cap) p t ψ
+      (baseTestToAdaptive F B) encode
+  have tests := add_le_add
+    (one _ (Lemma2.winTest_total F.pke F.keygen_total cap solver dummy))
+    (one _ (Lemma2.hitTest_total F.pke F.keygen_total cap solver dummy))
+  exact h.trans (add_le_add_left (add_le_add_left (add_le_add_left
+    (add_le_add_left (add_le_add_left tests _) _) _) _) _)
 
 end FrodoBridge
 

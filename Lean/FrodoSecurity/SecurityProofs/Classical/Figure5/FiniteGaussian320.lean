@@ -1,6 +1,9 @@
 import SecurityProofs.Classical.Figure5.GaussianHorner
 import SecurityProofs.Classical.Figure5.FreshJensen
 
+-- Permit the fixed powers of two in these statements during elaboration.
+set_option exponentiation.threshold 2048
+
 /-! A concrete finite Gaussian sampler at every Frodo level: one 330-bit
 uniform word selects a signed coefficient. A kernel-checked rational bound
 on its single-test discrepancy is 2^-320. -/
