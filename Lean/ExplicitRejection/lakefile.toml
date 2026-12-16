@@ -1,4 +1,4 @@
-name = "GSX23"
+name = "ExplicitRejection"
 defaultTargets = ["FO"]
 # The FO library uses the traditional Lean import system.
 allowNonModules = true

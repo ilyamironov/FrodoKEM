@@ -83,7 +83,7 @@ def main : IO Unit := do
       copies := copies.push (← duplicateProof prior ci)
       replay := replay.erase name
   for thm in copies, j in [:copies.size] do
-    let name := Name.num `GSX23ReplayCopy j
+    let name := Name.num `ExplicitRejectionReplayCopy j
     if replay.contains name || base.contains name then
       throw <| IO.userError s!"Replay name collision for {name}"
     replay := replay.insert name (.thmInfo { thm with name, all := [name] })

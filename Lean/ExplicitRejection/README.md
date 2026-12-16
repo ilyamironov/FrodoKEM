@@ -1,4 +1,4 @@
-# GSX23 · Explicit versus implicit rejection
+# Explicit versus implicit rejection in the Fujisaki–Okamoto transform
 
 [Main theorem](FO/Polytime.lean) · [Polynomial time](FO/Prices.lean) · [Proof guide](PROOF_GUIDE.md) · [Run the checks](#verification)
 
@@ -64,7 +64,7 @@ $$
 This directory is a standalone Lake project pinned to Lean and Mathlib 4.36.0. With Elan and Git installed, run the following command from the repository root.
 
 ```sh
-./Lean/GSX23/check.sh --cache
+./Lean/ExplicitRejection/check.sh --cache
 ```
 
 Omit `--cache` to skip the optional Mathlib cache download. [`check.sh`](check.sh) builds [`FO`](FO.lean) with warnings treated as errors, then runs two checks.
@@ -74,7 +74,7 @@ Omit `--cache` to skip the optional Mathlib cache download. [`check.sh`](check.s
 
 ## Relation to the papers
 
-The public challenge test follows Ge, Shan and Xue ([CRYPTO 2023](https://doi.org/10.1007/978-3-031-38554-4_10)). In [ePrint 2023/862](https://eprint.iacr.org/2023/862.pdf), see Theorem 2, Figure 4, game $G_6$, line 11, and Theorem 6 for the security implication. GSX23 uses $H$ for coins and $G$ for keys. The Lean development reverses those names.
+The public challenge test follows Ge, Shan and Xue ([CRYPTO 2023](https://doi.org/10.1007/978-3-031-38554-4_10)). In [ePrint 2023/862](https://eprint.iacr.org/2023/862.pdf), see Theorem 2, Figure 4, game $G_6$, line 11, and Theorem 6 for the security implication. The paper uses $H$ for coins and $G$ for keys. The Lean development reverses those names.
 
 This is an independent proof of the implication studied by Hövelmanns and Kudinov in [ePrint 2025/062](https://eprint.iacr.org/2025/062.pdf). The bound above belongs to this development. The printed proofs and constants in the two papers remain outside the verification.
 
