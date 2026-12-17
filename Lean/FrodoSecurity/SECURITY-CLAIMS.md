@@ -2,6 +2,8 @@
 
 The [annotated published paper](../FrodoKEM-annotated-claims.pdf) is the statement-by-statement guide. Each highlighted statement links to a concise note with its status, any change in the checked statement, and the Lean declarations. The original paper text and links are unchanged. [Notes source and rebuild instructions](../VerificationNotes/README.md). The notes open with the [Theorems 1 and 2 matrix](../FrodoKEM-annotated-claims.pdf#page=56), organized by scheme, users, and targets.
 
+The [multi-target proof guide](../MultiTarget/README.md) covers the separate CCA-to-CPA reductions with public noise expansion and the conditional bound for public-key selection.
+
 ## Lean entry points
 
 The [paper exports](FrodoPaperTheorems.lean) are under `Frodo.Security.Paper`. Other names below are relative to `Frodo.Security`. The [audit response](../LEAN-AUDIT.md) identifies changes to the statements and the remaining hypotheses.
@@ -34,7 +36,7 @@ Let $q$ count public $G_1,G_2,F$ calls together. The [count threshold](SecurityP
 - `Theorem2.Programmed.multi_parallel_cpa_salted_eq4` concerns a depth-sensitive CPA game with programmed slots. Repeated derivation inputs need a collision comparison to reach honest Figure 5. `Theorem2.UniformMonitor` uses uniform designs with a fixed dummy seed. Its LWE theorem is separate.
 - For the tagged scheme, `QuantumTagged.CPA.theoremtwo_cpa` and `QuantumTagged.CPA.Matrix.theoremtwo_matrix` concern front-loaded CPA. `Tagged.Adaptive.game_gap_by_honestHit` still uses the secret decoder. The independent-coefficient spread exponents do not apply to fixed short-seed encryption.
 
-The [adaptive Figure 5 CCA supplement](../DEPTH-SENSITIVE-CCA.md) gives a joint reduction to the adaptive game with framed $G_2$ issuance and a collectively programmed final hash, with explicit birthday costs. It also checks all-state simulator alignment, a mixed mark-blind address clock, and a shared-expansion bridge for fixed-Gen seeded-design LWE. The components do not yet provide the full tight adaptive CCA-to-LWE comparison.
+The [adaptive Figure 5 CCA supplement](../DEPTH-SENSITIVE-CCA.md) now connects the measured source to a multi-target CPA test or two mixed seeded-design tests. It constructs the public batch monitor and proves the joint tape law. Its public quantum ports cover the three transform hashes. The full-oracle count threshold above still applies to the earlier reduction with extra coherent primitive access.
 
 ## Classical Figure 5 rejection
 
@@ -147,6 +149,8 @@ $$
  9\cdot2^{-65}+2^{-126}+2^{-74.352}+2^{-41.352}e\right\}.
 $$
 The coefficient of $e$ comes from $2^{64}\cdot 2u\cdot2^{-138.352}$. If $e\le 2^{-32}$, [cca_column640_bits](Selector/ColumnCCA.lean) bounds the additive loss by $2^{-61.829}$. The [earlier theorem](Selector/CertCCA.lean) assumes gaps at most $2^{-33}$ for every plain and shifted test. That threshold also keeps the correctness charge alone below or equal to $2^{-73.352}$.
+
+**Tighter duplicate-key bound.** [cca_column640_tight](Selector/DuplicateColumn.lean) replaces the coefficient 9 above by 7. The same seeded gap threshold now gives $2^{-62.19}$. The [Gaussian alternative](GAUSSIAN-SWITCH.md) takes a single uniform-matrix column per test and a programmable ideal matrix table. The checked conditional losses are $0.873\cdot 2^{-61}$ at $T\le 2^{128.8}$ and $0.938\cdot 2^{-61}$ at $T\le 2^{129}$ under the specified gap hypothesis.
 
 **Scope.** Neither the oracle caps nor the sampler determine the computational hardness of the seeded column game. For each seed, at most $25^{1280}$ columns occur among $2^{9600}$ possibilities. An [unrestricted support test](Selector/ColumnSupport.lean) has gap at least $1-2^{-3200}$. This test need not be efficient and the lower bound does not apply to the specific selector test. Lean verifies probability laws and query counts. The reductions use finite random tables, existential lookup and real-valued sampling probabilities. Time-bounded estimates of $P$ or $e$ require implementations and cost bounds. The result is classical and retains the ideal oracles.
 

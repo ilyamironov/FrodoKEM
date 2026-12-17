@@ -1,5 +1,9 @@
 # FrodoKEM security proofs
 
+The [multi-target security note](../MultiTarget/FrodoKEM-CCA-CPA-theorems.pdf) gives the classical and quantum CCA-to-CPA bounds for salted FrodoKEM. Its [proof guide](../MultiTarget/README.md) identifies the Lean statements, numerical inputs and remaining written arguments.
+
+For related Figure 5 results see [the classical Gaussian switch and duplicate-key bound](GAUSSIAN-SWITCH.md) and [the adaptive quantum reduction](../DEPTH-SENSITIVE-CCA.md). Both retain the multi-target PKE game.
+
 Start with the [annotated published paper](../FrodoKEM-annotated-claims.pdf). Select a highlighted statement to open its verification note, which identifies the checked result, any change of scope, and the corresponding Lean declarations. [SECURITY-CLAIMS.md](SECURITY-CLAIMS.md) indexes the corresponding Lean declarations; [VerificationNotes](../VerificationNotes/README.md) contains the typesetting source and PDF rebuild instructions.
 
 [GHS25 in Lean](../GHS25/README.md) compares the [published and verified bounds](../GHS25/GHS25.pdf) for Theorems 5–8. The [FrodoPKE application](../GHS25/SELECTOR.md) covers the classical and quantum selector assumptions for all three profiles.

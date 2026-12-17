@@ -1,0 +1,500 @@
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Compiled 1/109 Model
+Compiled 2/109 TwoSwaps
+Compiled 3/109 SourceSetup
+Compiled 4/109 TwoMarks
+Compiled 5/109 SeedOnly
+Compiled 6/109 ControlAPI
+SelTransferTable.lean:20:17: warning: Definition `Frodo.Security.Figure5Profile.finitePub` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+Compiled 7/109 SelTransferTable
+Compiled 8/109 Branch
+Compiled 9/109 ReplyLayer
+Compiled 10/109 Figure5Transfer
+Compiled 11/109 SelTransferMix
+Compiled 12/109 SelTransfer640Column
+Compiled 13/109 BadDigest
+Ports.lean:22:17: warning: Definition `Classical.typeDecidableEq` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+Compiled 14/109 Ports
+Compiled 15/109 Signed
+QueryCount.lean:18:17: warning: Definition `Frodo.Security.Figure5Profile.finitePub` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+Compiled 16/109 QueryCount
+PortWatch.lean:19:17: warning: Definition `Classical.typeDecidableEq` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+Compiled 17/109 PortWatch
+Compiled 18/109 SelTransfer640
+Compiled 19/109 BadSpread
+Compiled 20/109 SignedMean
+Compiled 21/109 SeedSwap
+Joint.lean:17:17: warning: Definition `Frodo.Security.Figure5Profile.finitePub` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+Compiled 22/109 Joint
+Compiled 23/109 ControlLines
+Compiled 24/109 SignedCPA
+Compiled 25/109 BranchLower
+WireInit.lean:19:17: warning: Definition `Frodo.Security.Figure5Profile.finitePub` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+WireInit.lean:97:17: warning: Definition `Classical.typeDecidableEq` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+Compiled 26/109 WireInit
+Transport.lean:27:17: warning: Definition `Classical.typeDecidableEq` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+Compiled 27/109 Transport
+Compiled 28/109 SignedGlobal
+Weighted.lean:119:17: warning: Definition `Frodo.Security.Figure5Profile.finitePub` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+Compiled 29/109 Weighted
+Compiled 30/109 ControlMemory
+WireMean.lean:19:17: warning: Definition `Frodo.Security.Figure5Profile.finitePub` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+WireMean.lean:21:17: warning: Definition `Classical.typeDecidableEq` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+Compiled 31/109 WireMean
+Compiled 32/109 WireUnion
+Compiled 33/109 SignedView
+Fused.lean:24:17: warning: Definition `Classical.typeDecidableEq` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+Compiled 34/109 Fused
+Compiled 35/109 TrialMean
+Compiled 36/109 ControlCompile
+Compiled 37/109 OwnerRate
+Compiled 38/109 ControlBranch
+Compiled 39/109 SelTransferLaw
+Compiled 40/109 TrialHop
+Compiled 41/109 OwnerTrial
+Compiled 42/109 Exchange
+Compiled 43/109 SelTransfer
+Compiled 44/109 SeedGeneral
+Compiled 45/109 Owner
+Compiled 46/109 ExchangeAvg
+Paired.lean:18:17: warning: Definition `Frodo.Security.Figure5Profile.finitePub` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+Compiled 47/109 Paired
+Compiled 48/109 SeedFacts
+Compiled 49/109 JointPick
+Compiled 50/109 SeedPlay
+Compiled 51/109 SourceLaw
+Compiled 52/109 ExchangeSigned
+Compiled 53/109 WireFinish
+Compiled 54/109 SeedLive
+WireProb.lean:16:17: warning: Definition `Frodo.Security.Figure5Profile.finitePub` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+Compiled 55/109 WireProb
+Compiled 56/109 PublicSelectionGame
+MeanPrice.lean:68:0: warning: Definition `_private.MeanPrice.0.Frodo.Security.SeedOnly.Wire.canonical` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+Compiled 57/109 MeanPrice
+Compiled 58/109 WirePrice
+Compiled 59/109 SelectionMessage
+Compiled 60/109 SeedPresample
+Compiled 61/109 SelectionDLWE
+Compiled 62/109 SignedBits
+Compiled 63/109 TrialPrice
+Compiled 64/109 SeedLift
+Compiled 65/109 PublicAverage
+Compiled 66/109 CoherentAccess
+'GHS25.Selector.Shift.Frodo.jointGap_eq_columnGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GHS25.Selector.Shift.Frodo.nfDistinguisher_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GHS25.Selector.Shift.Frodo.selected_rate_nfDLWE' depends on axioms: [propext, Classical.choice, Quot.sound]
+Compiled 67/109 StandardDLWE
+Compiled 68/109 SeedCompare
+Compiled 69/109 PublicPick
+Compiled 70/109 PublicRows
+Compiled 71/109 PublicPrefix
+Compiled 72/109 PublicSlot
+Compiled 73/109 PublicSource
+Compiled 74/109 PublicMatrix
+Compiled 75/109 PublicTGame
+Compiled 76/109 PublicRowLaw
+Compiled 77/109 CoherentTransfer
+Compiled 78/109 ReleaseChallenges
+Compiled 79/109 PublicWorst
+Compiled 80/109 Coherent640
+Compiled 81/109 PublicDLWE
+Compiled 82/109 ReleaseCoefficients
+Compiled 83/109 ReleaseClassical
+Compiled 84/109 ReleasePhase
+Compiled 85/109 ReleaseQuantum
+Realize.lean:24:17: warning: Definition `Classical.typeDecidableEq` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+Compiled 86/109 Realize
+PublicTest.lean:32:17: warning: Definition `Classical.typeDecidableEq` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+Compiled 87/109 PublicTest
+Adaptive.lean:26:17: warning: Definition `Classical.typeDecidableEq` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+Compiled 88/109 Adaptive
+Compiled 89/109 Signed640
+Compiled 90/109 WireLocal
+Compiled 91/109 EqualLimits
+Compiled 92/109 SelBits
+Compiled 93/109 EndToEnd
+Compiled 94/109 Wire640
+Compiled 95/109 SelPrice
+Compiled 96/109 SelLocal
+Compiled 97/109 PublicPrefixTrace
+Compiled 98/109 PublicPrefixAverage
+Compiled 99/109 SelectedEnd
+Compiled 100/109 PublicProgram
+Compiled 101/109 PublicXor
+Compiled 102/109 Selected640
+Compiled 103/109 PublicCCA
+'Frodo.Security.MultiTarget640.classicalCCA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.MultiTarget640.quantumCCA' depends on axioms: [propext, Classical.choice, Quot.sound]
+Compiled 104/109 Frodo640Theorems
+Compiled 105/109 PublicSigned
+Compiled 106/109 PublicJoint
+Compiled 107/109 EqualRows
+Compiled 108/109 PublicEnd
+Compiled 109/109 EqualJoint
+'Frodo.Security.SeedOnly.Wire.figure5_to_sim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.adaptive_seed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.QuantumPuncture.Rewind.Branch.compile_score' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Transport.score' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Transport.run_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.QuantumPuncture.Rewind.Exchange.compare_compiled' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Frodo.Security.SeedOnly.Transport.simulator_rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.measuredAdv_eq_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.pkeAdv_oracle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.badSetup_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.failure_table4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.end_to_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.union_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.table4_640' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.statistical_640' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.decapsulation_selected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.branch_selected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.first_hop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.avgTrial_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.pick_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.pick_enc_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.game_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.selFail_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.selFailMessage_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.selFail_withZero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.sel_score_bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.selCorrection640' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.pickGap_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.selFail_dlwe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.message_dlwe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.selFail_one_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.selection_end_to_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.cca_selFail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.Bits640.guessing_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.selected_640' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.selected_dlwe_640' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.selected_weak_640' depends on axioms: [propext, Classical.choice, Quot.sound]
+Frodo.Security.SeedOnly.Wire.selFail_dlwe {p : Frodo.KEM.Profile} {u : ℕ} (s : Wire.Selection p u) [NeZero u]
+  (base : Frodo.Ietf.Primitives) (level : p.level = Frodo.KEM.Level.l640)
+  (variant : p.variant = Frodo.KEM.Variant.standard) (hu : u = 2 ^ 32) [Fintype (Wire.Setup p u)] :
+  Wire.selFail base s ≤ (1 + 2 * ↑u * Wire.columnGap640 s base level variant hu) * 2 ^ (-138.352)
+Frodo.Security.SeedOnly.Wire.cca_selFail {p : Frodo.KEM.Profile} {u n : ℕ} {W : Type} [Fintype W] [NeZero u]
+  [LinearOrder (Figure5QuantumCPA.Derive p)] [Fintype (Wire.Setup p u)] (base : Frodo.Ietf.Primitives)
+  (A : Figure5MeasuredMulti.Parallel.Strategy p W n u) (c D Q d : ℕ) [NeZero c]
+  (fit : ∀ (pk : Fin u → Figure5Profile.Pub p), Figure5MeasuredMulti.Parallel.Fits (A.play pk) D Q d)
+  (large : 4 ≤ Fintype.card (Figure5Profile.Seed p)) (L : ℕ) (hL : 1 ≤ L) (size : 2 * (Q + d) ≤ L ^ 2) :
+  Figure5MeasuredMulti.Parallel.ScoreCarry.measuredAdv base A c ≤
+    Wire.Bits640.full p base u c Q d L hL (Wire.selFail base (Wire.induced base A c D Q d fit))
+      (Wire.pkeAdv base c (Wire.tester base A c D Q d fit))
+Frodo.Security.SeedOnly.Wire.selected_640 {p : Frodo.KEM.Profile} {u n : ℕ} {W : Type} [Fintype W] [NeZero u]
+  [LinearOrder (Figure5QuantumCPA.Derive p)] [Fintype (Wire.Setup p u)] (level : p.level = Frodo.KEM.Level.l640)
+  (variant : p.variant = Frodo.KEM.Variant.standard) (base : Frodo.Ietf.Primitives)
+  (A : Figure5MeasuredMulti.Parallel.Strategy p W n u) (c D Q d : ℕ) [NeZero c]
+  (fit : ∀ (pk : Fin u → Figure5Profile.Pub p), Figure5MeasuredMulti.Parallel.Fits (A.play pk) D Q d) (hu : u = 2 ^ 32)
+  (hc : c = 2 ^ 64) (hQ : Q = 3 * 2 ^ 32) (hd : d = 2 ^ 32)
+  (h : Wire.selFail base (Wire.induced base A c D Q d fit) ≤ 2 ^ (-134)) :
+  have P := Wire.pkeAdv base c (Wire.tester base A c D Q d fit);
+  Figure5MeasuredMulti.Parallel.ScoreCarry.measuredAdv base A c ≤
+    min (2 ^ 35 * P Public.Mode.once + 2 ^ (-54.99)) (4 * P (Public.Mode.amplified 185364 ⋯) + 2 ^ (-52.58))
+Frodo.Security.SeedOnly.Wire.selected_dlwe_640 {p : Frodo.KEM.Profile} {u n : ℕ} {W : Type} [Fintype W] [NeZero u]
+  [LinearOrder (Figure5QuantumCPA.Derive p)] [Fintype (Wire.Setup p u)] (level : p.level = Frodo.KEM.Level.l640)
+  (variant : p.variant = Frodo.KEM.Variant.standard) (base : Frodo.Ietf.Primitives)
+  (A : Figure5MeasuredMulti.Parallel.Strategy p W n u) (c D Q d : ℕ) [NeZero c]
+  (fit : ∀ (pk : Fin u → Figure5Profile.Pub p), Figure5MeasuredMulti.Parallel.Fits (A.play pk) D Q d) (hu : u = 2 ^ 32)
+  (hc : c = 2 ^ 64) (hQ : Q = 3 * 2 ^ 32) (hd : d = 2 ^ 32)
+  (h : Wire.columnGap640 (Wire.induced base A c D Q d fit) base level variant hu ≤ 1 / 2 ^ 29) :
+  have P := Wire.pkeAdv base c (Wire.tester base A c D Q d fit);
+  Figure5MeasuredMulti.Parallel.ScoreCarry.measuredAdv base A c ≤
+    min (2 ^ 35 * P Public.Mode.once + 2 ^ (-54.99)) (4 * P (Public.Mode.amplified 185364 ⋯) + 2 ^ (-52.58))
+Frodo.Security.SeedOnly.Wire.selected_weak_640 {p : Frodo.KEM.Profile} {u n : ℕ} {W : Type} [Fintype W] [NeZero u]
+  [LinearOrder (Figure5QuantumCPA.Derive p)] [Fintype (Wire.Setup p u)] (level : p.level = Frodo.KEM.Level.l640)
+  (variant : p.variant = Frodo.KEM.Variant.standard) (base : Frodo.Ietf.Primitives)
+  (A : Figure5MeasuredMulti.Parallel.Strategy p W n u) (c D Q d : ℕ) [NeZero c]
+  (fit : ∀ (pk : Fin u → Figure5Profile.Pub p), Figure5MeasuredMulti.Parallel.Fits (A.play pk) D Q d) (hu : u = 2 ^ 32)
+  (hc : c = 2 ^ 64) (hQ : Q = 3 * 2 ^ 32) (hd : d = 2 ^ 32)
+  (h : Wire.columnGap640 (Wire.induced base A c D Q d fit) base level variant hu ≤ 1 / 2 ^ 21) :
+  have P := Wire.pkeAdv base c (Wire.tester base A c D Q d fit);
+  Figure5MeasuredMulti.Parallel.ScoreCarry.measuredAdv base A c ≤
+    min (2 ^ 35 * P Public.Mode.once + 2 ^ (-54.08)) (4 * P (Public.Mode.amplified 185364 ⋯) + 2 ^ (-52.36))
+'Frodo.Security.Figure5Matching.cca_shared_weighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.Figure5Matching.cca_ideal640_weighted_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.Figure5Matching.cca_column640_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.Figure5Matching.cca_column640_tight_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.MultiTarget640.classicalCCA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.MultiTarget640.quantumCCA' depends on axioms: [propext, Classical.choice, Quot.sound]
+Frodo.Security.MultiTarget640.classicalCCA (p : Frodo.KEM.Profile) (level : p.level = Frodo.KEM.Level.l640)
+  (variant : p.variant = Frodo.KEM.Variant.standard) (base : Frodo.Ietf.Primitives) (u c q b : ℕ) [NeZero u]
+  (hu : u = 2 ^ 32) (hc : c = 2 ^ 64) (hq : q = 2 ^ 64) (A : Figure5Matching.Setup p → Figure5Profile.Attacker p u)
+  (budget : Figure5Matching.Counted p u q b A) (hb : b ≤ 2 ^ 96 + 3 * 2 ^ 64)
+  (hf :
+    ∀ (x : Figure5Matching.Setup p) (pk : Fin u → Figure5Profile.Pub p),
+      USimulation.Within Figure5EarlierFinal.publicF (A x pk) q)
+  (hd :
+    ∀ (x : Figure5Matching.Setup p) (pk : Fin u → Figure5Profile.Pub p),
+      USimulation.Within Figure5CrossReject.decapsCost (A x pk) q)
+  (ok :
+    (Figure5MixtureSecurity.game (Figure5Matching.setupLaw p) p
+          (Figure5Matching.model p (Figure5Matching.matrixFamily p base)) u c A)
+        none =
+      0)
+  (P : ℝ)
+  (cpa :
+    have family := Figure5Matching.matrixFamily p base;
+    have law :=
+      Figure5Matching.sharedCPA (Figure5Matching.setupLaw p)
+        (fun x => Figure5Profile.pke p (Figure5Matching.model p family x)) u c
+        (Figure5Matching.selectorTest p u c family A);
+    ∀ (legal : law none = 0), Figure5MixtureSecurity.advantage law legal ≤ P) :
+  have C :=
+    Figure5MixtureSecurity.advantage
+      (Figure5MixtureSecurity.game (Figure5Matching.setupLaw p) p
+        (Figure5Matching.model p (Figure5Matching.matrixFamily p base)) u c A)
+      ok;
+  have g := Figure5Matching.selectorGap640 p level variant u c q b hu base A budget;
+  C < P + min (1 / 2 ^ 49) (Figure5Matching.columnLossTight g) ∧
+    (MultiTarget640.classicalSelection p base u c q A ≤ 3 / 2 ^ 138.352 ∨ g ≤ 1 / 2 ^ 32 → C < P + 1 / 2 ^ 62.19)
+Frodo.Security.MultiTarget640.quantumCCA {p : Frodo.KEM.Profile} {u n : ℕ} {W : Type} [Fintype W] [NeZero u]
+  [LinearOrder (Figure5QuantumCPA.Derive p)] [Fintype (Wire.Setup p u)] (level : p.level = Frodo.KEM.Level.l640)
+  (variant : p.variant = Frodo.KEM.Variant.standard) (base : Frodo.Ietf.Primitives)
+  (A : Figure5MeasuredMulti.Parallel.Strategy p W n u) (c D Q d : ℕ) [NeZero c]
+  (fit : ∀ (pk : Fin u → Figure5Profile.Pub p), Figure5MeasuredMulti.Parallel.Fits (A.play pk) D Q d) (hu : u = 2 ^ 32)
+  (hc : c = 2 ^ 64) (hQ : Q = 3 * 2 ^ 32) (hd : d = 2 ^ 32) (P₁ P_L : ℝ)
+  (once : Wire.pkeAdv base c (Wire.tester base A c D Q d fit) Public.Mode.once ≤ P₁)
+  (amp : Wire.pkeAdv base c (Wire.tester base A c D Q d fit) (Public.Mode.amplified 185364 ⋯) ≤ P_L) :
+  have C := Figure5MeasuredMulti.Parallel.ScoreCarry.measuredAdv base A c;
+  have s := Wire.induced base A c D Q d fit;
+  C ≤ min (2 ^ 35 * P₁ + 2 ^ (-35.53)) (4 * P_L + 2 ^ (-35.53)) ∧
+    (Wire.selFail base s ≤ 2 ^ (-134) ∨ Wire.columnGap640 s base level variant hu ≤ 1 / 2 ^ 29 →
+      C ≤ min (2 ^ 35 * P₁ + 2 ^ (-54.99)) (4 * P_L + 2 ^ (-52.58)))
+'GHS25.Selector.Shift.Frodo.jointGap_eq_columnGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GHS25.Selector.Shift.Frodo.nfDistinguisher_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GHS25.Selector.Shift.Frodo.selected_rate_nfDLWE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SHAKEMatrix.paddedRows_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SHAKEMatrix.paddedRows_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SHAKEMatrix.matrixSetup_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicJointAdv_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.shakeBase_design' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicAdv_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicSource_eq_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicPick_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicSelFailMessage_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicSelFail_withZero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicSelFail_enc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicGame_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicSelFail_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicSelFail_le_worst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicWorst_le_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicWorst_of_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicCCA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicCCA_statistical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicDifference_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicCCA_signedSetup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicCCA_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.DirectReads.expansionXor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.DirectReads.encryptionOnly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.SourceCounted.of_tagged' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.SourceCounted.zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.SourceCounted.compile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.trialSlot_realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicPick_coherentAccess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.coherent_score_bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicFresh_nfDLWE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicSelection_nfDLWE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicMessage_nfDLWE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicChooser_nfDLWE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicCCA_nfDLWE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicCCA_shake' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicChooser640' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicChooser640_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.publicChooser640_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.EqualLimits.amplification_minimum' depends on axioms: [propext]
+'Frodo.Security.SeedOnly.Wire.EqualLimits.max_invocations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.EqualLimits.joint640' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.EqualLimits.jointSingle976' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.EqualLimits.jointSingle1344' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.EqualLimits.joint976' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.SeedOnly.Wire.EqualLimits.joint1344' depends on axioms: [propext, Classical.choice, Quot.sound]
+Frodo.Security.SeedOnly.Wire.publicCCA_statistical {p : Frodo.KEM.Profile} {u n : ℕ} {W : Type} [Fintype W] [NeZero u]
+  [LinearOrder (Figure5QuantumCPA.Derive p)] (base : Frodo.Ietf.Primitives)
+  (A : Figure5Expansion.Table p → Figure5MeasuredMulti.Parallel.Strategy p W n u) (c D Q d : ℕ) [NeZero c]
+  (fit :
+    ∀ (T : Figure5Expansion.Table p) (pk : Fin u → Figure5Profile.Pub p),
+      Figure5MeasuredMulti.Parallel.Fits ((A T).play pk) D Q d)
+  [Fintype (Wire.Setup p u)] (large : 4 ≤ Fintype.card (Figure5Profile.Seed p)) (L : ℕ) (hL : 1 ≤ L)
+  (size : 2 * (Q + d) ≤ L ^ 2) :
+  Wire.publicAdv base A c ≤
+    Wire.Bits640.full p base u c Q d L hL (Wire.publicWorst p u)
+      (Wire.pkeAdv base c (Wire.publicTest base A c D Q d fit))
+Frodo.Security.SeedOnly.Wire.publicMessage_nfDLWE {p : Frodo.KEM.Profile} {u : ℕ} {H S : Type} [Fintype H] [Fintype S]
+  [DecidableEq S] (μ : GHS25.Selector.Shift.Law H) (h : H → Frodo.Ietf.Bytes 16 → S)
+  (base : Wire.MatrixWorld p H S → Frodo.Ietf.Primitives)
+  (gen : ∀ (x : Wire.MatrixWorld p H S) (z : Frodo.Ietf.Bytes 16), Figure5Matching.design p (base x) z = x.2 (h x.1 z))
+  [NeZero u] {grid : ℕ} (F : Figure5Matching.FrequencyData p u grid) [Fintype (Wire.Setup p u)] {b : ℕ} {B : ℝ}
+  (s : Wire.MatrixWorld p H S → Wire.PublicMessageSelection p u) (room : Fin u ↪ Figure5Profile.Seed p)
+  (budget : ∀ (x : Wire.MatrixWorld p H S), Wire.CoherentAccess (s x).user.weights b) (noise : Wire.FreshMax p u B) :
+  ((GHS25.Selector.Shift.Frodo.matrixSetup μ S (Frodo.Algebraic.Mat p.d p.n p.n)).avg fun x =>
+      Wire.publicSelFailMessage (base x) (s x)) ≤
+    min (Wire.publicWorst p u) (Wire.dlweRate μ h base (fun x => (s x).user.weights) ⋯ F b B)
+Frodo.Security.SeedOnly.Wire.publicCCA_shake {p : Frodo.KEM.Profile} {u n : ℕ} {W : Type} [Fintype W] [NeZero u]
+  [LinearOrder (Figure5QuantumCPA.Derive p)] [Fintype (Wire.Setup p u)]
+  (method : p.generator = Frodo.KEM.Generator.shake) (h : Figure5Matching.SeedMap)
+  (A :
+    SHAKEMatrix.High p × SHAKEMatrix.Matrices p →
+      Figure5Expansion.Table p → Figure5MeasuredMulti.Parallel.Strategy p W n u)
+  (c D Q d : ℕ) [NeZero c]
+  (fit :
+    ∀ (x : SHAKEMatrix.High p × SHAKEMatrix.Matrices p) (T : Figure5Expansion.Table p)
+      (pk : Fin u → Figure5Profile.Pub p), Figure5MeasuredMulti.Parallel.Fits ((A x T).play pk) D Q d)
+  {grid : ℕ} (F : Figure5Matching.FrequencyData p u grid) {b : ℕ} {B : ℝ}
+  (reads : ∀ (x : SHAKEMatrix.High p × SHAKEMatrix.Matrices p), Wire.SourceCounted (A x) b)
+  (room : Fin u ↪ Figure5Profile.Seed p) (noise : Wire.FreshMax p u B)
+  (large : 4 ≤ Fintype.card (Figure5Profile.Seed p)) (L : ℕ) (hL : 1 ≤ L) (size : 2 * (Q + d) ≤ L ^ 2) :
+  Wire.publicJointAdv
+      (GHS25.Selector.Shift.Frodo.matrixSetup (GHS25.Selector.Shift.Law.uniform (SHAKEMatrix.High p)) SHAKEMatrix.Seed
+        (Frodo.Algebraic.Mat p.d p.n p.n))
+      (Wire.shakeBase p h) A c ≤
+    Wire.publicLoss
+      (GHS25.Selector.Shift.Frodo.matrixSetup (GHS25.Selector.Shift.Law.uniform (SHAKEMatrix.High p)) SHAKEMatrix.Seed
+        (Frodo.Algebraic.Mat p.d p.n p.n))
+      p (Wire.shakeBase p h) u c Q d L hL
+      (Wire.chooserRate (GHS25.Selector.Shift.Law.uniform (SHAKEMatrix.High p)) (Wire.shakeAddress p h)
+        (Wire.shakeBase p h) A c D Q d fit F b B)
+      (Wire.publicJointCPA
+        (GHS25.Selector.Shift.Frodo.matrixSetup (GHS25.Selector.Shift.Law.uniform (SHAKEMatrix.High p)) SHAKEMatrix.Seed
+          (Frodo.Algebraic.Mat p.d p.n p.n))
+        (Wire.shakeBase p h) A c D Q d fit)
+Frodo.Security.SeedOnly.Wire.publicChooser640 {p : Frodo.KEM.Profile} {u n : ℕ} {W : Type} [Fintype W] [NeZero u]
+  [LinearOrder (Figure5QuantumCPA.Derive p)] [Fintype (Wire.Setup p u)] {H S : Type} [Fintype H] [Fintype S]
+  [DecidableEq S] (μ : GHS25.Selector.Shift.Law H) (h : H → Frodo.Ietf.Bytes 16 → S)
+  (base : Wire.MatrixWorld p H S → Frodo.Ietf.Primitives)
+  (gen : ∀ (x : Wire.MatrixWorld p H S) (z : Frodo.Ietf.Bytes 16), Figure5Matching.design p (base x) z = x.2 (h x.1 z))
+  (A : Wire.MatrixWorld p H S → Figure5Expansion.Table p → Figure5MeasuredMulti.Parallel.Strategy p W n u) (c D Q d : ℕ)
+  [NeZero c]
+  (fit :
+    ∀ (x : Wire.MatrixWorld p H S) (T : Figure5Expansion.Table p) (pk : Fin u → Figure5Profile.Pub p),
+      Figure5MeasuredMulti.Parallel.Fits ((A x T).play pk) D Q d)
+  {b : ℕ} (reads : ∀ (x : Wire.MatrixWorld p H S), Wire.SourceCounted (A x) b) (level : p.level = Frodo.KEM.Level.l640)
+  (variant : p.variant = Frodo.KEM.Variant.standard) (hu : u = 2 ^ 32) (hb : b ≤ 2 ^ 96 + 3 * 2 ^ 64)
+  (noise : Wire.FreshMax p u (1 / 2 ^ 118))
+  (he : Wire.chooserGap μ h base A c D Q d fit (Figure5Matching.frequency640 p level variant u hu) ≤ 1 / 2 ^ 33) :
+  Wire.publicJointFail (GHS25.Selector.Shift.Frodo.matrixSetup μ S (Frodo.Algebraic.Mat p.d p.n p.n)) base A c D Q d
+      fit ≤
+    1 / 2 ^ 137.35
+Frodo.Security.SeedOnly.Wire.publicChooser640_union {p : Frodo.KEM.Profile} {u n : ℕ} {W : Type} [Fintype W] [NeZero u]
+  [LinearOrder (Figure5QuantumCPA.Derive p)] [Fintype (Wire.Setup p u)] {H S : Type} [Fintype H] [Fintype S]
+  [DecidableEq S] (μ : GHS25.Selector.Shift.Law H) (h : H → Frodo.Ietf.Bytes 16 → S)
+  (base : Wire.MatrixWorld p H S → Frodo.Ietf.Primitives)
+  (gen : ∀ (x : Wire.MatrixWorld p H S) (z : Frodo.Ietf.Bytes 16), Figure5Matching.design p (base x) z = x.2 (h x.1 z))
+  (A : Wire.MatrixWorld p H S → Figure5Expansion.Table p → Figure5MeasuredMulti.Parallel.Strategy p W n u) (c D Q d : ℕ)
+  [NeZero c]
+  (fit :
+    ∀ (x : Wire.MatrixWorld p H S) (T : Figure5Expansion.Table p) (pk : Fin u → Figure5Profile.Pub p),
+      Figure5MeasuredMulti.Parallel.Fits ((A x T).play pk) D Q d)
+  {b : ℕ} (reads : ∀ (x : Wire.MatrixWorld p H S), Wire.SourceCounted (A x) b) (level : p.level = Frodo.KEM.Level.l640)
+  (variant : p.variant = Frodo.KEM.Variant.standard) (hu : u = 2 ^ 32) (hb : b ≤ 2 ^ 96 + 3 * 2 ^ 64)
+  (he : Wire.chooserGap μ h base A c D Q d fit (Figure5Matching.frequency640 p level variant u hu) ≤ 1 / 2 ^ 33) :
+  Wire.publicJointFail (GHS25.Selector.Shift.Frodo.matrixSetup μ S (Frodo.Algebraic.Mat p.d p.n p.n)) base A c D Q d
+      fit ≤
+    1 / 2 ^ 135.9
+Frodo.Security.SeedOnly.Wire.EqualLimits.joint640 {X : Type} [Fintype X] (μ : GHS25.Selector.Shift.Law X)
+  {p : Frodo.KEM.Profile} (base : X → Frodo.Ietf.Primitives) (lev : p.level = Frodo.KEM.Level.l640) (u c : ℕ) (δ : ℝ)
+  (P : Public.Mode → ℝ) (nn : ∀ (m : Public.Mode), 0 ≤ P m) :
+  512 ≤ Wire.publicLoss μ p base u c (3 * 2 ^ 64) (2 ^ 64) 12148002000 ⋯ δ P
+Frodo.Security.SeedOnly.Wire.EqualLimits.joint976 {X : Type} [Fintype X] (μ : GHS25.Selector.Shift.Law X)
+  {p : Frodo.KEM.Profile} (base : X → Frodo.Ietf.Primitives) {u n : ℕ} {W : Type} [Fintype W] [NeZero u]
+  [LinearOrder (Figure5QuantumCPA.Derive p)] [Fintype (Wire.Setup p u)]
+  (A : X → Figure5Expansion.Table p → Figure5MeasuredMulti.Parallel.Strategy p W n u) (c D : ℕ) [NeZero c]
+  (fit :
+    ∀ (x : X) (T : Figure5Expansion.Table p) (pk : Fin u → Figure5Profile.Pub p),
+      Figure5MeasuredMulti.Parallel.Fits ((A x T).play pk) D (3 * 2 ^ 64) (2 ^ 64))
+  (std : p.variant = Frodo.KEM.Variant.standard) (hu : u ≤ 2 ^ 32) (hc : c ≤ 2 ^ 64)
+  (lev : p.level = Frodo.KEM.Level.l976) :
+  (Wire.publicWorst p u ≤ 2 ^ (-175.928) →
+      Wire.publicJointAdv μ base A c ≤
+        Wire.EqualLimits.row (Wire.publicJointCPA μ base A c D (3 * 2 ^ 64) (2 ^ 64) fit) 40.75 40.75) ∧
+    (Wire.publicJointFail μ base A c D (3 * 2 ^ 64) (2 ^ 64) fit ≤ 2 ^ (-198.27) →
+      Wire.publicJointAdv μ base A c ≤
+        Wire.EqualLimits.row (Wire.publicJointCPA μ base A c D (3 * 2 ^ 64) (2 ^ 64) fit) 54.99 52.58)
+Frodo.Security.SeedOnly.Wire.EqualLimits.joint1344 {X : Type} [Fintype X] (μ : GHS25.Selector.Shift.Law X)
+  {p : Frodo.KEM.Profile} (base : X → Frodo.Ietf.Primitives) {u n : ℕ} {W : Type} [Fintype W] [NeZero u]
+  [LinearOrder (Figure5QuantumCPA.Derive p)] [Fintype (Wire.Setup p u)]
+  (A : X → Figure5Expansion.Table p → Figure5MeasuredMulti.Parallel.Strategy p W n u) (c D : ℕ) [NeZero c]
+  (fit :
+    ∀ (x : X) (T : Figure5Expansion.Table p) (pk : Fin u → Figure5Profile.Pub p),
+      Figure5MeasuredMulti.Parallel.Fits ((A x T).play pk) D (3 * 2 ^ 64) (2 ^ 64))
+  (std : p.variant = Frodo.KEM.Variant.standard) (hu : u ≤ 2 ^ 32) (hc : c ≤ 2 ^ 64)
+  (lev : p.level = Frodo.KEM.Level.l1344) :
+  (Wire.publicWorst p u ≤ 2 ^ (-227.399) →
+      Wire.publicJointAdv μ base A c ≤
+        Wire.EqualLimits.row (Wire.publicJointCPA μ base A c D (3 * 2 ^ 64) (2 ^ 64) fit) 92.22 92.22) ∧
+    (Wire.publicJointFail μ base A c D (3 * 2 ^ 64) (2 ^ 64) fit ≤ 2 ^ (-250.14) →
+      Wire.publicJointAdv μ base A c ≤
+        Wire.EqualLimits.row (Wire.publicJointCPA μ base A c D (3 * 2 ^ 64) (2 ^ 64) fit) 114.88 114.56)
+'Frodo.Security.Figure5Profile.keygen_bytes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.Figure5Profile.encaps_bytes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.Figure5Profile.decaps_bytes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.Decoding.bad_residue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.FailureLaw.profile_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.FailureLaw.symmetric_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.Figure5Expansion.table_failure_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.Figure5Expansion.tableFailureMass_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.Figure5Matching.reward_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.Figure5Matching.overallSpread_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.Figure5Matching.weighted_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.Figure5Matching.mean_duplicate_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.Figure5Matching.transfer_visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.Figure5Matching.Cert640.delta_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.QuantumPuncture.Rewind.common_reference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GHS25.Selector.ClassicalAccess.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GHS25.Selector.SeedPrefix.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.Figure5Matching.classical_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.Figure5Matching.classical_compact_of_overhead' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Frodo.Security.QuantumPuncture.Rewind.phase_five_thirds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.QuantumPuncture.Rewind.common_reference_sharp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Frodo.Security.QuantumPuncture.Rewind.Trial.signed_once_sharp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Frodo.Security.QuantumPuncture.Rewind.signed_average_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.Release.challenges_and_collisions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.ReleaseCoefficients.coefficients' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.ReleaseCoefficients.single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Frodo.Security.ReleaseQuantum.quantum_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Frodo.Security.Figure5Matching.classical_compact_of_overhead (u N M g f d : ℕ) (A B p D W T η β : ℝ) (hM : 2 ≤ M)
+  (hA : A ≤ 1) (hB : 0 ≤ B) (hp : 0 ≤ p) (hη : η ≤ 1 / ↑M ^ 3) (hβ : β ≤ 1 / ↑M ^ 3)
+  (hD : D ≤ ↑(u.choose 2) * (1 / ↑M ^ 2 + η)) (hW : W ≤ ↑g * p) (hT : T ≤ 1 / ↑M ^ 2 + β)
+  (full : A ≤ B + Figure5Matching.overhead u N g f d M (M ^ 2) M M + D + W + ↑d * T) :
+  have τ := 1 + ↑(N.choose 2) / ↑M ^ 2;
+  A ≤ B + ↑g * p + ((↑g + ↑f + ↑d + 3) * τ + ↑(u.choose 2)) / ↑M
+Frodo.Security.ReleaseQuantum.quantum_compact (m : ReleaseQuantum.Mode) (q d : ℕ) (M N U τ p Dpk β η A B : ℝ)
+  (hM : 1024 ≤ M) (hN : 1 ≤ N) (hU : 0 ≤ U) (htau : τ = 1 + N * (N - 1) / (2 * M ^ 2)) (hp : 0 ≤ p) (hA : A ≤ 1)
+  (hB : 0 ≤ B) (hβ : β ≤ 1 / M ^ 3) (hη : η ≤ 1 / M ^ 3) (hpk : Dpk ≤ U * (1 / M ^ 2 + η))
+  (full : A ≤ ReleaseQuantum.expanded m q d M N U τ p Dpk β B) :
+  have t := q + d;
+  A ≤ B + 16 * ↑q ^ 2 * p + (ReleaseQuantum.kappa m t * τ * ↑t ^ 2 + U) / M + if N ≤ ↑t ^ 2 then 0 else 8 * τ * √N / M
+Frodo.Security.QuantumPuncture.Rewind.signed_average_sharp {I : Type} [Fintype I] {J M : Type} [Fintype J] [Fintype M]
+  [Nonempty M] {T : Type} [Fintype T] (w : T → ℝ) (hw : ∀ (i : T), 0 ≤ w i) (a : T → Trial I J M) (q : ℕ) (k : T → ℕ)
+  (τ : ℝ) (depth : ∀ (i : T), (a i).probes.length ≤ q) (cost : ∀ (i : T), budget (a i).probes ≤ q * (2 * k i))
+  (mean : (avg w fun i => ↑(k i)) ≤ τ) :
+  (2 * avg w fun i => (a i).gap) ≤
+    (5 / 3 * ↑q * avg w fun i => (a i).test id (a i).tape - (a i).dummy id) + 80 / 3 * ↑q ^ 2 * τ / ↑(Fintype.card M)
+Shared with the imports: 18 names. Additional proof terms: 0.
+Kernel replay succeeded across 109 modules. Checked 2150 distinct declarations including 1192 theorems.
+Excluded 19 unsafe or partial declarations, including zero theorems.

@@ -16,10 +16,14 @@ Use Python 3.11 or later, `pycparser`, Git and a C preprocessor. Omit `--cache` 
 
 ## Focused checks
 
+The [multi-target reductions](MultiTarget/README.md) have a separate check. The commands below for that project use the same Lean and Mathlib versions.
+
 Run these commands from the checkout root as needed.
 
 | Command | Coverage |
 | --- | --- |
+| `sh Lean/MultiTarget/check.sh` | Compile and replay the 109 modules for the [multi-target CCA bounds](MultiTarget/FrodoKEM-CCA-CPA-theorems.pdf) and check their axiom dependencies |
+| `python3 -B Lean/MultiTarget/bounds.py --check --tex` | Recompute the statistical and shifted-moment bounds and check the PDF source and CSV |
 | `sh Lean/FactoredFrodo/check.sh` | Algorithm and byte-level refinement, C extraction checks, test vectors and NIST FrodoKEM-640-SHAKE count 0 |
 | `sh Lean/GHS25/check.sh --cache` | Classical and quantum GHS25 proofs, both kernel replays and numerical tests |
 | `sh Lean/GHS25/check-selector.sh --cache` | Classical explicit rejection, public selection and shared expansion, including the one-key filter |

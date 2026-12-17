@@ -41,11 +41,11 @@ In Theorem 8 the prescribed solver can still be expensive. At the half-space cut
 
 ## Reproducible checks
 
-The inventory covers 1,412 library modules and eight Lean test files. The library comprises 1,263 ordinary modules, 148 selector modules and the selector entry point. The [optional VCVio experiment](Extras/VCVio-1a771a60) is outside this inventory.
+The current source inventory covers 1,460 library modules and eight Lean test files. The library comprises 1,272 ordinary modules, 187 selector modules and the selector entry point. The [109 multi-target modules](MultiTarget/README.md#replaying-lean) have a separate replay. The audit figures below record the earlier 1,412-module revision. The [optional VCVio experiment](Extras/VCVio-1a771a60) is outside this inventory.
 
 [StatementAudit](FrodoSecurity/Tests/StatementAudit.lean) walks declaration types and values directly, independently of the cached axiom sets. It fails on a reachable axiom other than `propext`, `Classical.choice` or `Quot.sound`. It inspects 60 named conclusions for unrestricted existential witnesses and checks eleven explicit references to reduction algorithms. The syntactic checks complement review of the definitions. They cannot establish efficiency or rule out every vacuous statement.
 
-| Lean 4.36.0 check | Coverage in this revision |
+| Lean 4.36.0 check | Coverage at the time of the audit |
 |---|---|
 | [Security claims](FrodoSecurity/FrodoSecurityClaims.lean) | 12,576 theorems in the imported security namespace |
 | [Ordinary declarations](FrodoSecurity/Tests/AuditAllDeclarations.lean) | 37,074 declarations in 1,263 modules |
