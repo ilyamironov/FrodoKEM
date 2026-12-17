@@ -54,3 +54,12 @@ import SecurityProofs.Quantum.Figure5.SourcePoint
 import SecurityProofs.Quantum.Figure5.ClockLWEBound
 import SecurityProofs.Quantum.Figure5.SourceClockBound
 import SecurityProofs.Quantum.Figure5.MeasuredLaneFrame
+import SecurityProofs.Quantum.Figure5.JointProgress
+import SecurityProofs.Quantum.Figure5.JointProgressBatch
+import SecurityProofs.Quantum.Figure5.JointProgressCPA
+import SecurityProofs.Quantum.Figure5.JointProgressCarry
+import SecurityProofs.Quantum.Figure5.JointProgressNumbers
+import SecurityProofs.Quantum.Figure5.JointProgressSeeded
+import SecurityProofs.Quantum.Figure5.JointProgressTest
+import SecurityProofs.Quantum.Figure5.ScoreProgress
+import SecurityProofs.Quantum.Figure5.ScoreProgressTapes

@@ -67,6 +67,13 @@ import Selector.ColumnTangent
 import Selector.ColumnWeights
 import Selector.Concrete
 import Selector.Decode
+import Selector.DuplicateAtom
+import Selector.DuplicateCCA
+import Selector.DuplicateCache
+import Selector.DuplicateColumn
+import Selector.DuplicateJoint
+import Selector.DuplicateKeys
+import Selector.DuplicateQuantum
 import Selector.Envelope
 import Selector.ExplicitAverage
 import Selector.ExplicitBridge
@@ -120,6 +127,34 @@ import Selector.ForkSearch
 import Selector.ForkSequence
 import Selector.Frequency
 import Selector.Frodo
+import Selector.GaussianBins
+import Selector.GaussianBinsCheck
+import Selector.GaussianBinsData
+import Selector.GaussianBinsMass
+import Selector.GaussianBinsTaylor
+import Selector.GaussianBudget
+import Selector.GaussianCCA
+import Selector.GaussianGenerator
+import Selector.GaussianIdeal
+import Selector.GaussianJoint
+import Selector.GaussianLaw
+import Selector.GaussianMix
+import Selector.GaussianMoments
+import Selector.GaussianMomentsData
+import Selector.GaussianMomentsDefs
+import Selector.GaussianMomentsFrodo
+import Selector.GaussianNormal
+import Selector.GaussianPrice
+import Selector.GaussianProduct
+import Selector.GaussianProductBase
+import Selector.GaussianProfile
+import Selector.GaussianRisk
+import Selector.GaussianSeed
+import Selector.GaussianSwitch
+import Selector.GaussianSwitchSmall
+import Selector.GaussianTest
+import Selector.GaussianUniform
+import Selector.GaussianWeight
 import Selector.Hiding
 import Selector.Holder
 import Selector.Logical
@@ -131,6 +166,10 @@ import Selector.Profile
 import Selector.PublicCircuit
 import Selector.PublicFailure
 import Selector.PublicLaw
+import Selector.Quantum1344
+import Selector.QuantumArithmetic
+import Selector.QuantumJoint
+import Selector.QuantumSmaller
 import Selector.Response
 import Selector.Sampler
 import Selector.Scale
@@ -234,3 +273,16 @@ run_cmd do
 #print axioms Frodo.Security.Figure5Matching.weighted_column
 #print axioms Frodo.Security.Figure5Matching.cca_column640
 #print axioms Frodo.Security.Figure5Matching.cca_column640_bits
+#print axioms Frodo.Security.Figure5Matching.mean_duplicate640_lt
+#print axioms Frodo.Security.Gaussian.switch_bound
+#print axioms Frodo.Security.Figure5Matching.mean_duplicate_tight
+#print axioms Frodo.Security.Figure5Matching.cca_column640_tight_bits
+#print axioms Frodo.Security.Figure5Matching.cca_gaussian640
+#print axioms Frodo.Security.Figure5Matching.cca_gaussian640_best
+#print axioms Frodo.Security.Figure5Matching.cca_gaussian640_ideal
+#print axioms Frodo.Security.Figure5MeasuredMulti.Parallel.ScoreCarry.source_cca_bound_by_pke
+#print axioms Frodo.Security.Figure5MeasuredMulti.Parallel.ScoreCarry.source_cca_bound_by_seeded_clock
+#print axioms Frodo.Security.Figure5MeasuredMulti.Parallel.ScoreCarry.source_cca_bound_1344_tight
+#print axioms Frodo.Security.Figure5MeasuredMulti.Parallel.ScoreCarry.multiGame_joint
+#print axioms Frodo.Security.Figure5MeasuredMulti.Parallel.ScoreCarry.source_cca_bound_640_tight
+#print axioms Frodo.Security.Figure5MeasuredMulti.Parallel.ScoreCarry.source_cca_bound_976_tight
