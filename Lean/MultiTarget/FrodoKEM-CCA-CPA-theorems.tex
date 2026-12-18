@@ -28,7 +28,7 @@
   citecolor=citeblue,
   urlcolor=linkblue,
   pdfdisplaydoctitle=true,
-  pdftitle={Multi-target Security of FrodoKEM: From IND-CPA to IND-CCA},
+  pdftitle={Multi-target Security of FrodoKEM: From IND-CPA to IND-CCA (one-shift draft)},
   pdfsubject={Multi-target IND-CCA security of salted FrodoKEM in the ROM and QROM}
 }
 
@@ -132,7 +132,6 @@
 \newcommand{\qd}{q_{D}}
 \newcommand{\qx}{q_{\mathrm{XOF}}}
 \newcommand{\bkey}{b_{\mathsf{key}}}
-\newcommand{\indep}{d_{\chi}(\nuu)}
 \newcommand{\LT}{L_{\To}}
 \newcommand{\Oracle}[1]{{\normalfont\textsc{#1}}}
 \newcommand{\vac}{\multicolumn{1}{c}{\textemdash}}
@@ -169,7 +168,7 @@
   {\LARGE\bfseries Multi-target Security of FrodoKEM:\\[3pt]
   From IND-CPA to IND-CCA\par}
   \vspace{8pt}
-  {\normalsize Standard Salted FrodoKEM \quad$\cdot$\quad December 2026\par}
+  {\normalsize Standard Salted FrodoKEM \quad$\cdot$\quad One-shift draft \quad$\cdot$\quad December 2026\par}
 \end{center}
 \vspace{6pt}
 
@@ -177,7 +176,7 @@
 \noindent\textbf{Abstract.}
 Practical deployments of key encapsulation mechanisms (KEMs) expose large numbers of public keys and ciphertexts simultaneously, making multi-target security—where an adversary interacts with $\nuu$ users and observes up to $\ncc$ challenge ciphertexts per user—essential in addition to standard single-challenge IND-CCA security. Standard FrodoKEM incorporates a $2\ell$-bit public salt and public-key prefix hashing into an implicitly rejecting Fujisaki--Okamoto-style construction, alongside a single shared public noise-expansion oracle $\To$ used across all users during both key generation and encryption.
 
-In this work, we prove concrete multi-target $\INDCCA$ security bounds for standard salted FrodoKEM in terms of the $\INDCPA$ security of the underlying FrodoPKE scheme, in both the classical random oracle model (ROM) and the quantum-accessible random oracle model (QROM). Both reductions preserve the number of users $\nuu$ and the challenge limit per user $\ncc$. Rather than charging the statistical worst-user decryption failure rate $\delta(\nuu)$ unconditionally, our reductions express the correctness loss through a multi-user passive correctness experiment ($\CORCPA$) in which a selector chooses a target user and message from public keys alone before fresh encryption randomness is drawn. We then show that, when matrix generation is modeled as a public random oracle, the $\CORCPA$ advantage is bounded via a single distinguisher for normal-form decisional learning with errors ($\NFDLWE$) on one $n$-sample column, combined with an explicit transfer bound accounting for the shared noise oracle $\To$. Concrete numerical evaluations for FrodoKEM-640, FrodoKEM-976, and FrodoKEM-1344 at $\nuu = 2^{32}$ and $\ncc = 2^{64}$ show that salting eliminates multi-ciphertext degradation in the ROM and that public-key selection under $\NFDLWE$ recovers roughly $8$--$23$ bits of additive loss relative to the statistical worst-user bound.
+In this work, we prove concrete multi-target $\INDCCA$ security bounds for standard salted FrodoKEM in terms of the $\INDCPA$ security of the underlying FrodoPKE scheme, in both the classical random oracle model (ROM) and the quantum-accessible random oracle model (QROM). Both reductions preserve the number of users $\nuu$ and the challenge limit per user $\ncc$. Rather than charging the statistical worst-user decryption failure rate $\delta(\nuu)$ unconditionally, our reductions express the correctness loss through a multi-user passive correctness experiment ($\CORCPA$) in which a selector chooses a target user and message from public keys alone before fresh encryption randomness is drawn. We then show that, when matrix generation is modeled as a public random oracle, the $\CORCPA$ advantage is bounded via a single distinguisher for normal-form decisional learning with errors ($\NFDLWE$) on one $n$-sample column, combined with an explicit transfer bound accounting for the shared noise oracle $\To$. The distinguisher uses one fixed shift distribution. A real-valued convolution bounds the conditional tail without Fourier inversion. Concrete numerical evaluations for FrodoKEM-640, FrodoKEM-976, and FrodoKEM-1344 at $\nuu = 2^{32}$ and $\ncc = 2^{64}$ show no multi-ciphertext degradation at the reported precision in the ROM and that public-key selection under $\NFDLWE$ recovers roughly $8$--$23$ bits of additive loss relative to the statistical worst-user bound.
 
 \vspace{6pt}
 \noindent\textbf{Keywords:} FrodoKEM $\cdot$ Fujisaki--Okamoto transform $\cdot$ multi-target security $\cdot$ random oracle model (ROM) $\cdot$ quantum random oracle model (QROM) $\cdot$ decryption failure $\cdot$ learning with errors (LWE)
@@ -202,7 +201,7 @@ We give concrete, self-contained multi-target $\INDCCA$ security reductions dire
 \begin{itemize}
   \item \textbf{Tight ROM reduction via public-key failure selection (Sect.~\ref{sec:rom}, Thm.~\ref{thm:rom}).} We prove that any classical $\INDCCA$ adversary against FrodoKEM reduces with factor~$1$ to a single classical $\INDCPA$ adversary against FrodoPKE, preserving both $\nuu$ and $\ncc$. The decryption-failure loss is governed by a multi-user passive correctness experiment, $\CORCPA$ (Def.~\ref{def:corcpa}), in which a selector chooses a target user and message from public information before a fresh encryption seed is drawn.
   \item \textbf{Two QROM reductions with a common selector (Sect.~\ref{sec:qrom}, Thm.~\ref{thm:qrom}).} Using a reversible simulation monitor, we establish two quantum $\INDCCA$-to-$\INDCPA$ reductions: a \emph{one-pass} reduction with CPA multiplier $\lambda = 2t$ (where $t = Q + \qd$ counts transform and decapsulation queries) and additive coefficient $\kappa = 32$ for $t \ge 2^{26}$, and an \emph{amplitude-amplified} reduction with constant CPA multiplier $\lambda = 4$ and $\kappa = 171$ for $t \ge 2^{26}$ at the cost of up to $2L - 1$ monitor passes (where $L = \max\{1,\lceil\sqrt{2t}\rceil\}$). Both reductions share a single $\CORCPA$ selector whose query budget is \emph{not} multiplied by amplification.
-  \item \textbf{Bounding $\CORCPA$ from normal-form DLWE (Sect.~\ref{sec:dlwe}, Thm.~\ref{thm:dlwe}).} While $\CORCPA$ is always unconditionally bounded by the statistical worst-user rate $\delta(\nuu)$, we prove that—when the matrix generator $\FrodoGen$ is modeled as a public random oracle—the $\CORCPA$ advantage is also bounded by $L_{\To} + d_\chi(\nuu)(1 + 2\nuu\AdvDLWE{\Dist})$ for a \emph{single} distinguisher $\Dist$ against normal-form decisional LWE on one $n$-sample column. The proof combines a roots-of-unity frequency filter, a shifted change of measure via H\"older's inequality, and an explicit shared-oracle transfer bound $L_{\To}$.
+  \item \textbf{Bounding $\CORCPA$ from normal-form DLWE (Sect.~\ref{sec:dlwe}, Thm.~\ref{thm:dlwe}).} We bound public selection by $\LT + \eta + d(1+2\nuu\AdvDLWE{\Dist})^\gamma$ when $\FrodoGen$ is a public random oracle. The distinguisher $\Dist$ receives one $n$-sample column. It runs the selector once, either with or without an independent shift. A single application of H\"older's inequality gives the reduction. A separate real-valued calculation bounds $\eta$ and $d$ without changing the distinguisher.
   \item \textbf{Concrete numerical comparison (Sect.~\ref{sec:concrete}).} We evaluate all bounds for FrodoKEM-640, FrodoKEM-976, and FrodoKEM-1344 at $\qd = 2^{64}$ decapsulations and $(\nuu,\ncc) \in \{(1,1),\,(1,2^{64}),\,(2^{32},2^{64})\}$. Under the computational $\NFDLWE$ threshold $\AdvDLWE{\Dist} \le 1/(2\nuu) = 2^{-33}$, public-key selection reduces the $2^{32}$-user fresh failure bound by $19.3$--$22.7$ bits and brings the multi-user additive CCA loss within $0.22$--$2.11$ bits of the single-user bound in both models.
 \end{itemize}
 
@@ -230,7 +229,7 @@ We give concrete, self-contained multi-target $\INDCCA$ security reductions dire
 \end{figure}
 
 \paragraph{Formal verification scope.}
-The main game-based reductions and supporting arithmetic in this paper are backed by a companion Lean~4 formalization and Python numerical verification scripts. Specifically, Lean checks the full classical reduction (\texttt{cca\_shared\_weighted}), its compact arithmetic simplification (\texttt{classical\_compact\_of\_overhead}), the full quantum joint bound (\texttt{publicCCA\_joint}), the sharper one-pass phase estimate (\texttt{signed\_average\_sharp}), the compact quantum arithmetic (\texttt{quantum\_compact}), and the Theorem~\ref{thm:dlwe} DLWE reduction (\texttt{publicMessage\_nfDLWE} and \texttt{ClassicalAccess.transfer}). Substituting the sharper one-pass phase estimate into the intermediate quantum game comparisons to obtain Eq.~\eqref{eq:quantum} is carried out as a written proof in the companion proof notes (\texttt{PublicOracles.md}). For the concrete tables in Sect.~\ref{sec:concrete}, the multi-user Lean comparisons for FrodoKEM-976 and FrodoKEM-1344 take the Python-certified failure bounds as hypotheses, while the numerical scripts independently verify the worst-user bounds, shifted moments, and all 54 comparison entries.
+Lean~4 checks the classical reduction and its compact form, the full joint quantum reduction, the sharper one-pass phase estimate, and the compact quantum arithmetic. The intermediate substitution of the sharper estimate in Eq.~\eqref{eq:quantum} remains a written argument in \texttt{PublicOracles.md}. Lean also checks the one-shift reduction of Thm.~\ref{thm:dlwe} and the soundness of the finite recurrence in Appendix~\ref{app:one-shift}. The numerical corollaries take explicit bounds on the finite rows and moments as inputs. A separate checker evaluates them. The threshold on the DLWE advantage is a hardness assumption, not an output of these computations.
 
 \section{Preliminaries and Construction of Salted FrodoKEM}
 \label{sec:prelim}
@@ -586,110 +585,89 @@ Suppose $\nuu \le |\Rsp|$. Consider a $\CORCPA$ selector $\Sel$ that executes th
     4v^2, & \text{for $v$ quantum queries.}
   \end{cases}
 \]
-Requiring $\delta(\nuu)$ in Eq.~\eqref{eq:stat} to also upper-bound $\E[\max_{i \in [\nuu]} \delta_i]$ when key-generation and encryption noise are sampled independently, the additive cost of passing from independent noise to FrodoKEM's shared noise oracle $\To$ is bounded by
+Let $B_{\mathrm{fresh}}$ bound the expected maximum of the users' failure rates under independent key and encryption noise. It need not equal the shared-table bound $\delta(\nuu)$ in Eq.~\eqref{eq:stat}. The additive cost of transferring a bound from independent noise to the shared oracle $\To$ is at most
 \begin{equation}
   \LT :=
-  \underbrace{\frac{\binom{\nuu}{2}\,\delta(\nuu)}{|\Rsp|}}_{\text{repeated key seeds}}
-  + \underbrace{\frac{\nuu\,\delta(\nuu)}{|\Rsp|}\,f(\bkey)}_{\text{queries to }\Tkey}
+  \underbrace{\frac{\binom{\nuu}{2}\,B_{\mathrm{fresh}}}{|\Rsp|}}_{\text{repeated key seeds}}
+  + \underbrace{\frac{\nuu\,B_{\mathrm{fresh}}}{|\Rsp|}\,f(\bkey)}_{\text{queries to }\Tkey}
   + \underbrace{\sqrt{\frac{\nuu\,\delta(1)}{|\Rsp|}}}_{\text{encryption table}}.
   \label{eq:LT}
 \end{equation}
 Intuitively, the first term accounts for collisions among the $\nuu$ key-generation seeds $\se$, the second bounds the selector's ability to query $\Tkey$ at one of the $\nuu$ hidden user seeds, and the third bounds the maximum deviation between each user's empirical failure rate over the $|\Rsp|$ entries of $\Tenc$ and its true independent-noise failure rate.
 
-\subsection{The Independent-Noise Frequency Bound}
-\label{sec:freq}
+\subsection{One change of measure}
+\label{sec:shift}
+Write $u=\nuu$, $m=2n$, $P=\chi^{\otimes m}$, and let $r(v)$ be the
+failure probability of a single decoded entry conditional on the signed
+key column $v=(\mat e,-\mat x)$. Thus $r(v)$ is the probability that
+$Z+\sum_i v_iY_i$ falls in $[a,q-a)$ modulo $q$, for independent
+$Z,Y_1,\ldots,Y_m\sim\chi$. It does not depend on the message.
 
-To control the failure probability of a publicly selected user under independent noise, we express the tail probability of the inner-product error via a tilted roots-of-unity filter and shift the noise distribution on selected frequencies.
-
-Fix an exponential tilt parameter $z_0 > 1$, a positive integer modulus $P$, and an integer moment order $\alpha \ge 2$, and set $\omega := \exp(2\pi\mathrm{i}/P)$ where $\mathrm{i}^2 = -1$. For each frequency $0 \le j < P$, define the characteristic magnitude $m_j(x)$ and geometric-tail weight $b_j$ using centered representatives of $x, Y \in \Zq$ and the decoding threshold $a = q / 2^{B+1}$ from Sect.~\ref{sec:corcpa}:
-\[
-  m_j(x) := \left|\E_{Y \sim \chi}\!\left[(z_0 \omega^j)^{xY}\right]\right|,
-  \qquad
-  b_j := \frac{\mm\nn(z_0 + 1)\,m_j(1)}{P(z_0 - 1)z_0^a}.
-\]
-Choose an arbitrary subset of $\{0, \ldots, P-1\}$ as \emph{eligible} frequencies. For each eligible frequency $j$, pick a shift distribution $\nu_j$ on $\Zq$ satisfying $\nu_j(0) > 0$, and let $\rho_j := \chi * \nu_j$ denote the convolution of $\chi$ and $\nu_j$ modulo $q$. Using point probabilities, define the direct bound $U_j$ and the shifted moment bound $V_j$ by
-\[
-  U_j := \nuu \big(\E_{Y \sim \chi}[m_j(Y)]\big)^{2n},
-  \qquad
-  V_j := \nuu^{1/\alpha} \left[\sum_{x : \chi(x) > 0} \rho_j(x)\left(\frac{\chi(x)\,m_j(x)}{\rho_j(x)}\right)^\alpha\right]^{2n/\alpha},
-\]
-where upward rounding of both $\alpha$-th roots in $V_j$ is permitted for certified numerical evaluation. Let $J_*$ denote the set of eligible frequencies for which $V_j \le U_j$. We define the independent-noise failure coefficient by
-\begin{equation}
-  \indep := \sum_{j \notin J_*} b_j U_j + \sum_{j \in J_*} b_j V_j.
-  \label{eq:dchi}
+Choose a single shift law $\nu$ on $\Zq$ with $\nu(0)>0$ and set
+$\rho=\chi*\nu$ modulo $q$ and $Q_\nu=\rho^{\otimes m}$. We seek a product bound
+$g(v)=c\prod_i w(v_i)$ on $r(v)$, allowing an exceptional contribution
+$\eta=64u\,\E_P[(r-g)_+]$. Since $\rho(x)\ge\nu(0)\chi(x)$, the shifted law covers the support of $P$. For $c\ge0$, a nonnegative function $w$ on $\Zq$, and $\alpha>1$, put
+\begin{equation}\label{eq:dchi}
+  \gamma=1-1/\alpha,\qquad
+  J=\sum_{x:\chi(x)>0}\rho(x)\left(\frac{\chi(x)w(x)}{\rho(x)}\right)^\alpha,
+  \qquad d=64c\,(uJ^m)^{1/\alpha}.
 \end{equation}
+The product bound is used only in the analysis. For example, for any
+$z>1$, take $w(x)=\E_{Y\sim\chi}z^{xY}$ on centered representatives and
+$c=(1+z^{-1})w(1)z^{-a}$. The two tails start at $a$ and $a+1$ by
+symmetry, so Markov's inequality gives $\eta=0$. Appendix~\ref{app:one-shift} sharpens
+this estimate for the concrete parameters.
 
-\subsection{Public Selection from One DLWE Column}
+\subsection{Public selection from one DLWE column}
 \label{sec:dlwe-thm}
-
-\begin{theorem}[Bounding $\CORCPA$ from one $\NFDLWE$ column]
-\label{thm:dlwe}
-Model the matrix generator $\FrodoGen$ as a public random oracle independent of $h$ and $\To$ (distinct seeds map to independent uniform matrices in $\Zq^{n \times n}$, while repeated seeds map to the same matrix). Assume $\nuu \le |\Rsp|$, and let $\LT$ and $\indep$ be defined by Eqs.~\eqref{eq:LT} and~\eqref{eq:dchi}. Then for every $\CORCPA$ selector $\Sel$ making at most $\bkey$ queries to $\Tkey$ as in Sect.~\ref{sec:dlwe-setup}, there exists an $\NFDLWE$ distinguisher $\Dist$ such that
-\begin{equation}
-  \AdvCOR{\Sel}
-  \le \min\!\left\{\delta(\nuu),\; \LT + \indep\!\left(1 + 2\nuu\,\AdvDLWE{\Dist}\right)\right\}.
-  \label{eq:failure}
+\begin{theorem}[Bounding $\CORCPA$ from one $\NFDLWE$ column]\label{thm:dlwe}
+Model $\FrodoGen$ as a public random oracle independent of $h$ and $\To$,
+and assume $u\le|\Rsp|$. For every selector $\Sel$ as in Sect.~\ref{sec:dlwe-setup},
+the distinguisher $\Dist$ below satisfies
+\begin{equation}\label{eq:failure}
+ \AdvCOR{\Sel}\le\min\{\delta(u),\;\LT+\eta+d(1+2u\,\AdvDLWE{\Dist})^\gamma\}.
 \end{equation}
-In particular, whenever $\AdvDLWE{\Dist} \le 1/(2\nuu)$, the computational branch yields $\AdvCOR{\Sel} \le \LT + 2\indep$. The statistical bound $\delta(\nuu)$ holds unconditionally without modeling $\FrodoGen$ as a random oracle.
+In particular, a gap at most $1/(2u)$ gives $\LT+\eta+2^\gamma d$.
 \end{theorem}
-
 \begin{proof}
-The unconditional statistical bound $\AdvCOR{\Sel} \le \delta(\nuu)$ is Eq.~\eqref{eq:stat}. For the computational bound, transferring from FrodoKEM's shared noise oracle $\To$ to independently sampled key-generation and encryption noise (together with an independent noise oracle for $\Sel$) incurs at most the additive loss $\LT$ of Eq.~\eqref{eq:LT}; it therefore remains to bound the selected failure probability under independent noise by $\indep(1 + 2\nuu\,\AdvDLWE{\Dist})$.
+Charge $\LT$ as in Sect.~\ref{sec:dlwe-setup} and work in the independent-noise
+experiment. Pick a uniform target user and column. Let $K(v)$ be the
+probability of selecting that user when we set its signed column to $v$,
+averaging over the indices and all other coins. This definition applies
+even outside the support of $P$. Write $p=\E_P K$ and $p'=\E_{Q_\nu} K$.
+Since at most one user is selected, $up\le1$.
 
-\paragraph{Selection with independent noise.}
-Sample the entries of $\mat{S}_i, \mat{E}_i$ for every user $i \in [\nuu]$ and the final encryption noise independently from $\chi$, and provide $\Sel$ with a noise oracle independent of these draws. Select a target user $i^* \sample [\nuu]$ and a target column $k^* \sample [\nn]$ of user $i^*$'s public matrix $\mat{B}_{i^*}$ uniformly at random. Write $\mat{x}, \mat{e} \in \Zq^n$ for the secret and error vectors of that column, and set $X := (\mat{e}, -\mat{x}) \in \Zq^{2n}$. Because $\chi$ is symmetric, $X$ has distribution $\chi^{2n}$.
+Given $(\mat A,\mat b)$, the distinguisher samples the target's pre-seed
+$z^*$ and installs $\mat A$ at $h(z^*)$ before any queries. It generates
+the remaining setup and columns honestly, reusing $\mat A$ at repeated
+seeds. It flips a fair coin and runs the selector once. On heads it inserts $\mat b+\Delta_1-\mat A\Delta_2$, where
+$(\Delta_1,\Delta_2)\sim\nu^{\otimes m}$, and accepts if the target is selected. On
+tails it inserts $\mat b$ and accepts if the target is not selected.
+A uniform response stays uniform under translation. A real response
+on heads corresponds to changing the signed column $X=(\mat e,-\mat x)\sim P$
+to $X+(\Delta_1,\Delta_2)\sim Q_\nu$. The shift itself has law $\nu^{\otimes m}$,
+not $Q_\nu$.
+The two acceptance probabilities are therefore $1/2$ for uniform and
+$(1+p'-p)/2$ for real. In particular $up'\le1+2u\AdvDLWE{\Dist}$.
 
-For each vector $v \in \Zq^{2n}$, let $K(v) \in [0,1]$ denote the probability that $\Sel$ outputs the target user $i^*$ when we fix $X = v$ and average over all other randomness, including the target indices $(i^*, k^*)$. Set $p := \E_{X \sim \chi^{2n}}[K(X)]$. Since $\Sel$ reports at most one user on any run, $\nuu p \le 1$.
-
-Conditioned on a fixed target column, the roots-of-unity filter bounds each tilted point mass of the error inner product by the total mass of its residue class modulo $P$. Taking absolute values, summing the two geometric tails outside $(-a, a)$ to obtain the weights $b_j$, and taking a union bound over all $\mm\nn$ decoded entries bounds the independent-noise failure probability of the selected user by
-\[
-  \nuu \sum_{j=0}^{P-1} b_j\,\E_{X \sim \chi^{2n}}\!\left[K(X)\prod_{r=1}^{2n} m_j(X_r)\right].
-\]
-We bound the terms according to whether $j \in J_*$:
-\begin{itemize}
-  \item For $j \notin J_*$, using $K(X) \le 1$ and independence of the coordinates of $X \sim \chi^{2n}$ yields the direct bound $\nuu b_j (\E_{Y \sim \chi}[m_j(Y)])^{2n} = b_j U_j$.
-  \item For $j \in J_*$, set $p_j := \E_{X \sim \rho_j^{2n}}[K(X)]$ and $\gamma := 1 - 1/\alpha \in (0,1)$. Changing measure from $\chi^{2n}$ to $\rho_j^{2n}$ and applying H\"older's inequality with conjugate exponents $\alpha$ and $1/\gamma$ gives
-  \[
-    \nuu b_j\,\E_{X \sim \chi^{2n}}\!\left[K(X)\prod_{r=1}^{2n} m_j(X_r)\right]
-    \le b_j V_j\,(\nuu p_j)^\gamma.
-  \]
-  By concavity of $z \mapsto z^\gamma$ at $z = 1$ and the inequality $\nuu p \le 1$, we have
-  \[
-    (\nuu p_j)^\gamma \le 1 + \gamma(\nuu p_j - 1) \le 1 + \gamma\nuu(p_j - p).
-  \]
-\end{itemize}
-For each $j \in J_*$, define the mixture weight $w_j := \gamma b_j V_j / \indep$. Note that $w_j \ge 0$ and $\sum_{j \in J_*} w_j \le \gamma < 1$. Summing the bounds over all $0 \le j < P$ and applying Eq.~\eqref{eq:dchi} yields
-\begin{equation}
-  \indep\left[1 + \nuu \sum_{j \in J_*} w_j (p_j - p)\right].
-  \label{eq:moment}
+For each user and each of its eight columns, the eight entries in that column
+have the same conditional failure probability $r(v)$ over fresh encryption
+noise. Summing over the entries and averaging over the uniform target gives
+an upper bound of $64u\E_P[Kr]$ without assuming that the entries fail independently.
+Pay $\eta$ for the excess over $g$ using $K\le1$. Put $W=gP/Q_\nu$ on the support of $P$ and zero elsewhere.
+The product structure gives $\E_{Q_\nu}[W^\alpha]=c^\alpha J^m$. By H\"older's
+inequality, $K^{1/\gamma}\le K$, and independence,
+\begin{equation}\label{eq:moment}
+ 64u\E_P[Kg]=64u\E_{Q_\nu}[KW]
+ \le 64u(p')^\gamma(\E_{Q_\nu} W^\alpha)^{1/\alpha}
+ = d(up')^\gamma.
 \end{equation}
-
-\paragraph{One distinguisher for all frequencies.}
-We construct a single $\NFDLWE$ distinguisher $\Dist$ that witnesses the weighted sum $\sum_{j \in J_*} w_j(p_j - p)$ across all frequencies $j \in J_*$ simultaneously. Given a challenge pair $(\mat{A}, \mat{b}) \in \Zq^{n \times n} \times \Zq^n$, the distinguisher $\Dist$ proceeds as follows:
-\begin{enumerate}
-  \item Sample a target user $i^* \sample [\nuu]$, a target column $k^* \sample [\nn]$, and the target's pre-seed $z^* \sample \bits{128}$. Program $\FrodoGen(h(z^*)) \leftarrow \mat{A}$ prior to answering any query; sample all remaining entries of $\FrodoGen$ independently and generate all other users and columns honestly, reusing $\mat{A}$ whenever another user's seed matches $h(z^*)$.
-  \item Sample a frequency $j \in J_*$ with probability $w_j$, and reject (output $0$) on the remaining probability mass $1 - \sum_{j \in J_*} w_j$.
-  \item Given $j \in J_*$, draw shift vectors $\Delta_1, \Delta_2 \sample \nu_j^n$ independently and flip a fair coin:
-  \begin{itemize}
-    \item On \emph{heads}, embed $\mat{b} + \Delta_1 - \mat{A}\Delta_2$ into column $k^*$ of $\mat{B}_{i^*}$, run $\Sel$, and output~$1$ if $\Sel$ selects user $i^*$ (and $0$ otherwise).
-    \item On \emph{tails}, embed $\mat{b}$ directly into column $k^*$ of $\mat{B}_{i^*}$, run $\Sel$, and output~$1$ if $\Sel$ does \emph{not} select user $i^*$ (and $0$ otherwise).
-  \end{itemize}
-\end{enumerate}
-We analyze $\Dist$ in both branches of the $\NFDLWE$ game. When $\mat{b} = \mat{y}$ is uniformly random in $\Zq^n$, the shifted vector $\mat{y} + \Delta_1 - \mat{A}\Delta_2$ remains uniformly random and independent of $\mat{A}$, so $\Sel$'s probability of selecting user $i^*$ is identical on heads and tails; conditioned on sampling any $j \in J_*$, $\Dist$ outputs~$1$ with probability $1/2$. When $\mat{b} = \mat{A}\mat{x} + \mat{e}$ is a genuine $\NFDLWE$ sample, we have
-\[
-  \mat{b} + \Delta_1 - \mat{A}\Delta_2 = \mat{A}(\mat{x} - \Delta_2) + (\mat{e} + \Delta_1),
-\]
-which adds $(\Delta_1, \Delta_2) \sim \nu_j^{2n}$ to $X = (\mat{e}, -\mat{x})$, shifting the law of $X$ from $\chi^{2n}$ to $(\chi * \nu_j)^{2n} = \rho_j^{2n}$ and changing the selection probability from $p$ to $p_j$. Consequently,
-\[
-  \Pr[\Dist(\mat{A}, \mat{A}\mat{x} + \mat{e}) = 1] - \Pr[\Dist(\mat{A}, \mat{y}) = 1]
-  = \frac{1}{2} \sum_{j \in J_*} w_j (p_j - p),
-\]
-whose absolute value is $\AdvDLWE{\Dist}$. Substituting $\sum_{j \in J_*} w_j(p_j - p) \le 2\,\AdvDLWE{\Dist}$ into Eq.~\eqref{eq:moment}, adding the shared-oracle transfer cost $\LT$, and taking the minimum with Eq.~\eqref{eq:stat} establishes Eq.~\eqref{eq:failure}.
+Combine this with the bound on $up'$ and Eq.~\eqref{eq:stat}.
 \end{proof}
 
 \begin{remark}[Verification and published SVP attack-cost estimates]
 \label{rem:svp}
-Lean verifies the quantum bound of Thm.~\ref{thm:dlwe} in \texttt{publicMessage\_nfDLWE}; the classical bound combines the same independent-noise estimate with \texttt{ClassicalAccess.transfer}. For context on the concrete hardness of the underlying LWE instances, Table~\ref{tab:svp} reproduces the $\log_2$ lattice attack costs reported in~\cite[Tables~6--7]{GLN+25} for $n + \nn$ samples with rounded Gaussian noise under shortest vector problem (SVP) cost models. We emphasize that these SVP minima serve only as cryptanalytic reference points: they do \emph{not} formally certify a numerical upper bound on $\AdvDLWE{\Dist}$ for the discrete Table~3 error distribution $\chi$ or for a fixed instantiation of $\FrodoGen$.
+Lean verifies the coherent-access bound in \texttt{publicMessage\_oneShift} and the classical simulation in \texttt{weighted\_oneShift}. The DLWE distribution is unchanged. The advantage assumption applies to the test just constructed, not to a different mixture of tests. For context on the concrete hardness of the underlying LWE instances, Table~\ref{tab:svp} reproduces the $\log_2$ lattice attack costs reported in~\cite[Tables~6--7]{GLN+25} for $n + \nn$ samples with rounded Gaussian noise under shortest vector problem (SVP) cost models. We emphasize that these SVP minima serve only as cryptanalytic reference points: they do \emph{not} formally certify a numerical upper bound on $\AdvDLWE{\Dist}$ for the discrete Table~3 error distribution $\chi$ or for a fixed instantiation of $\FrodoGen$.
 \end{remark}
 
 \begin{table}[!htb]
@@ -725,7 +703,7 @@ Notice that for all evaluated choices $(\nuu, \ncc) \in \{(1,1),\,(1,2^{64}),\,(
 Table~\ref{tab:failure} compares the resulting bounds on the fresh decryption-failure probability $\AdvCOR{\Sel}$ across FrodoKEM-640, FrodoKEM-976, and FrodoKEM-1344:
 \begin{itemize}
   \item For a single user ($\nuu = 1$), both the statistical and computational regimes use $\delta(1)$ directly, without invoking any LWE assumption (\emph{Single user} column).
-  \item For $\nuu = 2^{32}$ users and $\ncc = 2^{64}$ challenges per user, the \emph{Statistical} column gives the unconditional worst-user bound $\delta(\nuu)$ from Eq.~\eqref{eq:stat}, allowing the selector full knowledge of all secret keys and the entire noise table $\To$. The \emph{Computational} column evaluates $\LT + 2\indep$ from Eq.~\eqref{eq:failure} under the random-matrix oracle model of Thm.~\ref{thm:dlwe} and the threshold $\AdvDLWE{\Dist} \le 1/(2\nuu) = 2^{-33}$ for the induced $n$-sample distinguisher in each model; for uniformity, both the classical and quantum evaluations use the larger quantum value of $\LT$.
+  \item For $\nuu = 2^{32}$ users and $\ncc = 2^{64}$ challenges per user, the \emph{Statistical} column gives the unconditional worst-user bound $\delta(\nuu)$ from Eq.~\eqref{eq:stat}, allowing the selector full knowledge of all secret keys and the entire noise table $\To$. The \emph{Computational} column uses $\LT + \eta_0 + 2^\gamma d$ with the certificate of Appendix~\ref{app:one-shift} from Eq.~\eqref{eq:failure} under the random-matrix oracle model of Thm.~\ref{thm:dlwe} and the threshold $\AdvDLWE{\Dist} \le 1/(2\nuu) = 2^{-33}$ for the induced $n$-sample distinguisher in each model; for uniformity, both models use a common ceiling on $\LT$. We retain the conservative exponents in Table~\ref{tab:failure} when computing the additive losses.
 \end{itemize}
 Under this threshold, public-key selection recovers $19.32$ bits of failure probability for FrodoKEM-640, $22.34$ bits for FrodoKEM-976, and $22.74$ bits for FrodoKEM-1344—bringing the $2^{32}$-user failure bound within $1.35$--$2.36$ bits of the single-user rate $\delta(1)$.
 
@@ -741,7 +719,7 @@ $976$  & $16$ & $3$ & $192$ & $2^{-199.6}$ & $2^{-175.928}$ & $2^{-198.27}$ \\
 $1344$ & $16$ & $4$ & $256$ & $2^{-252.5}$ & $2^{-227.399}$ & $2^{-250.14}$ \\
 \bottomrule
 \end{tabular}
-\caption{Upper bounds on the fresh decryption-failure probability $\AdvCOR{\Sel}$ for standard salted FrodoKEM. \emph{Single user} reports the one-user bound $\delta(1)$ ($\nuu = 1$, no computational assumption). \emph{Statistical} and \emph{Computational} evaluate $\nuu = 2^{32}$ users and $\ncc = 2^{64}$ challenges per user: \emph{Statistical} gives the unconditional worst-user bound $\delta(\nuu)$ from Eq.~\eqref{eq:stat} (allowing $\Sel$ full knowledge of all secret keys and $\To$), whereas \emph{Computational} gives $\LT + 2\indep$ from Thm.~\ref{thm:dlwe} under the public random-matrix oracle for $\FrodoGen$, key-domain budget $\bkey = \qx$, and the normal-form DLWE threshold $\AdvDLWE{\Dist} \le 1/(2\nuu) = 2^{-33}$.}
+\caption{Upper bounds on the fresh decryption-failure probability $\AdvCOR{\Sel}$ for standard salted FrodoKEM. \emph{Single user} reports the one-user bound $\delta(1)$ ($\nuu = 1$, no computational assumption). \emph{Statistical} and \emph{Computational} evaluate $\nuu = 2^{32}$ users and $\ncc = 2^{64}$ challenges per user: \emph{Statistical} gives the unconditional worst-user bound $\delta(\nuu)$ from Eq.~\eqref{eq:stat} (allowing $\Sel$ full knowledge of all secret keys and $\To$), whereas \emph{Computational} bounds $\LT + \eta_0 + 2^\gamma d$ from Thm.~\ref{thm:dlwe} under the public random-matrix oracle for $\FrodoGen$, key-domain budget $\bkey = \qx$, and the normal-form DLWE threshold $\AdvDLWE{\Dist} \le 1/(2\nuu) = 2^{-33}$.}
 \label{tab:failure}
 \end{table}
 
@@ -792,7 +770,7 @@ Table~\ref{tab:loss} highlights four concrete phenomena:
 \subsection{Scope and Open Directions}
 \label{sec:scope}
 
-Lean verifies the quantum comparison in Table~\ref{tab:loss} using the unsimplified full bounds (taking the multi-user failure bounds for FrodoKEM-976 and FrodoKEM-1344 as hypotheses), while the numerical scripts certify the worst-user bounds, shifted moments, and agreement of all 54 entries between the full and compact bounds (to within $0.003$ bits at the evaluated budgets).
+For the computational column, Lean connects the one-shift selector to the classical comparison and both nonvacuous quantum comparisons using the full bounds. The finite calculations in Appendix~\ref{app:one-shift} are external inputs to the sharp comparisons for all three profiles. A separate computation supplies the statistical worst-user bounds. The numerical scripts also check that all 54 additive losses agree between the full and compact expressions to the precision shown.
 
 As in~\cite[Sect.~6.3]{GHS26}, our theorems tightly relate the multi-target $\INDCCA$ security of FrodoKEM to the multi-target $\INDCPA$ security of FrodoPKE, but do not themselves bound $\AdvCPA{\B}$ for FrodoPKE. Establishing concrete multi-target $\INDCPA$ bounds for FrodoPKE under fixed instantiations of $\FrodoGen$ and $\To$—as well as certifying concrete upper bounds on $\AdvDLWE{\Dist}$ for the discrete error distribution $\chi$ without idealizing $\FrodoGen$—remains outside the scope of these reductions.
 
@@ -871,5 +849,115 @@ NIST PQC Team.
 
 \end{thebibliography}
 }
+
+\clearpage
+\appendix
+\section{A real-arithmetic bound for the conditional tail}
+\label{app:one-shift}
+Use $u=\nuu$, $m=2n$ and the signed representatives of Sect.~\ref{sec:shift}. Write $M_x(z)=\E z^{xY}$ for $Y\sim\chi$, and abbreviate $M_x=M_x(z)$.
+Fix $w(x)=M_x$. We improve on the two Markov bounds by keeping track
+of the overshoot. On integer arguments define
+\[
+ \psi(d)=z^d(\iv{d\le0}+\iv{d<0}),\qquad
+ (T_x f)(d)=\sum_y \frac{\chi(y)z^{xy}}{M_x} f(d-xy).
+\]
+These are commuting averaging operators, $T_{-x}=T_x$ and $T_0$ is the
+identity. For $S=Z+\sum_i v_iY_i$ we have, by symmetry and cancellation of
+the powers of $z$,
+\[
+ r(v)\le\Pr[S\ge a]+\Pr[S>a]
+ =z^{-a}M_1\Big(\prod_i M_{v_i}\Big)\Big(T_1\prod_i T_{|v_i|}\psi\Big)(a).
+\]
+The extra $T_1$ corresponds to $Z$. Suppose first that $v$ has at least
+$k_i$ coordinates of magnitude $i$ for $1\le i\le3$. For $b$ the support
+radius of $\chi$ and $s_0=1+k_1+4k_2+9k_3$, set
+\[
+ F_{s_0}=T_1^{1+k_1}T_2^{k_2}T_3^{k_3}\psi,\qquad
+ F_s(d)=\max_{1\le x\le b,\ x^2\le s-s_0}(T_x F_{s-x^2})(d)\quad(s>s_0).
+\]
+At $s=1+\sum_i v_i^2$ this bounds the normalized two-tail function from
+above. Indeed, apply the required factors first. Remove any remaining
+nonzero coordinate, apply induction and use the positivity of its operator.
+Thus $c=Cz^{-a}M_1$ suffices for these columns if $C\ge\sup_{s\ge s_0}F_s(a)$.
+
+For the other columns use $\psi\le2$. Put $M=\E_{x\sim\chi} M_x$ and
+$\pi(x)=\chi(x)M_x/M$. The product of the $M_{v_i}$ changes the measure
+from $P$ to $\pi^{\otimes m}$, so a union bound gives
+\[
+ \eta\le\eta_0:=128u z^{-a}M_1 M^m
+   \sum_{i=1}^3 \Pr[\operatorname{Bin}(m,2\pi(i))<k_i].
+\]
+This bound does not condition on the selector's output.
+
+\paragraph{Certificate.}
+Give each sign of $j\in\{1,2,5\}$ mass $s_j/65536$ and put the remaining
+mass at zero. For $u=2^{32}$ use the following values:
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & $z$ & $\alpha$ & $(s_1,s_2,s_5)$ & $(k_1,k_2,k_3)$ & $2^{31}C$ \\
+\midrule
+640 &1.045634&3000&$(12907,5798,43)$&$(190,150,100)$&129099522\\
+976 &1.066185&1182&$(14923,2170,4)$&$(410,290,170)$&106716092\\
+1344&1.177953&63&$(8501,0,0)$&$(910,400,90)$&94482385\\
+\bottomrule
+\end{tabular}
+\end{center}
+Compute the rows through $H=13000$ for the first two profiles and $H=7500$
+for the third. Keep $-800\le d\le8500$. Outside this interval use one unit
+of $2^{-31}$. Indeed $2z^d$ bounds each row on the left as $M_x\ge1$.
+On the right use $2(1.004)^s(1.01)^{-d}$, since
+$M_x(1.01z)/M_x(z)\le(1.004)^{x^2}$ for every magnitude. Both bounds
+hold initially and are preserved by the recurrence, including the initial
+required factors. Both exterior bounds are below one unit for $s\le H$.
+Round the initial values, transition probabilities and each completed dot
+product upward. The maximum over all distances in the last $b^2$ rows bounds
+all later rows by averaging. Take the larger of this maximum and the maximum
+at $a$ through $H$.
+
+\paragraph{From the certificate to Table~\ref{tab:failure}.}
+The \emph{numerical} corollaries take the finite row and moment checks as
+explicit inputs. In particular, at $u=2^{32}$ it suffices to verify
+\[
+\begin{array}{c|ccc}
+n & \eta_0\text{ ceiling} & d\text{ ceiling} & \LT\text{ ceiling}\\\hline
+640 & 2^{-150}&49\cdot 2^{-144}&2^{-143}\\
+976 & 2^{-210}&53\cdot 2^{-205}&2^{-210}\\
+1344 & 2^{-262}&469\cdot 2^{-260}&2^{-262}
+\end{array}
+\]
+For the first two terms in Eq.~\eqref{eq:LT} we need $B_{\mathrm{fresh}}$. For $n=640$, charge all exceptional contributions and
+bound the maximum of the remaining products by their Euclidean norm.
+Cauchy--Schwarz then bounds that maximum failure rate in expectation by
+\[
+ \eta_0+64c\sqrt{u\big(\E_{x\sim\chi} M_x^2\big)^m}
+ \le (31/32)\,2^{-113}.
+\]
+For the two larger profiles use $u\delta(1)$. The single-user bound
+$\delta(1)$ also suffices in the last term of Eq.~\eqref{eq:LT}.
+Lean verifies the transfer ceilings from these bounds and checks that
+substituting all three ceilings in $\LT+\eta_0+2^\gamma d$ gives the
+three computational bounds of Table~\ref{tab:failure}. The companion
+checker \texttt{one\_shift/check.py} evaluates the finite rows, binomial
+tails and moment inequalities independently of Lean. The proof uses the
+full exponent $\gamma$, not the looser estimate $2^\gamma\le2$.
+
+For clarity, the following are intermediate results of the independent
+calculation. The peak is the largest rounded entry at $a$ through the
+horizon, starting at $s_0$. The stopping bound also covers the exterior of
+the stored interval. The last column uses the transfer ceiling above and
+the computed upper bounds for $\eta_0$ and $d$; the exponents are rounded
+down. These values justify retaining Table~\ref{tab:failure} unchanged.
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$n$ & Peak in units of $2^{-31}$ & Stopping bound in the same units & Exponent \\
+\midrule
+640 & 129099522 & 123198179 & 137.369 \\
+976 & 106716092 & 102805453 & 198.288 \\
+1344 & 94482385 & 86161730 & 250.146 \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \end{document}

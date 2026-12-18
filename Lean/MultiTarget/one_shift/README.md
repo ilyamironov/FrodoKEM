@@ -1,8 +1,9 @@
 # Section 5 with one shift
 
-This is an alternative proof of the **computational** column. The two ways to
-bound the conditional tail below use the same test. Neither requires the
-paper's frequency mixture. The statistical column is a separate result.
+This guide covers the **computational** column of Table 3 in the
+[paper](../FrodoKEM-CCA-CPA-theorems.pdf). Both conditional tail bounds use
+one test, without the earlier frequency mixture. The statistical column is a
+separate result.
 
 ## What the distinguisher does
 
