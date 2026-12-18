@@ -58,6 +58,11 @@ Selector.FigureTransfer
 Selector.DuplicateKeys
 Selector.CertProof
 Selector.ClassicalTransfer
+Selector.Frodo
+Selector.Decode
+Selector.FigureKeyLawSlots
+Selector.Product
+Selector.CertPrice
 Selector.GaussianCCA
 Selector.GaussianGenerator
 Selector.DuplicateJoint
