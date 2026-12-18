@@ -3,9 +3,10 @@ import SelectedEnd
 import SelBits
 import Wire640
 
-/-! Public-key selection in the quantum CCA reduction. The two CPA tests
-and the selected-failure rule are induced by the same measured strategy.
-The selection test is independent of the amplification parameter. -/
+/-! Restricted quantum CCA reduction: the measured strategy has no direct
+access to the expansion table. The induced selector sees the encryption
+rows but not the key rows. For strategies indexed by the shared table,
+use `Public640` rather than the seeded-column bounds below. -/
 namespace Frodo.Security.SeedOnly.Wire
 open Frodo Figure5Profile Figure5QuantumCPA QuantumPuncture
 open Figure5MeasuredMulti Figure5MixtureSecurity SHAKEMatrix Figure5Expansion

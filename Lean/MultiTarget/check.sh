@@ -9,3 +9,5 @@ while IFS= read -r name || [ -n "$name" ]; do
 done < "$root/dependencies.txt"
 lake build "$@"
 lake env python3 -B "$root/verify.py"
+(cd "$root" && python3 -B bounds.py --check --tex)
+python3 -B "$root/../Tests/classical_crosscheck.py"

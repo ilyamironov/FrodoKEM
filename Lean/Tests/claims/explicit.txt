@@ -1,0 +1,11 @@
+# Use the statements naming their actual witnesses, not their existential corollaries.
+claim FO.Poly.polynomial_security FO.Poly.build
+claim FO.security FO.reduce
+claim FO.Adaptive.security FO.Adaptive.compiler
+claim FO.main_bound
+# Standard logic, finite-dimensional indexing, inverse laws and well-founded minima.
+review embeddingToCardinal Classical.choice
+review Classical.propDecidable Classical.choice
+review Equiv.ofInjective Function.invFun
+review Function.leftInverse_invFun Function.invFun
+review WellFounded.min Classical.choose

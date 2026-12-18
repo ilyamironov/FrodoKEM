@@ -10,19 +10,21 @@ From the checkout root, run
 sh Lean/check.sh --cache
 ~~~
 
-The script builds all three packages. It checks the C refinements and import boundaries, the [declaration inventories, named reductions and axioms](LEAN-AUDIT.md), model and lattice compatibility, and the dependency graph. It replays the library declarations in the Lean kernel and checks the numerical bounds. A clean dependency review prints no private-deletion candidates. Keep Python assertions enabled.
+The script checks FactoredFrodo, FrodoSecurity with VCVioCore, MultiTarget and ExplicitRejection. It checks the C refinements and import boundaries, the [declaration inventories, named reductions and axioms](LEAN-AUDIT.md), model and lattice compatibility, and the dependency graph. It replays the library declarations in the Lean kernel and checks the numerical bounds. A clean dependency review prints no private-deletion candidates. Keep Python assertions enabled.
 
 Use Python 3.11 or later, `pycparser`, Git and a C preprocessor. Omit `--cache` if the Mathlib imports are already available. The cache option fetches the dependencies of the modules imported by the packages. The [native evidence replay](FactoredFrodo/CRef_to_Lean/native-evidence/README.md) has separate historical toolchain and solver prerequisites.
 
 ## Focused checks
 
-The [multi-target reductions](MultiTarget/README.md) have a separate check. The commands below for that project use the same Lean and Mathlib versions.
+The [multi-target reductions](MultiTarget/README.md) and [explicit-rejection package](ExplicitRejection/README.md) can also be checked separately. Both use the same Lean and Mathlib versions. The `--ghs25` and `--selector-only` options still run narrower checks.
 
 Run these commands from the checkout root as needed.
 
 | Command | Coverage |
 | --- | --- |
-| `sh Lean/MultiTarget/check.sh` | Compile and replay the 109 modules for the [multi-target CCA bounds](MultiTarget/FrodoKEM-CCA-CPA-theorems.pdf) and check their axiom dependencies |
+| `sh Lean/MultiTarget/check.sh` | Compile and replay the [multi-target CCA bounds](MultiTarget/FrodoKEM-CCA-CPA-theorems.pdf), audit their statements and axioms, and check the tables |
+| `sh Lean/ExplicitRejection/check.sh --cache` | Build FO, audit the named compilers and replay the standalone library |
+| `python3 -B Lean/Tests/replay_regression.py` | Compile positive and negative audit fixtures with Lean alone |
 | `python3 -B Lean/MultiTarget/bounds.py --check --tex` | Recompute the statistical and shifted-moment bounds and check the PDF source and CSV |
 | `sh Lean/FactoredFrodo/check.sh` | Algorithm and byte-level refinement, C extraction checks, test vectors and NIST FrodoKEM-640-SHAKE count 0 |
 | `sh Lean/GHS25/check.sh --cache` | Classical and quantum GHS25 proofs, both kernel replays and numerical tests |

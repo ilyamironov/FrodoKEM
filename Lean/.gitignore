@@ -1,0 +1,3 @@
+# Lean builds use local dependencies and compiled objects.
+.lake/
+__pycache__/

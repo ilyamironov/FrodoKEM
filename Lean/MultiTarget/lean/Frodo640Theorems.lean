@@ -1,11 +1,14 @@
 import Selector.DuplicateColumn
 import Selected640
+import Public640
+import PublicEnd
 
 /-!
 Multi-target CCA from multi-target CPA for standard FrodoKEM-640.
 Each bound P applies to the named test at its own cost. The CPA experiments
-use a single bit and a shared expansion. The second conclusion in each
-theorem can be used with either a selection bound or a column bound.
+use a single bit and a shared expansion. `quantumCCA` allows dependence on
+both tags of the expansion table. `quantumCCA_dlwe` uses a sampled matrix
+oracle and a bound on the source program's key-domain reads.
 -/
 
 namespace Frodo.Security.MultiTarget640
@@ -103,9 +106,82 @@ section QuantumCCA
 open SeedOnly.Wire Figure5MeasuredMulti Figure5QuantumCPA
 attribute [local instance] Figure5QuantumCPA.bodyFinite Figure5Profile.finitePub
 
-/-- One bit and the same ciphertext slots for each of the two tests.
-The two advantage ceilings can reflect different computational budgets. -/
+private theorem cpa_ceilings {a b P₁ P_L : ℝ} (once : a ≤ P₁) (amp : b ≤ P_L) (x y : ℝ) :
+    min (2^35 * a + x) (4 * b + y) ≤ min (2^35 * P₁ + x) (4 * P_L + y) := by
+  have h₁ := mul_le_mul_of_nonneg_left once (by positivity : (0:ℝ) ≤ 2^35)
+  have hL := mul_le_mul_of_nonneg_left amp (by norm_num : (0:ℝ) ≤ 4)
+  exact min_le_min (add_le_add h₁ le_rfl) (add_le_add hL le_rfl)
+
+/-- The adversary and both CPA tests use the challenger's public expansion T.
+The first bound needs no selection hypothesis. The second uses the same
+`publicChooser` for both modes, with no restriction on direct reads of T. -/
 theorem quantumCCA {p : Profile} {u n : ℕ} {W : Type} [Fintype W] [NeZero u]
+    [LinearOrder (Derive p)] [Fintype (Setup p u)]
+    (level : p.level = .l640) (variant : p.variant = .standard)
+    (base : Ietf.Primitives) (A : Figure5Expansion.Table p → Parallel.Strategy p W n u)
+    (c D Q d : ℕ) [NeZero c] (fit : ∀ T pk, Parallel.Fits ((A T).play pk) D Q d)
+    (hu : u = 2^32) (hc : c = 2^64) (hQ : Q = 3*2^32) (hd : d = 2^32)
+    (P₁ P_L : ℝ)
+    (once : pkeAdv base c (publicTest base A c D Q d fit) .once ≤ P₁)
+    (amp : pkeAdv base c (publicTest base A c D Q d fit) (.amplified 185364 (by decide)) ≤ P_L) :
+    let C := publicAdv base A c
+    let s := publicChooser base A c D Q d fit
+    C ≤ min (2^35 * P₁ + (2:ℝ)^(-(35.53:ℝ))) (4 * P_L + (2:ℝ)^(-(35.53:ℝ))) ∧
+    (publicSelFail base s ≤ (2:ℝ)^(-(134:ℝ)) →
+      C ≤ min (2^35 * P₁ + (2:ℝ)^(-(54.99:ℝ))) (4 * P_L + (2:ℝ)^(-(52.58:ℝ)))) := by
+  intro C s
+  constructor
+  · exact (publicTable4 level variant base A c D Q d fit hu hc hQ hd).trans
+      (cpa_ceilings once amp _ _)
+  · intro rate
+    exact (publicSelected level variant base A c D Q d fit hu hc hQ hd rate).trans
+      (cpa_ceilings once amp _ _)
+
+section Matrix
+open Algebraic
+open GHS25.Selector.Shift (Law)
+open GHS25.Selector.Shift.Frodo (matrixSetup)
+open scoped GHS25.Selector.Shift.Frodo
+set_option synthInstance.maxSize 10000
+set_option maxHeartbeats 1800000
+
+variable {p : Profile} {u n : ℕ} {W : Type} [Fintype W] [NeZero u]
+    [LinearOrder (Derive p)] [Fintype (Setup p u)]
+    {H S : Type} [Fintype H] [Fintype S] [DecidableEq S]
+    (level : p.level = .l640) (variant : p.variant = .standard)
+    (μ : Law H) (h : H → Ietf.Bytes 16 → S) (base : MatrixWorld p H S → Ietf.Primitives)
+    (gen : ∀ x z, Figure5Matching.design p (base x) z = x.2 (h x.1 z))
+    (A : MatrixWorld p H S → Figure5Expansion.Table p → Parallel.Strategy p W n u)
+    (c D Q d : ℕ) [NeZero c] (fit : ∀ x T pk, Parallel.Fits ((A x T).play pk) D Q d)
+    (hu : u = 2^32) (hc : c = 2^64) (hQ : Q = 3*2^32) (hd : d = 2^32)
+local notation "Ω" => matrixSetup μ S (Mat p.d p.n p.n)
+local notation "tests" => publicJointCPA (Ω) base A c D Q d fit
+
+include gen hc hQ hd in
+/-- Normal-form DLWE corollary for a sampled public matrix oracle. The gap,
+CCA advantage and both CPA advantages use the same setup law. `SourceCounted`
+limits key-domain access, not reads confined to the encryption domain.
+The union estimate suffices without a separate worst-user hypothesis. -/
+theorem quantumCCA_dlwe {b : ℕ} (reads : ∀ x, SourceCounted (A x) b)
+    (hb : b ≤ 2^96 + 3*2^64)
+    (gap : chooserGap μ h base A c D Q d fit (Figure5Matching.frequency640 p level variant u hu)
+      ≤ 1/2^33)
+    (P₁ P_L : ℝ) (once : tests .once ≤ P₁) (amp : tests (.amplified 185364 (by decide)) ≤ P_L) :
+    publicJointAdv (Ω) base A c ≤
+      min (2^35 * P₁ + (2:ℝ)^(-(54.99:ℝ))) (4 * P_L + (2:ℝ)^(-(52.58:ℝ))) := by
+  have sel := publicChooser640_union μ h base gen A c D Q d fit reads level variant hu hb gap
+  have rate : publicJointFail (Ω) base A c D Q d fit ≤ (2:ℝ)^(-(134:ℝ)) := by
+    refine sel.trans ?_
+    rw [one_div, ← Real.rpow_neg (by norm_num : (0:ℝ) ≤ 2)]
+    exact Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+  exact (publicJointSelected level variant (Ω) base A c D Q d fit hu hc hQ hd rate).trans
+    (cpa_ceilings once amp _ _)
+end Matrix
+
+/-- Restricted game: A is independent of T and has no direct expansion port.
+Only here do we use the encryption-only selector and the fixed-generator
+seeded-column gap. The two CPA ceilings can reflect different costs. -/
+theorem quantumCCA_restricted {p : Profile} {u n : ℕ} {W : Type} [Fintype W] [NeZero u]
     [LinearOrder (Derive p)] [Fintype (Setup p u)]
     (level : p.level = .l640) (variant : p.variant = .standard)
     (base : Ietf.Primitives) (A : Parallel.Strategy p W n u) (c D Q d : ℕ) [NeZero c]
@@ -120,18 +196,18 @@ theorem quantumCCA {p : Profile} {u n : ℕ} {W : Type} [Fintype W] [NeZero u]
     ((selFail base s ≤ (2:ℝ)^(-(134:ℝ)) ∨ columnGap640 s base level variant hu ≤ 1/2^29) →
       C ≤ min (2^35 * P₁ + (2:ℝ)^(-(54.99:ℝ))) (4 * P_L + (2:ℝ)^(-(52.58:ℝ)))) := by
   intro C s
-  have h₁ := mul_le_mul_of_nonneg_left once (by positivity : (0:ℝ) ≤ 2^35)
-  have hL := mul_le_mul_of_nonneg_left amp (by norm_num : (0:ℝ) ≤ 4)
   constructor
   · exact (table4_640 level variant base A c D Q d fit hu hc hQ hd).trans
-      (min_le_min (add_le_add h₁ le_rfl) (add_le_add hL le_rfl))
+      (cpa_ceilings once amp _ _)
   · intro premise
     have h := premise.elim id (selFail_strong s base level variant hu)
     exact (selected_640 level variant base A c D Q d fit hu hc hQ hd h).trans
-      (min_le_min (add_le_add h₁ le_rfl) (add_le_add hL le_rfl))
+      (cpa_ceilings once amp _ _)
 end QuantumCCA
 end
 end Frodo.Security.MultiTarget640
 
 #print axioms Frodo.Security.MultiTarget640.classicalCCA
 #print axioms Frodo.Security.MultiTarget640.quantumCCA
+#print axioms Frodo.Security.MultiTarget640.quantumCCA_dlwe
+#print axioms Frodo.Security.MultiTarget640.quantumCCA_restricted

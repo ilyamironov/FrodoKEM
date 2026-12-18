@@ -1,8 +1,9 @@
 import EndToEnd
 import Signed640
 
-/-! Numeric consequences of the full quantum comparison for standard
-    FrodoKEM-640. The same hidden bit is used for all users and slots.
+/-! Numeric consequences for standard FrodoKEM-640 with a strategy
+    independent of the expansion table T. For direct access to T, see
+    `Public640`. The same hidden bit is used for all users and slots.
     The two PKE modes refer to the same ciphertext budget, with a different
     number of invocations of the underlying simulation. -/
 namespace Frodo.Security.SeedOnly.Wire

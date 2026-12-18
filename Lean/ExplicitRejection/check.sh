@@ -21,4 +21,19 @@ if [ "$cache" = yes ]; then
 fi
 lake --wfail build FO
 lake env lean -DwarningAsError=true Audit.lean
+# The library also ships standalone. The combined release must not silently
+# skip the shared checks when their directory is absent.
+if [ -d ../Tests ] || [ "${FRODO_RELEASE_CHECK:-0}" = 1 ]; then
+  modules=$(mktemp)
+  trap 'rm -f "$modules"' EXIT
+  {
+    printf '%s\n' FO
+    for source in FO/*.lean; do
+      name=${source#FO/}
+      printf 'FO.%s\n' "${name%.lean}"
+    done
+  } > "$modules"
+  lake env lean --run ../Tests/ReleaseAxioms.lean "$modules"
+  lake env lean --run ../Tests/ReleaseStatements.lean "$modules" ../Tests/claims/explicit.txt
+fi
 lake env lean -DwarningAsError=true --run Replay.lean

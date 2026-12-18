@@ -14,9 +14,27 @@ The full reductions keep the loss terms separate. Lean also checks the arithmeti
 | Page 4, quantum reduction (3) | [publicCCA_joint](lean/PublicJoint.lean) gives both full bounds with the same selector. [PublicSigned.lean](lean/PublicSigned.lean) averages the signed differences before taking absolute values. [ReleasePhase.lean](lean/ReleasePhase.lean) sharpens the phase constant from $2$ to $5/3$. This reduces the one-pass guessing coefficient from $32$ to $80/3$ before the smaller terms are added. |
 | Page 4, constants and range of (3) | [ReleaseChallenges.lean](lean/ReleaseChallenges.lean) bounds the challenge and collision terms. [ReleaseCoefficients.lean](lean/ReleaseCoefficients.lean) checks the two ranges of integer budgets. [quantum_compact](lean/ReleaseQuantum.lean) proves the scalar implication for both modes, including zero queries and the correction when $N>t^2$. Its one-pass hypothesis uses the sharper estimate. |
 | Pages 4–5, expansion queries | [PublicProgram.lean](lean/PublicProgram.lean) counts queries on each path. [PublicXor.lean](lean/PublicXor.lean) allows a superposition over both domains. [PublicPrefixAverage.lean](lean/PublicPrefixAverage.lean) proves that the selector inherits the budget of one forward prefix. |
-| Pages 5–6, DLWE and (4) | [PublicDLWE.lean](lean/PublicDLWE.lean) proves `publicFresh_nfDLWE` for independent noise and `publicMessage_nfDLWE` for coherent access to the shared table. The classical estimate combines the independent-noise bound with [ClassicalAccess.transfer](../FrodoSecurity/Selector/ClassicalTransfer.lean). [PublicEnd.lean](lean/PublicEnd.lean) combines the full quantum reduction with the same selector's DLWE bound in `publicCCA_nfDLWE`. |
+| Pages 5–6, DLWE and (4) | [ClassicalDLWE.lean](lean/ClassicalDLWE.lean) applies `selected_rate_nfDLWE` to the normalized visits of the classical simulation. `weighted_of_fresh` invokes the [classical transfer](../FrodoSecurity/Selector/FigureTransfer.lean). [PublicDLWE.lean](lean/PublicDLWE.lean) and [PublicEnd.lean](lean/PublicEnd.lean) give the coherent-access selector and `publicCCA_nfDLWE`. In each case the test receives only a uniform matrix and a response. |
 | Page 6, change of measure | [ColumnWeights.lean](../FrodoSecurity/Selector/ColumnWeights.lean) and [ColumnFresh.lean](../FrodoSecurity/Selector/ColumnFresh.lean) give the weighted estimate. [Response.lean](../FrodoSecurity/Selector/Response.lean) uses the column coordinates $(e,-x)$, hence the response shift $\Delta_1-A\Delta_2$. [StandardDLWE.lean](lean/StandardDLWE.lean) embeds one normal-form column. The advantage is the absolute value of the signed difference in Definition 14 of the cited paper. |
 | Page 7, quantum comparison | [EqualJoint.lean](lean/EqualJoint.lean) uses the full bounds. `joint640` gives a lower bound on the loss expression. `jointSingle976` and `jointSingle1344` use the single-user error bounds. `joint976` and `joint1344` take the indicated worst-user or public-selection failure bounds as hypotheses. |
+
+### Classical comparisons
+
+[ClassicalCompact.lean](lean/ClassicalCompact.lean) derives the compact loss for the actual joint game from `cca_shared_weighted`, including the duplicate-key and spread estimates. [ClassicalRows.lean](lean/ClassicalRows.lean) provides the statistical and uniform-matrix routes to the same `profileTest`. [ClassicalTable.lean](lean/ClassicalTable.lean) checks the arithmetic of all 18 classical entries. [ClassicalComparison.lean](lean/ClassicalComparison.lean) instantiates these cells on the actual games in `Comparison.single_bits`, `Comparison.statistical_bits` and `Comparison.selected_bits`.
+
+| Page 7 | Statistical input | Public-choice input |
+|---|---|---|
+| One user, either cap | `classicalWorst_one` and Table 4 | Same, no DLWE premise |
+| 640, $2^{32}$ users | `classicalWorst` at most $2^{-118.032}$ | [classicalCCA640_bits](lean/Classical640.lean) uses the checked certificate and the single uniform-matrix gap at most $2^{-33}$; no external worst-user input |
+| 976 and 1344, $2^{32}$ users | `classicalWorst` at most $2^{-175.928}$ or $2^{-227.399}$ | `classicalCCA_nfDLWE` takes a frequency certificate, a numerical bound on twice its coefficient plus the classical correction, and the induced gap at most $2^{-33}$. The script values are not Lean constructions of these certificates. |
+
+`classicalGap` samples the matrix table independently of the seed map, plants a uniform column challenge, and averages before taking the absolute value. The transfer uses the classical read bound, not the quadratic quantum charge. The existing `MultiTarget640.classicalCCA` is a **different** result: its alternative premise is a selection bound or a **fixed-generator seeded** gap at most $2^{-32}$. Do not substitute it for the uniform-matrix result. Names beginning with `gauss` in the shared game library refer to the joint setup and row cover; the sampler here is Table 3 throughout.
+
+### Quantum 640 at smaller query limits
+
+[MultiTarget640.quantumCCA](lean/Frodo640Theorems.lean) now takes `A : Table p → Parallel.Strategy ...`. It uses the actual public expansion table for the adversary, the CPA tests and `publicChooser`. For $Q=3·2^{32}$ and $q_D=2^{32}$ the Table 4 loss is $2^{-35.53}$. A public selector rate at most $2^{-134}$ gives $2^{-54.99}$ or $2^{-52.58}$. `quantumCCA_dlwe` obtains these conditional bounds with a sampled matrix oracle, counted access to the key table and gap at most $2^{-33}$. **Page 7 uses much larger budgets and still has dashes for 640.**
+
+Callers of the old theorem can use `quantumCCA_restricted`. It and the older `measuredAdv` results (`end_to_end`, `union_bound`, `selection_end_to_end`, `cca_selFail`, `table4_640`, `statistical_640`, `selected_640`, `selected_dlwe_640`, `selected_weak_640`) do not give the source adversary a T port. Their seeded-column hypothesis does not carry over to the public game.
 
 ### Inputs to the comparison
 
@@ -47,7 +65,7 @@ sh check.sh
 
 [check.sh](check.sh) builds the imports in [dependencies.txt](dependencies.txt). In the resulting Lake environment, [verify.py](verify.py) compiles [the release modules](modules.txt) in a temporary directory, runs [Audit.lean](Audit.lean) and replays the batch in the Lean kernel. The replay covers the release modules. Their imports are built separately. The release run used local source archives at the pinned dependency revisions and cached Mathlib objects. The repository uses the pinned Git manifest in [FrodoSecurity](../FrodoSecurity/lake-manifest.json).
 
-[verification.txt](verification.txt) records the kernel replay of 109 modules and 2,150 distinct declarations, including 1,192 theorems. The replay excluded 19 unsafe or partial declarations, none of them theorems. All 118 axiom reports from [Audit.lean](Audit.lean) list only `propext`, `Classical.choice` and `Quot.sound`.
+[verification.txt](verification.txt) is the historical transcript for the original 109-module release at `45931d9`. The current sources also include the public 640 corollaries, the classical uniform-matrix proof, and the classical cell certificates. The [release policies](../Tests/claims/) check the selected statement shapes and choice sites before replay. Replay checks transitive axiom dependencies of **all** safe release declarations, not just the printed reports. `check.sh` also checks both comparison tables.
 
 ## Building the paper
 
