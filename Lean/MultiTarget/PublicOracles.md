@@ -1,6 +1,6 @@
 # Public noise expansion in the security reductions
 
-This note connects the [seven-page paper](FrodoKEM-CCA-CPA-theorems.pdf) to the Lean statements listed in the [proof guide](README.md#formal-verification). The game reductions retain the individual loss terms. Equations (2) and (3) combine those terms for the three standard salted profiles.
+This note connects the [paper](FrodoKEM-CCA-CPA-theorems.pdf) to the Lean statements listed in the [proof guide](README.md#formal-verification). It retains the earlier seven-page version's numbering: (2), (3) and (4) below correspond to (5), (6) and (9) in the current paper. For the one-shift selection bound and its numerical inputs, see [Section 5 and Appendix A](one_shift/README.md). In the transfer argument below, the independent-noise maximum denoted by $\delta(u)$ is $B_{\mathrm{fresh}}$ in (7) of the current paper.
 
 ## Which randomness is shared?
 

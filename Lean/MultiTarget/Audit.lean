@@ -22,6 +22,7 @@ import StandardDLWE
 import Frodo640Theorems
 import Classical640
 import ClassicalComparison
+import ShiftComparison
 open Frodo.Security
 open Frodo.Security.QuantumPuncture.Rewind
 open Frodo.Security.SeedOnly
@@ -95,6 +96,33 @@ open Frodo.Security.SeedOnly
 #print axioms GHS25.Selector.Shift.Frodo.jointGap_eq_columnGap
 #print axioms GHS25.Selector.Shift.Frodo.nfDistinguisher_bounds
 #print axioms GHS25.Selector.Shift.Frodo.selected_rate_nfDLWE
+
+-- Fourier-free alternative to Section 5. The large finite checks remain inputs.
+#print axioms GHS25.Selector.OneShift.coin_gap
+#print axioms GHS25.Selector.OneShift.test_bounds
+#print axioms GHS25.Selector.OneShift.selected_rate
+#print axioms GHS25.Selector.OneShift.Parameters.bound
+#print axioms GHS25.Selector.OneShift.two_tail_eq
+#print axioms GHS25.Selector.OneShift.run_le_of_certificate
+#print axioms GHS25.Selector.OneShift.exceptional_column_bound
+#print axioms GHS25.Selector.OneShift.excess_bound
+#print axioms GHS25.Selector.OneShift.markov_excess
+#print axioms GHS25.Selector.OneShift.worst_of_second
+#print axioms GHS25.Selector.OneShift.table_bound
+#print axioms Figure5Matching.weighted_oneShift
+#print axioms Figure5Matching.classicalCCA_oneShift
+#print axioms Figure5Matching.classicalCCA_oneShift_bits
+#print axioms Wire.publicMessage_oneShift
+#print axioms Wire.publicMessage_chernoff
+#check Wire.publicMessage_chernoff
+#print axioms Wire.publicCCA_oneShift
+#print axioms Wire.publicMessage_oneShift_bits
+#print axioms Wire.publicChooser_oneShift_bits
+#print axioms Wire.publicCCA_oneShift_bits
+#check GHS25.Selector.OneShift.selected_rate
+#check Figure5Matching.classicalCCA_oneShift_bits
+#check Wire.publicMessage_oneShift_bits
+#check Wire.publicCCA_oneShift_bits
 
 #print axioms SHAKEMatrix.paddedRows_uniform
 #print axioms SHAKEMatrix.paddedRows_gen

@@ -192,16 +192,16 @@ def allrows():
 
 def texrow(row):
     n,u,c,*v=row
-    def pow2(x):return '1' if x==1 else '$2^{'+str(x.bit_length()-1)+'}$'
-    entries = v
-    return ' & '.join([str(n),pow2(u),pow2(c)]+[r'\textemdash' if x=='vacuous' else x for x in entries])+r' \\'
+    def pow2(x):return '$1$' if x==1 else '$2^{'+str(x.bit_length()-1)+'}$'
+    entries = [r'\vac' if x=='vacuous' else f'${x}$' for x in v]
+    return ' & '.join([f'${n}$',pow2(u),pow2(c)]+entries)+r' \\'
 
 def paramrow(n):
     ell,d,counts,*_,stat=DATA[n]
     # Selectors are evaluated only for the case with u>1 here.
     p=failure(n,USERS,2**64,exponent=True)
     exps=[f'{d/10:.1f}',f'{stat/1000:.3f}',p]
-    return ' & '.join([str(n),str(15 if n==640 else 16),str(ell//64),str(ell)]+
+    return ' & '.join([f'${x}$' for x in (n,15 if n==640 else 16,ell//64,ell)]+
                         ['$2^{-'+v+'}$' for v in exps])+r' \\'
 
 if __name__=='__main__':
@@ -239,16 +239,20 @@ if __name__=='__main__':
     elif path.exists(): assert data.getvalue()==path.read_text()
     if '--tex' in sys.argv:
         source=(BASE/'FrodoKEM-CCA-CPA-theorems.tex').read_text()
-        for row in rows: assert texrow(row) in source, row
-        for n,(ell,d,counts,*_,stat) in DATA.items():
-            D=15 if n==640 else 16
-            assert paramrow(n) in source, n
+        # The CiC version uses math-mode numbers and aligns columns with spaces.
+        lines = [' '.join(line.split()) for line in source.splitlines()]
+        assert r'\newcommand{\vac}{\multicolumn{1}{c}{\textemdash}}' in lines
+        assert [line for line in lines if line.startswith(('$640$ & ', '$976$ & ', '$1344$ & '))] == (
+            [paramrow(n) for n in DATA] + [texrow(row) for row in rows])
         assert '2^{67}' in source and '12{,}148{,}002{,}000' in source
-        assert r'(\qg+q_F+q_D+3)\tau+\binom u2' in source
-        assert r'\frac{\kappa\tau t^2+\binom u2}{M}' in source
-        assert r'For $N\le t^2$' in source and r'If $N>t^2$, add $8\tau\sqrt N/M$' in source
-        assert r'u^2\le t' not in source and 'u^2>t' not in source
-        assert r'One pass & $2t$ & $32$ & $100$' in source
-        assert r'Amplification & $4$ & $171$ & $400$' in source
-        assert r't\ge2^{26}' in source and r't<2^{26}' in source
+        assert r'\frac{(\qg + \qf + \qd + 3)\tau + \binom{\nuu}{2}}{|\Msp|}' in source
+        assert r'\frac{\kappa \tau t^2 + \binom{\nuu}{2}}{|\Msp|}' in source
+        assert r'whenever $N \le t^2$' in source
+        assert r'If $N > t^2$, then Eq.~\eqref{eq:quantum} holds with the additional term $8\tau\sqrt{N}/|\Msp|$' in source
+        for users in ('u', r'\nuu'):
+            assert users + r'^2 \le t' not in source and users + r'^2\le t' not in source
+            assert users + '^2 > t' not in source and users + '^2>t' not in source
+        assert r'One pass & $2t$ & $32$ & $100$ \\' in lines
+        assert r'Amplification & $4$ & $171$ & $400$ \\' in lines
+        assert r't \ge 2^{26}' in source and r't < 2^{26}' in source
         print('The failure and main comparison tables agree with the TeX source.')

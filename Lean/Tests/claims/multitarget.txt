@@ -25,6 +25,28 @@ claim Frodo.Security.SeedOnly.Wire.publicChooser_nfDLWE
 claim Frodo.Security.SeedOnly.Wire.publicFresh_nfDLWE
 claim Frodo.Security.SeedOnly.Wire.publicCCA_shake
 claim GHS25.Selector.Shift.Frodo.selected_rate_nfDLWE GHS25.Selector.Shift.Frodo.nfDistinguisher
+# One-shift alternative to Section 5. Only the result can satisfy a required name.
+claim GHS25.Selector.OneShift.Parameters.bound GHS25.Selector.OneShift.Parameters.price
+claim GHS25.Selector.OneShift.coin_gap GHS25.Selector.OneShift.coin
+claim GHS25.Selector.OneShift.test_bounds GHS25.Selector.OneShift.test
+claim GHS25.Selector.OneShift.selected_rate GHS25.Selector.OneShift.test GHS25.Selector.Shift.Frodo.columnGap
+claim GHS25.Selector.OneShift.cellRate_le_chernoff
+claim GHS25.Selector.OneShift.cellRate_le_tilted
+claim GHS25.Selector.OneShift.two_tail_eq
+claim GHS25.Selector.OneShift.run_le_of_certificate
+claim GHS25.Selector.OneShift.exceptional_column_bound
+claim GHS25.Selector.OneShift.excess_bound
+claim GHS25.Selector.OneShift.table_bound
+claim GHS25.Selector.OneShift.scalar_bound
+claim Frodo.Security.Figure5Matching.weighted_oneShift Frodo.Security.Figure5Matching.classicalOneShiftGap
+claim Frodo.Security.Figure5Matching.classicalCCA_oneShift Frodo.Security.Figure5Matching.classicalOneShiftGap Frodo.Security.Figure5Matching.profileTest
+claim Frodo.Security.Figure5Matching.classicalCCA_oneShift_bits Frodo.Security.Figure5Matching.classicalResult
+claim Frodo.Security.SeedOnly.Wire.publicMessage_oneShift Frodo.Security.SeedOnly.Wire.oneShiftGap Frodo.Security.SeedOnly.Wire.publicSelFailMessage
+claim Frodo.Security.SeedOnly.Wire.publicCCA_oneShift Frodo.Security.SeedOnly.Wire.oneShiftChooserGap Frodo.Security.SeedOnly.Wire.publicJointCPA
+claim Frodo.Security.SeedOnly.Wire.publicMessage_chernoff Frodo.Security.SeedOnly.Wire.oneShiftGap Frodo.Security.SeedOnly.Wire.publicSelFailMessage
+claim Frodo.Security.SeedOnly.Wire.publicMessage_oneShift_bits Frodo.Security.SeedOnly.Wire.publicSelFailMessage
+claim Frodo.Security.SeedOnly.Wire.publicChooser_oneShift_bits Frodo.Security.SeedOnly.Wire.publicJointFail
+claim Frodo.Security.SeedOnly.Wire.publicCCA_oneShift_bits Frodo.Security.SeedOnly.Wire.publicJointAdv Frodo.Security.SeedOnly.Wire.publicJointCPA
 # Library choices for real analysis, finite indexing and inverses.
 review tsum Exists.choose
 review CauSeq.lim Classical.choose

@@ -114,3 +114,17 @@ ClassicalDLWE
 Classical640
 ClassicalRows
 ClassicalComparison
+ShiftKernel
+ShiftMoment
+ShiftColumn
+ShiftTail
+ShiftRare
+ShiftDP
+ShiftLift
+ShiftProfiles
+ShiftCertificate
+ShiftWorst
+ShiftTransfer
+ShiftClassical
+ShiftPublic
+ShiftComparison
