@@ -585,7 +585,7 @@ Suppose $\nuu \le |\Rsp|$. Consider a $\CORCPA$ selector $\Sel$ that executes th
     4v^2, & \text{for $v$ quantum queries.}
   \end{cases}
 \]
-Let $B_{\mathrm{fresh}}$ bound the expected maximum of the users' failure rates under independent key and encryption noise. It need not equal the shared-table bound $\delta(\nuu)$ in Eq.~\eqref{eq:stat}. The additive cost of transferring a bound from independent noise to the shared oracle $\To$ is at most
+Let $B_{\mathrm{fresh}}$ upper-bound the expected maximum of the $\nuu$ users' failure rates when key-generation and encryption noise are sampled independently (note that $B_{\mathrm{fresh}}$ need not coincide with the shared-table bound $\delta(\nuu)$ in Eq.~\eqref{eq:stat}). Then the additive cost of transferring a bound from independent noise to FrodoKEM's shared noise oracle $\To$ is at most
 \begin{equation}
   \LT :=
   \underbrace{\frac{\binom{\nuu}{2}\,B_{\mathrm{fresh}}}{|\Rsp|}}_{\text{repeated key seeds}}
@@ -595,79 +595,84 @@ Let $B_{\mathrm{fresh}}$ bound the expected maximum of the users' failure rates 
 \end{equation}
 Intuitively, the first term accounts for collisions among the $\nuu$ key-generation seeds $\se$, the second bounds the selector's ability to query $\Tkey$ at one of the $\nuu$ hidden user seeds, and the third bounds the maximum deviation between each user's empirical failure rate over the $|\Rsp|$ entries of $\Tenc$ and its true independent-noise failure rate.
 
-\subsection{One change of measure}
+\subsection{A Single Change of Measure}
 \label{sec:shift}
-Write $u=\nuu$, $m=2n$, $P=\chi^{\otimes m}$, and let $r(v)$ be the
-failure probability of a single decoded entry conditional on the signed
-key column $v=(\mat e,-\mat x)$. Thus $r(v)$ is the probability that
-$Z+\sum_i v_iY_i$ falls in $[a,q-a)$ modulo $q$, for independent
-$Z,Y_1,\ldots,Y_m\sim\chi$. It does not depend on the message.
 
-Choose a single shift law $\nu$ on $\Zq$ with $\nu(0)>0$ and set
-$\rho=\chi*\nu$ modulo $q$ and $Q_\nu=\rho^{\otimes m}$. We seek a product bound
-$g(v)=c\prod_i w(v_i)$ on $r(v)$, allowing an exceptional contribution
-$\eta=64u\,\E_P[(r-g)_+]$. Since $\rho(x)\ge\nu(0)\chi(x)$, the shifted law covers the support of $P$. For $c\ge0$, a nonnegative function $w$ on $\Zq$, and $\alpha>1$, put
-\begin{equation}\label{eq:dchi}
-  \gamma=1-1/\alpha,\qquad
-  J=\sum_{x:\chi(x)>0}\rho(x)\left(\frac{\chi(x)w(x)}{\rho(x)}\right)^\alpha,
-  \qquad d=64c\,(uJ^m)^{1/\alpha}.
+To control the failure probability of a publicly selected user under independent noise, we compare the true distribution of a key column against a single slightly widened (``shifted'') distribution obtained by convolving $\chi$ with a fixed shift law $\nu$, and bound the resulting likelihood ratio using a product upper bound on the single-entry failure rate.
+
+Set $m := 2n$ and $P := \chi^{\otimes m}$. For any vector $v = (\mat{e}, -\mat{x}) \in \Zq^m$ representing the signed error and secret coordinates of one public-key column, let $r(v)$ denote the failure probability of a single decoded matrix entry conditional on that column over fresh encryption noise—that is, the probability that $Z + \sum_{j=1}^m v_j Y_j \bmod q \in [a, q-a)$ for independent $Z, Y_1, \ldots, Y_m \sim \chi$, where $a = q / 2^{B+1}$ is the decoding threshold from Sect.~\ref{sec:corcpa}. By the codeword-shift invariance of FrodoPKE, $r(v)$ does not depend on the message $\mu \in \Msp$.
+
+Fix a single shift distribution $\nu$ on $\Zq$ satisfying $\nu(0) > 0$, and define the modulo-$q$ convolution $\rho := \chi * \nu$ and the shifted product distribution $Q_\nu := \rho^{\otimes m}$. Because $\rho(x) \ge \nu(0)\chi(x)$ for every $x \in \Zq$, the shifted law $Q_\nu$ covers the support of $P$. Now consider any product function $g(v) := c \prod_{j=1}^m w(v_j)$ specified by a constant $c \ge 0$ and a nonnegative function $w : \Zq \to \mathbb{R}_{\ge 0}$, and define its total exceptional contribution over all $\mm\nn = 64$ entries and $\nuu$ users by
+\[
+  \eta := 64\nuu\,\E_{P}\!\left[(r - g)_+\right],
+\]
+where $(x)_+ := \max\{x, 0\}$. For any moment order $\alpha > 1$, define
+\begin{equation}
+  \gamma := 1 - \frac{1}{\alpha},
+  \qquad
+  J := \sum_{x : \chi(x) > 0} \rho(x)\left(\frac{\chi(x)\,w(x)}{\rho(x)}\right)^{\!\alpha},
+  \qquad
+  d := 64c\,\big(\nuu J^m\big)^{1/\alpha}.
+  \label{eq:dchi}
 \end{equation}
-The product bound is used only in the analysis. For example, for any
-$z>1$, take $w(x)=\E_{Y\sim\chi}z^{xY}$ on centered representatives and
-$c=(1+z^{-1})w(1)z^{-a}$. The two tails start at $a$ and $a+1$ by
-symmetry, so Markov's inequality gives $\eta=0$. Appendix~\ref{app:one-shift} sharpens
-this estimate for the concrete parameters.
 
-\subsection{Public selection from one DLWE column}
+Crucially, the product bound $g$—and hence the parameters $c$, $w$, and $\alpha$—enters only in the analysis; the $\NFDLWE$ distinguisher constructed in Thm.~\ref{thm:dlwe} depends solely on the single shift law $\nu$. As an elementary example, for any tilt parameter $z > 1$, taking $w(x) := \E_{Y \sim \chi}[z^{xY}]$ on centered representatives and setting $c := (1 + z^{-1})w(1)z^{-a}$ yields $\eta = 0$ directly by Markov's inequality, because by symmetry of $\chi$ the two failure tails begin at $a$ and $a + 1$. For our concrete parameter evaluations in Sect.~\ref{sec:concrete}, Appendix~\ref{app:one-shift} sharpens this bound via a real-arithmetic recurrence while keeping the same distinguisher $\Dist$.
+
+\subsection{Public Selection from One DLWE Column}
 \label{sec:dlwe-thm}
-\begin{theorem}[Bounding $\CORCPA$ from one $\NFDLWE$ column]\label{thm:dlwe}
-Model $\FrodoGen$ as a public random oracle independent of $h$ and $\To$,
-and assume $u\le|\Rsp|$. For every selector $\Sel$ as in Sect.~\ref{sec:dlwe-setup},
-the distinguisher $\Dist$ below satisfies
-\begin{equation}\label{eq:failure}
- \AdvCOR{\Sel}\le\min\{\delta(u),\;\LT+\eta+d(1+2u\,\AdvDLWE{\Dist})^\gamma\}.
+
+\begin{theorem}[Bounding $\CORCPA$ from one $\NFDLWE$ column]
+\label{thm:dlwe}
+Model the matrix generator $\FrodoGen$ as a public random oracle independent of $h$ and $\To$ (distinct seeds map to independent uniform matrices in $\Zq^{n \times n}$, while repeated seeds map to the same matrix). Assume $\nuu \le |\Rsp|$, and let $\LT$ and $(\gamma, J, d)$ be defined by Eqs.~\eqref{eq:LT} and~\eqref{eq:dchi} for a shift law $\nu$ with $\nu(0) > 0$, a product function $g(v) = c \prod_{j=1}^m w(v_j)$ with excess $\eta = 64\nuu\,\E_P[(r-g)_+]$, and an order $\alpha > 1$. Then for every $\CORCPA$ selector $\Sel$ making at most $\bkey$ queries to $\Tkey$ as in Sect.~\ref{sec:dlwe-setup}, there exists an $\NFDLWE$ distinguisher $\Dist$—making a single invocation of $\Sel$ and depending only on $\Sel$ and $\nu$—such that
+\begin{equation}
+  \AdvCOR{\Sel}
+  \le \min\!\left\{\delta(\nuu),\; \LT + \eta + d\left(1 + 2\nuu\,\AdvDLWE{\Dist}\right)^{\!\gamma}\right\}.
+  \label{eq:failure}
 \end{equation}
-In particular, a gap at most $1/(2u)$ gives $\LT+\eta+2^\gamma d$.
+In particular, whenever $\AdvDLWE{\Dist} \le 1/(2\nuu)$, the computational branch yields $\AdvCOR{\Sel} \le \LT + \eta + 2^\gamma d$. The statistical bound $\delta(\nuu)$ holds unconditionally without modeling $\FrodoGen$ as a random oracle.
 \end{theorem}
+
 \begin{proof}
-Charge $\LT$ as in Sect.~\ref{sec:dlwe-setup} and work in the independent-noise
-experiment. Pick a uniform target user and column. Let $K(v)$ be the
-probability of selecting that user when we set its signed column to $v$,
-averaging over the indices and all other coins. This definition applies
-even outside the support of $P$. Write $p=\E_P K$ and $p'=\E_{Q_\nu} K$.
-Since at most one user is selected, $up\le1$.
+The unconditional statistical bound $\AdvCOR{\Sel} \le \delta(\nuu)$ is Eq.~\eqref{eq:stat}. For the computational bound, passing from FrodoKEM's shared noise oracle $\To$ to independently sampled key-generation and encryption noise (together with an independent noise oracle for $\Sel$) incurs an additive transfer cost of at most $\LT$ by Eq.~\eqref{eq:LT}; we therefore work in the independent-noise experiment for the remainder of the proof.
 
-Given $(\mat A,\mat b)$, the distinguisher samples the target's pre-seed
-$z^*$ and installs $\mat A$ at $h(z^*)$ before any queries. It generates
-the remaining setup and columns honestly, reusing $\mat A$ at repeated
-seeds. It flips a fair coin and runs the selector once. On heads it inserts $\mat b+\Delta_1-\mat A\Delta_2$, where
-$(\Delta_1,\Delta_2)\sim\nu^{\otimes m}$, and accepts if the target is selected. On
-tails it inserts $\mat b$ and accepts if the target is not selected.
-A uniform response stays uniform under translation. A real response
-on heads corresponds to changing the signed column $X=(\mat e,-\mat x)\sim P$
-to $X+(\Delta_1,\Delta_2)\sim Q_\nu$. The shift itself has law $\nu^{\otimes m}$,
-not $Q_\nu$.
-The two acceptance probabilities are therefore $1/2$ for uniform and
-$(1+p'-p)/2$ for real. In particular $up'\le1+2u\AdvDLWE{\Dist}$.
+Select a target user $i^* \sample [\nuu]$ and a target column $k^* \sample [\nn]$ of user $i^*$'s public matrix $\mat{B}_{i^*}$ uniformly at random. For any vector $v \in \Zq^m$ (including vectors outside the support of $P$), let $K(v) \in [0,1]$ denote the probability that $\Sel$ outputs user $i^*$ when we fix the signed target column $(\mat{e}, -\mat{x})$ to $v$ and average over the target indices $(i^*, k^*)$ and all remaining randomness. Put $p := \E_P[K]$ and $p' := \E_{Q_\nu}[K]$. Since $\Sel$ reports at most one user on any execution, $\nuu p \le 1$.
 
-For each user and each of its eight columns, the eight entries in that column
-have the same conditional failure probability $r(v)$ over fresh encryption
-noise. Summing over the entries and averaging over the uniform target gives
-an upper bound of $64u\E_P[Kr]$ without assuming that the entries fail independently.
-Pay $\eta$ for the excess over $g$ using $K\le1$. Put $W=gP/Q_\nu$ on the support of $P$ and zero elsewhere.
-The product structure gives $\E_{Q_\nu}[W^\alpha]=c^\alpha J^m$. By H\"older's
-inequality, $K^{1/\gamma}\le K$, and independence,
-\begin{equation}\label{eq:moment}
- 64u\E_P[Kg]=64u\E_{Q_\nu}[KW]
- \le 64u(p')^\gamma(\E_{Q_\nu} W^\alpha)^{1/\alpha}
- = d(up')^\gamma.
+\paragraph{The single-shift $\NFDLWE$ distinguisher.}
+Given a challenge pair $(\mat{A}, \mat{b}) \in \Zq^{n \times n} \times \Zq^n$, the distinguisher $\Dist$ proceeds as follows:
+\begin{enumerate}
+  \item Sample a target user $i^* \sample [\nuu]$, a target column $k^* \sample [\nn]$, and the target's pre-seed $z^* \sample \bits{128}$. Program $\FrodoGen(h(z^*)) \leftarrow \mat{A}$ prior to answering any query; sample all remaining entries of $\FrodoGen$ independently and generate all other users and columns honestly, reusing $\mat{A}$ whenever another user's seed matches $h(z^*)$.
+  \item Flip a fair coin and run the selector $\Sel$ once:
+  \begin{itemize}
+    \item On \emph{heads}, sample $(\Delta_1, \Delta_2) \sample \nu^{\otimes m}$ (with $\Delta_1, \Delta_2 \in \Zq^n$), embed $\mat{b} + \Delta_1 - \mat{A}\Delta_2$ into column $k^*$ of $\mat{B}_{i^*}$, run $\Sel$, and output~$1$ if $\Sel$ selects user $i^*$ (and $0$ otherwise).
+    \item On \emph{tails}, embed $\mat{b}$ directly into column $k^*$ of $\mat{B}_{i^*}$, run $\Sel$, and output~$1$ if $\Sel$ does \emph{not} select user $i^*$ (and $0$ otherwise).
+  \end{itemize}
+\end{enumerate}
+We analyze $\Dist$ in both branches of the $\NFDLWE$ game. When $\mat{b} = \mat{y}$ is uniformly random in $\Zq^n$, the translated vector $\mat{y} + \Delta_1 - \mat{A}\Delta_2$ remains uniformly random and independent of $\mat{A}$, so $\Sel$'s probability of selecting user $i^*$ is identical on heads and tails; consequently $\Pr[\Dist(\mat{A}, \mat{y}) = 1] = 1/2$. When $\mat{b} = \mat{A}\mat{x} + \mat{e}$ is a genuine $\NFDLWE$ sample, on heads we have
+\[
+  \mat{b} + \Delta_1 - \mat{A}\Delta_2 = \mat{A}(\mat{x} - \Delta_2) + (\mat{e} + \Delta_1),
+\]
+which translates the signed column $X = (\mat{e}, -\mat{x}) \sim P$ by $(\Delta_1, \Delta_2) \sim \nu^{\otimes m}$ (note that the shift itself has law $\nu^{\otimes m}$, not $Q_\nu$) to obtain $X + (\Delta_1, \Delta_2) \sim (\chi * \nu)^{\otimes m} = Q_\nu$. Thus $\Pr[\Dist(\mat{A}, \mat{A}\mat{x} + \mat{e}) = 1] = (p' + 1 - p)/2 = (1 + p' - p)/2$, giving $\AdvDLWE{\Dist} = |p' - p|/2$. Combining this with $\nuu p \le 1$ yields
+\[
+  \nuu p' \le \nuu p + 2\nuu\,\AdvDLWE{\Dist} \le 1 + 2\nuu\,\AdvDLWE{\Dist}.
+\]
+
+\paragraph{Change of measure and H\"older's inequality.}
+For each user and each of its $\nn = 8$ columns, all $\mm = 8$ decoded entries in that column share the same conditional failure probability $r(v)$ over fresh encryption noise. Summing over all $\mm\nn = 64$ entries and averaging over the uniformly chosen target user and column upper-bounds the independent-noise failure probability of the selected user by $64\nuu\,\E_P[Kr]$, without assuming that entries fail independently. Writing $r \le g + (r - g)_+$ and using $K \le 1$ bounds the excess above $g$ by $\eta = 64\nuu\,\E_P[(r-g)_+]$.
+
+To bound the remaining term $64\nuu\,\E_P[Kg]$, define $W(v) := g(v)\,P(v)/Q_\nu(v)$ on the support of $P$ and $W(v) := 0$ elsewhere. Because $g$, $P$, and $Q_\nu$ factor across the $m$ coordinates, we have $\E_{Q_\nu}[W^\alpha] = c^\alpha J^m$. Applying H\"older's inequality with conjugate exponents $1/\gamma$ and $\alpha$, together with $K^{1/\gamma} \le K$ (since $0 \le K \le 1$ and $1/\gamma > 1$), gives
+\begin{equation}
+  64\nuu\,\E_P[Kg]
+  = 64\nuu\,\E_{Q_\nu}[KW]
+  \le 64\nuu\,(p')^{\gamma}\big(\E_{Q_\nu}[W^\alpha]\big)^{1/\alpha}
+  = d\,(\nuu p')^{\gamma}.
+  \label{eq:moment}
 \end{equation}
-Combine this with the bound on $up'$ and Eq.~\eqref{eq:stat}.
+Substituting $\nuu p' \le 1 + 2\nuu\,\AdvDLWE{\Dist}$ into Eq.~\eqref{eq:moment}, adding the excess $\eta$ and the shared-oracle transfer cost $\LT$, and taking the minimum with Eq.~\eqref{eq:stat} establishes Eq.~\eqref{eq:failure}.
 \end{proof}
 
 \begin{remark}[Verification and published SVP attack-cost estimates]
 \label{rem:svp}
-Lean verifies the coherent-access bound in \texttt{publicMessage\_oneShift} and the classical simulation in \texttt{weighted\_oneShift}. The DLWE distribution is unchanged. The advantage assumption applies to the test just constructed, not to a different mixture of tests. For context on the concrete hardness of the underlying LWE instances, Table~\ref{tab:svp} reproduces the $\log_2$ lattice attack costs reported in~\cite[Tables~6--7]{GLN+25} for $n + \nn$ samples with rounded Gaussian noise under shortest vector problem (SVP) cost models. We emphasize that these SVP minima serve only as cryptanalytic reference points: they do \emph{not} formally certify a numerical upper bound on $\AdvDLWE{\Dist}$ for the discrete Table~3 error distribution $\chi$ or for a fixed instantiation of $\FrodoGen$.
+Lean verifies the coherent-access bound of Thm.~\ref{thm:dlwe} in \texttt{publicMessage\_oneShift} and the classical simulation in \texttt{weighted\_oneShift}. The underlying $\NFDLWE$ distribution is unchanged from~\cite{GLN+25}; note that the advantage threshold $\AdvDLWE{\Dist} \le 1/(2\nuu)$ applies specifically to the single-shift distinguisher $\Dist$ constructed in the proof above, rather than to a mixture of tests. For context on the concrete hardness of the underlying LWE instances, Table~\ref{tab:svp} reproduces the $\log_2$ lattice attack costs reported in~\cite[Tables~6--7]{GLN+25} for $n + \nn$ samples with rounded Gaussian noise under shortest vector problem (SVP) cost models. We emphasize that these SVP minima serve only as cryptanalytic reference points: they do \emph{not} formally certify a numerical upper bound on $\AdvDLWE{\Dist}$ for the discrete Table~3 error distribution $\chi$ or for a fixed instantiation of $\FrodoGen$.
 \end{remark}
 
 \begin{table}[!htb]
