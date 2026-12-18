@@ -1,0 +1,85 @@
+# Uniform matrix and fixed generator are distinct experiments.
+claim Frodo.Security.Figure5Matching.weighted_nfDLWE Frodo.Security.Figure5Matching.classicalGap
+claim Frodo.Security.Figure5Matching.cca_joint_compact Frodo.Security.Figure5Matching.profileTest
+claim Frodo.Security.Figure5Matching.cca_joint_compact_cell Frodo.Security.Figure5Matching.profileTest
+claim Frodo.Security.Figure5Matching.classicalCCA640_nfDLWE Frodo.Security.Figure5Matching.classicalGap640
+claim Frodo.Security.Figure5Matching.classicalCCA640_bits Frodo.Security.Figure5Matching.GaussianConclusion
+claim Frodo.Security.Figure5Matching.classicalCCA_nfDLWE Frodo.Security.Figure5Matching.classicalResult
+claim Frodo.Security.Figure5Matching.classicalCCA_statistical Frodo.Security.Figure5Matching.classicalResult
+claim Frodo.Security.Figure5Matching.Comparison.single_bits Frodo.Security.Figure5Matching.classicalResult
+claim Frodo.Security.Figure5Matching.Comparison.statistical_bits Frodo.Security.Figure5Matching.classicalResult
+claim Frodo.Security.Figure5Matching.Comparison.selected_bits Frodo.Security.Figure5Matching.classicalResult
+claim Frodo.Security.Figure5Matching.classicalWorst_one
+claim Frodo.Security.Figure5Matching.weighted_worst Frodo.Security.Figure5Matching.classicalWorst
+claim Frodo.Security.MultiTarget640.classicalCCA
+# Public T and a common selector. Do not substitute measuredAdv.
+claim Frodo.Security.MultiTarget640.quantumCCA Frodo.Security.SeedOnly.Wire.publicAdv
+claim Frodo.Security.MultiTarget640.quantumCCA_dlwe Frodo.Security.SeedOnly.Wire.publicJointAdv
+claim Frodo.Security.MultiTarget640.publicTable4 Frodo.Security.SeedOnly.Wire.publicTest
+claim Frodo.Security.MultiTarget640.publicSelected Frodo.Security.SeedOnly.Wire.publicAdv
+claim Frodo.Security.MultiTarget640.publicJointSelected Frodo.Security.SeedOnly.Wire.publicJointCPA
+claim Frodo.Security.SeedOnly.Wire.publicCCA_joint Frodo.Security.SeedOnly.Wire.publicJointAdv Frodo.Security.SeedOnly.Wire.publicJointCPA
+claim Frodo.Security.SeedOnly.Wire.publicMessage_nfDLWE
+claim Frodo.Security.SeedOnly.Wire.publicCCA_nfDLWE
+claim Frodo.Security.SeedOnly.Wire.publicChooser_nfDLWE
+claim Frodo.Security.SeedOnly.Wire.publicFresh_nfDLWE
+claim Frodo.Security.SeedOnly.Wire.publicCCA_shake
+claim GHS25.Selector.Shift.Frodo.selected_rate_nfDLWE GHS25.Selector.Shift.Frodo.nfDistinguisher
+# Library choices for real analysis, finite indexing and inverses.
+review tsum Exists.choose
+review CauSeq.lim Classical.choose
+review Classical.propDecidable Classical.choice
+review Equiv.ofBijective Function.surjInv
+review Equiv.ofInjective Function.invFun
+review FloorRing.ofBounded Classical.choose
+review Function.extend Classical.choose
+review Function.leftInverse_invFun Function.invFun
+review Function.leftInverse_surjInv Function.surjInv
+review LinearEquiv.ofInjective Classical.choose
+review NNReal.instConditionallyCompleteLinearOrderBot Classical.choice
+review OrderInfSet.choose Exists.choose
+review OrderSupSet.choose Exists.choose
+review Quot.out Classical.choose
+review Real.instSupSet Classical.choose
+review Real.pi Classical.choose
+review WellFounded.min Classical.choose
+review Equiv.ofBijective._proof_1 Function.surjInv
+review LinearEquiv.ofInjective._proof_2 Classical.choose
+review NNReal.instConditionallyCompleteLinearOrderBot._proof_6 Classical.choice
+review NNReal.instConditionallyCompleteLinearOrderBot._proof_7 Classical.choice
+review Nonneg.conditionallyCompleteLinearOrder._aux_1 Exists.choose
+review Nonneg.conditionallyCompleteLinearOrder._aux_3 Exists.choose
+review OrderInfSet.choose._proof_1 Exists.choose
+review OrderSupSet.choose._proof_1 Exists.choose
+review Set.Finite.fintype Nonempty.some
+review _private.Mathlib.Algebra.Order.Floor.Defs.0.FloorRing.ofBounded._proof_5 Classical.choose
+# Embeddings for the finite user cap. No gap is maximized by choosing a test.
+review Frodo.Security.Figure5Matching.classicalGap640 Nonempty.some
+review Frodo.Security.Figure5Matching.selector640 Nonempty.some
+# Address decoding, defaults, digest ownership and table completion.
+review Frodo.Security.Figure5Expansion.primitives Classical.choose
+review Frodo.Security.Figure5Matching.defaultD Classical.choice
+review Frodo.Security.Figure5Matching.defaultR Classical.choice
+review Frodo.Security.Figure5Matching.fixedRows Classical.choice
+review Frodo.Security.Figure5Matching.keyAt Classical.choice
+review Frodo.Security.Figure5Matching.owner Exists.choose
+review Frodo.Security.Figure5Matching.reply Classical.choose
+review Frodo.Security.GHS5.publicOwner Exists.choose
+review Frodo.Security.ROMExt.complete Classical.choice
+review Frodo.Security.SHAKEMatrix.oracle Exists.choose
+review _private.SecurityProofs.Classical.Figure5.FreshGenAES.0.Frodo.Security.Figure5FreshGenAES.canonical Exists.choose
+# Public digest inverses and dummy registers. Control.Script.toCompiled
+# picks a state preparation; prepare_exists fixes its action on the start state.
+review Frodo.Security.SeedOnly.Wire.cfg Classical.arbitrary
+review Frodo.Security.SeedOnly.Wire.tester Classical.arbitrary
+review Frodo.Security.SeedOnly.Wire.tester Function.invFun
+review Frodo.Security.SeedOnly.Wire.trialWeight Classical.arbitrary
+review Frodo.Security.SeedOnly.Wire.trialWeight Function.invFun
+review Frodo.Security.QuantumPuncture.Rewind.Branch.compile Classical.arbitrary
+review Frodo.Security.QuantumPuncture.Rewind.Control.compile Classical.arbitrary
+review Frodo.Security.SeedOnly.Wire.tester._proof_5 Classical.arbitrary
+review Frodo.Security.QuantumPuncture.Rewind.Branch.compile._proof_2 Classical.arbitrary
+review Frodo.Security.QuantumPuncture.Rewind.Control.Script.toCompiled Exists.choose
+review Frodo.Security.QuantumPuncture.Rewind.Control.compile._proof_1 Classical.arbitrary
+review Frodo.Security.QuantumPuncture.Rewind.Control.Script.toCompiled._proof_3 Exists.choose
+review Frodo.Security.QuantumPuncture.Rewind.Control.Script.toCompiled._proof_5 Exists.choose

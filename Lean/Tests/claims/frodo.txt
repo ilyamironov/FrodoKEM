@@ -1,0 +1,58 @@
+# Public Gaussian reduction and the underlying classical joint game.
+claim Frodo.Security.Figure5Matching.cca_gaussian640_ideal Frodo.Security.Figure5Matching.GaussianConclusion
+claim Frodo.Security.Figure5Matching.cca_gaussian640_profile Frodo.Security.Figure5Matching.GaussianConclusion
+claim Frodo.Security.Figure5Matching.cca_joint640_weighted_tight Frodo.Security.Figure5Matching.profileTest
+claim Frodo.Security.Figure5Matching.cca_column640_tight Frodo.Security.Figure5Matching.selectorTest
+claim Frodo.Security.Figure5Matching.cca_shared_weighted
+claim Frodo.Security.Theorem1TightEq3.tight_eq3_same_law Frodo.Security.Lemma2.winTest Frodo.Security.Lemma2.hitTest
+# Finite indexing and mathematical library implementations (including proof dependencies).
+review stdOrthonormalBasis Classical.choose
+review tsum Exists.choose
+review CauSeq.lim Classical.choose
+review Classical.propDecidable Classical.choice
+review Equiv.ofBijective Function.surjInv
+review Equiv.ofInjective Function.invFun
+review Filter.lim Classical.epsilon
+review FloorRing.ofBounded Classical.choose
+review Function.extend Classical.choose
+review Function.leftInverse_invFun Function.invFun
+review Function.leftInverse_surjInv Function.surjInv
+review NNReal.instConditionallyCompleteLinearOrderBot Classical.choice
+review Nat.instInfSet Nat.find
+review OrderInfSet.choose Exists.choose
+review OrderSupSet.choose Exists.choose
+review Quot.out Classical.choose
+review Real.instSupSet Classical.choose
+review Real.pi Classical.choose
+review WellFounded.min Classical.choose
+review _private.Mathlib.Analysis.InnerProductSpace.PiL2.0.stdOrthonormalBasis._proof_1 Classical.choose
+review _private.Mathlib.Analysis.InnerProductSpace.PiL2.0.stdOrthonormalBasis._proof_2 Classical.choose
+review _private.Mathlib.Analysis.InnerProductSpace.PiL2.0.stdOrthonormalBasis._proof_3 Classical.choose
+review Equiv.ofBijective._proof_1 Function.surjInv
+review MeasureTheory.AEEqFun.cast Classical.choose
+review MeasureTheory.AEStronglyMeasurable.mk Exists.choose
+review NNReal.instConditionallyCompleteLinearOrderBot._proof_6 Classical.choice
+review NNReal.instConditionallyCompleteLinearOrderBot._proof_7 Classical.choice
+review Nonneg.conditionallyCompleteLinearOrder._aux_1 Exists.choose
+review Nonneg.conditionallyCompleteLinearOrder._aux_3 Exists.choose
+review OrderInfSet.choose._proof_1 Exists.choose
+review OrderSupSet.choose._proof_1 Exists.choose
+review Set.Finite.fintype Nonempty.some
+review _private.Mathlib.Algebra.Order.Floor.Defs.0.FloorRing.ofBounded._proof_5 Classical.choose
+review MeasureTheory.Lp.simpleFunc.toSimpleFunc Classical.choose
+review MeasureTheory.Measure.haar.addCHaar Classical.choose
+# Public row/address decoders, defaults and finite oracle completion, not reductions.
+review Frodo.Security.Figure5Expansion.primitives Classical.choose
+review Frodo.Security.Figure5Matching.defaultD Classical.choice
+review Frodo.Security.Figure5Matching.defaultR Classical.choice
+review Frodo.Security.Figure5Matching.fixedRows Classical.choice
+review Frodo.Security.Figure5Matching.keyAt Classical.choice
+review Frodo.Security.Figure5Matching.owner Exists.choose
+review Frodo.Security.Figure5Matching.reply Classical.choose
+review Frodo.Security.Lemma4Tight.findOwner Exists.choose
+review Frodo.Security.ROMExt.complete Classical.choice
+review Frodo.Security.SHAKEMatrix.oracle Exists.choose
+review _private.SecurityProofs.Classical.Figure5.FreshGenAES.0.Frodo.Security.Figure5FreshGenAES.canonical Exists.choose
+# Embeddings witnessing that the users fit in the seed space.
+review Frodo.Security.Figure5Matching.gaussRule Nonempty.some
+review Frodo.Security.Figure5Matching.selector640 Nonempty.some

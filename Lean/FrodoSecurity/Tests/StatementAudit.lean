@@ -4,25 +4,19 @@ import FactoredFrodo
 import Proofs.AlgebraicCorrectness
 import Proofs.ResidueLaws
 import Lean.Util.FoldConsts
+import Lean.Meta.Transform
 
 /-! Regression checks for the classical reductions and an independent
 walk of the underlying axiom dependencies. A proof of legality may
 be existential. A Boolean branch selects between specified algorithms.
-An arbitrary existentially quantified solver must fail this check. -/
+An arbitrary existentially quantified solver must fail this check.
+The separate release policy also checks choice sites. -/
 open Lean Meta Elab Command
 namespace StatementAudit
 
 /-- Read terms directly, without relying on the precomputed axiom cache. -/
-private def edges (ci : ConstantInfo) : Array Name :=
-  ci.type.getUsedConstants ++ match ci with
-  | .defnInfo v => v.value.getUsedConstants
-  | .thmInfo v => v.value.getUsedConstants
-  | .opaqueInfo v => v.value.getUsedConstants
-  | .inductInfo v => v.ctors.toArray
-  | _ => #[]
-
 private def auditAxioms (env : Environment) (roots : Array Name) : CommandElabM Unit := do
-  let mut seen : NameSet := {}
+  let mut seen : NameHashSet := {}
   let mut axioms : NameSet := {}
   let mut todo := roots
   while !todo.isEmpty do
@@ -35,25 +29,51 @@ private def auditAxioms (env : Environment) (roots : Array Name) : CommandElabM 
       unless #[``propext, ``Classical.choice, ``Quot.sound].contains name do
         throwError "Unexpected reachable axiom {name}"
       axioms := axioms.insert name
-    for dep in edges ci do
+    for dep in ci.getUsedConstantsAsSet do
       unless seen.contains dep do todo := todo.push dep
   logInfo m!"Independent traversal of {roots.size} safe declarations reached {axioms.toList}."
 
-/-- Inspect conclusions under parameters, proof binders, lets and pairs.
-This is a syntactic guard on the listed statements, not a cost proof. -/
-private partial def checkConclusion (name : Name) (t : Expr) : MetaM Unit := do
-  let t := t.headBeta.consumeMData
-  if t.isLet then
-    return ← checkConclusion name (t.letBody!.instantiate1 t.letValue!)
-  if t.isForall then
-    return ← forallTelescope t fun _ body => checkConclusion name body
+/-- Walk the logical shape, not the arithmetic on either side of a bound.
+This is a syntactic regression check, not a cost proof. -/
+private partial def checkConclusion (name : Name) (t : Expr) (fuel := 256) : MetaM Unit := do
+  if fuel == 0 then throwError "{name}: statement audit exceeded its unfolding budget"
+  let visit := fun e => checkConclusion name e (fuel - 1)
+  let t := t.consumeMData.headBeta.consumeMData
+  if let .letE _ _ v b _ := t then return ← visit (b.instantiate1 v)
+  if let .forallE _ ty b _ := t then
+    if b.isConstOf ``False && (← isProp ty) then return ← visit ty
+    return ← forallBoundedTelescope t (some 1) fun _ body => visit body
   match t.getAppFnArgs with
   | (``Exists, #[ty, body]) =>
-    unless ty.isConstOf ``Bool || (← isProp ty) do
-      throwError "{name} quantifies over an unrestricted witness of type {← ppExpr ty}"
-    withLocalDeclD `w ty fun w => checkConclusion name (body.beta #[w])
-  | (``And, #[l, r]) => checkConclusion name l; checkConclusion name r
-  | _ => pure ()
+    if ← isProp ty then visit ty
+    else unless (← whnfD ty).isConstOf ``Bool do
+      throwError "{name} quantifies over an unrestricted witness of type {ty}"
+    withLocalDeclD `w ty fun w => visit (body.beta #[w])
+  | (``Nonempty, _) => throwError "{name}: hidden Nonempty witness"
+  | (``And, #[l, r]) | (``Or, #[l, r]) | (``Iff, #[l, r]) => visit l; visit r
+  | (``Not, #[p]) => visit p
+  | (``Eq, #[.sort .zero, l, r]) => visit l; visit r
+  | (n, args) =>
+    if [``Eq, ``HEq, ``LE.le, ``LT.lt, ``GE.ge, ``GT.gt, ``True, ``False].contains n then return
+    if n == ``ite || n == ``dite then
+      for arg in args do
+        lambdaTelescope arg fun _ body => do
+          if ← isProp body then visit body
+      return
+    match (← getEnv).find? n with
+    | some (.inductInfo i) =>
+      for ctor in i.ctors do
+        let c := mkAppN (mkConst ctor t.getAppFn.constLevels!) (args.extract 0 i.numParams)
+        forallTelescope (← inferType c) fun fields _ => do
+          for field in fields do
+            let ty ← inferType field
+            unless ← isProp ty do throwError "{name}: hidden data field in {n}"
+            visit ty
+    | some ci =>
+      if !ci.isTheorem && ci.hasValue (allowOpaque := true) then
+        let v := ci.instantiateValueLevelParams! t.getAppFn.constLevels! (allowOpaque := true)
+        visit (v.beta args)
+    | none => pure ()
 
 open Frodo.Security in
 set_option maxHeartbeats 0 in
@@ -68,9 +88,12 @@ run_cmd do
   for (name, ci) in env.constants.toList do
     let some idx := env.getModuleIdxFor? name | continue
     let m := env.header.moduleNames[idx.toNat]!
-    if modules.any (·.isPrefixOf m) && !ci.isUnsafe && !ci.isPartial then
+    if modules.any (·.isPrefixOf m) then
+      if ci.isAxiom then throwError "Project axiom {name} in {m}"
+      if ci.isUnsafe || ci.isPartial then continue
       safe := safe.push name
       if ci.isTheorem then thms := thms + 1
+  if thms == 0 then throwError "Empty theorem inventory"
   auditAxioms env safe
   let checks := #[
     ``Lemma2.paper_bound, ``Lemma2.paper_bound_salted, ``Lemma2.paper_bound_unrestricted,
@@ -121,9 +144,14 @@ run_cmd do
     (``Figure5Matching.cca_stat640, ``Figure5Matching.selectorTest),
     (``Figure5Matching.cca_column640, ``Figure5Matching.selectorTest)]
   for (claim, construction) in expected do
-    let some ci := env.find? claim | throwError "Missing statement {claim}"
-    unless ci.type.getUsedConstants.contains construction do
-      throwError "The type of {claim} no longer names {construction}"
+    let some (.thmInfo ci) := env.find? claim | throwError "Missing theorem {claim}"
+    liftTermElabM do
+      -- averagedRule specifies the two column-gap hypotheses, not the final
+      -- inequality. Every other algorithm must survive in the actual result.
+      let type ← Core.betaReduce (← zetaReduce ci.type)
+      let target := if construction == ``GHSFrodo.averagedRule then type else type.getForallBody
+      unless target.getUsedConstants.contains construction do
+        throwError "The statement of {claim} no longer names {construction} in the expected position"
   logInfo m!"Checked {expected.size} explicit references to reduction algorithms."
   logInfo m!"Checked {checks.size} reduction statements. Independent roots include {thms} theorems."
 end StatementAudit

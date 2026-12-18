@@ -11,8 +11,11 @@ def verify():
     root = Path(__file__).resolve().parent
     src = root / 'lean'
     modules = (root / 'modules.txt').read_text().splitlines()
-    assert len(modules) == len(set(modules))
-    assert set(modules) == {f.stem for f in src.glob('*.lean')}
+    if len(modules) != len(set(modules)):
+        raise ValueError('Duplicate entry in modules.txt')
+    actual = {f.stem for f in src.glob('*.lean')}
+    if set(modules) != actual:
+        raise ValueError(f'Module inventory mismatch: {sorted(set(modules) ^ actual)}')
     replay = Path('../GHS25/Replay.lean')
     if not replay.is_file():
         raise FileNotFoundError('Run from Lean/FrodoSecurity with the sibling GHS25 package present.')
@@ -59,6 +62,10 @@ def verify():
         for items in checks:
             if set(re.split(r',\s*',items.strip())) - {'Classical.choice','propext','Quot.sound'}:
                 raise RuntimeError(items)
+        policies = root.parent / 'Tests' / 'claims'
+        for name in ('classical', 'multitarget'):
+            run('--run', str(policies.parent / 'ReleaseStatements.lean'),
+                str(root / 'modules.txt'), str(policies / (name + '.txt')))
         run('--run',str(replay),str(root/'modules.txt'))
 
 

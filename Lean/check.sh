@@ -43,6 +43,7 @@ replay() {
 case "$scope" in
   all)
     sh ../FactoredFrodo/check.sh
+    python3 -B ../Tests/replay_regression.py
     lake build
     lake env lean Tests/AuditAllDeclarations.lean
     lake env lean Tests/StatementAudit.lean
@@ -53,7 +54,14 @@ case "$scope" in
     export FRODO_AUDIT_DEPS_OUT="$tmp/dependencies.tsv"
     lake env lean Tests/DeclarationDependencies.lean
     python3 -B Tests/review_dependencies.py "$FRODO_AUDIT_DEPS_OUT" --modules-out "$tmp/modules.txt"
+    lake env lean --run ../Tests/ReleaseStatements.lean "$tmp/modules.txt" ../Tests/claims/frodo.txt
     replay "$tmp/modules.txt"
+    sh ../MultiTarget/check.sh
+    if test "$cache" = yes; then
+      FRODO_RELEASE_CHECK=1 sh ../ExplicitRejection/check.sh --cache
+    else
+      FRODO_RELEASE_CHECK=1 sh ../ExplicitRejection/check.sh
+    fi
     python3 -B Numerics/CheckedNumerics.py
     python3 -B Numerics/FailureBounds.py --python
     ;;

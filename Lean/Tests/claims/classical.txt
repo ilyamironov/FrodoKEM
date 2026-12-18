@@ -1,0 +1,20 @@
+# Every cell in both classical columns. Single-user columns coincide.
+claim Frodo.Security.ClassicalTable.single640
+claim Frodo.Security.ClassicalTable.statistical640
+claim Frodo.Security.ClassicalTable.publicChoice640
+claim Frodo.Security.ClassicalTable.single976
+claim Frodo.Security.ClassicalTable.statistical976
+claim Frodo.Security.ClassicalTable.publicChoice976
+claim Frodo.Security.ClassicalTable.single1344
+claim Frodo.Security.ClassicalTable.statistical1344
+claim Frodo.Security.ClassicalTable.publicChoice1344
+claim Frodo.Security.ClassicalTable.Cell.of_public_selection
+# Real limits, pi and the library's finite indexing/logic machinery.
+review CauSeq.lim Classical.choose
+review Classical.propDecidable Classical.choice
+review Equiv.ofBijective Function.surjInv
+review Equiv.ofInjective Function.invFun
+review Function.leftInverse_invFun Function.invFun
+review Function.leftInverse_surjInv Function.surjInv
+review Real.pi Classical.choose
+review Equiv.ofBijective._proof_1 Function.surjInv

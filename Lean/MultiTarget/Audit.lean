@@ -20,6 +20,8 @@ import PublicEnd
 import EqualJoint
 import StandardDLWE
 import Frodo640Theorems
+import Classical640
+import ClassicalComparison
 open Frodo.Security
 open Frodo.Security.QuantumPuncture.Rewind
 open Frodo.Security.SeedOnly
@@ -71,6 +73,23 @@ open Frodo.Security.SeedOnly
 #print axioms Figure5Matching.cca_column640_tight_bits
 #print axioms MultiTarget640.classicalCCA
 #print axioms MultiTarget640.quantumCCA
+#print axioms MultiTarget640.quantumCCA_dlwe
+#print axioms MultiTarget640.quantumCCA_restricted
+#print axioms MultiTarget640.publicJointSelected
+#print axioms Figure5Matching.weighted_nfDLWE
+#print axioms Figure5Matching.cca_joint_compact
+#print axioms Figure5Matching.cca_joint_compact_cell
+#print axioms Figure5Matching.classicalCCA640_nfDLWE
+#print axioms Figure5Matching.classicalCCA640_bits
+#print axioms Figure5Matching.classicalCCA_nfDLWE
+#print axioms Figure5Matching.classicalCCA_statistical
+#print axioms Figure5Matching.classicalWorst_one
+#print axioms Figure5Matching.weighted_worst
+#print axioms Figure5Matching.Comparison.single_bits
+#print axioms Figure5Matching.Comparison.statistical_bits
+#print axioms Figure5Matching.Comparison.selected_bits
+#check Figure5Matching.classicalCCA640_bits
+#check MultiTarget640.quantumCCA_dlwe
 #check MultiTarget640.classicalCCA
 #check MultiTarget640.quantumCCA
 #print axioms GHS25.Selector.Shift.Frodo.jointGap_eq_columnGap

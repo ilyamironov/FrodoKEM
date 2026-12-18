@@ -70,6 +70,7 @@ This directory is a standalone Lake project pinned to Lean and Mathlib 4.36.0. W
 Omit `--cache` to skip the optional Mathlib cache download. [`check.sh`](check.sh) builds [`FO`](FO.lean) with warnings treated as errors, then runs two checks.
 
 - [`Audit.lean`](Audit.lean) prints the main statements and checks the transitive axiom dependencies of every project theorem against `propext`, `Classical.choice`, and `Quot.sound`.
+- In the full checkout, [the shared checks](../Tests/claims/explicit.txt) audit the named reductions (`FO.security`, `FO.Adaptive.security`, `FO.main_bound` and `FO.Poly.polynomial_security`) and inspect transitive axiom dependencies before replay. A standalone copy without the sibling audit directory retains its own checks.
 - [`Replay.lean`](Replay.lean) replays the safe, total declarations in a fresh kernel environment containing only the external imports. It rejects project axioms, direct uses of `sorryAx`, and missing key theorems. It skips compiler-generated unsafe or partial helpers and checks every theorem.
 
 ## Relation to the papers

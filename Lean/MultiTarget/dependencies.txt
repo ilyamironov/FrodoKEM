@@ -58,4 +58,7 @@ Selector.FigureTransfer
 Selector.DuplicateKeys
 Selector.CertProof
 Selector.ClassicalTransfer
+Selector.GaussianCCA
+Selector.GaussianGenerator
+Selector.DuplicateJoint
 Selector.SeedPrefix

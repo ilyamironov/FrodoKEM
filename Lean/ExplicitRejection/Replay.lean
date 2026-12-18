@@ -10,8 +10,8 @@ open Lean
 
 private def keyTheorems : List Name :=
   [`FO.Poly.polynomial_security, `FO.Poly.polynomial_family, `FO.Poly.hardware_iso,
-   `FO.Poly.online_correct, `FO.Poly.execution_time, `FO.Adaptive.bitstring_security,
-   `FO.bitstring_security, `FO.main_bound, `FO.explicit_from_implicit]
+   `FO.Poly.online_correct, `FO.Poly.execution_time, `FO.Adaptive.security,
+   `FO.Adaptive.compiler_budget, `FO.main_bound, `FO.security, `FO.reduce_cost]
 
 private def readProjectModule (n : Name) : IO ModuleData := do
   let file ← findOLean n
