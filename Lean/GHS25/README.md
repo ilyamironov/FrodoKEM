@@ -10,6 +10,10 @@ For a public key $pk$, the sender samples a message $m$ and salt $s$ independent
 
 With $n_u$ users and $n_c$ challenges per user, there are $N=n_u n_c$ challenge slots. Let $P$ bound the **multi-target PKE** win bias $|\Pr[\mathrm{win}]-1/2|$ for the tests in a given row of the summary. One hidden bit governs every slot. Only $(1,1)$ is single-target. Each test must be priced at its own running time, including the simulation.
 
+**Reading page 1.** A cell $x$ means an additive loss of approximately $2^{-x}$ in absolute win bias. The [display function](Correctness/comparison.py) rounds the exponent to the nearest hundredth. A dash means the additive term alone reaches $1/2$. For a complete bound, include the row's PKE term, any selection charge and the indicated collision term. For example, the Frodo-976 one-pass row at $(2^{32},2^{64})$ gives approximately $2^{-44.93}$ before adding $4rP$ and half the public-key collision probability, with $r=3\cdot 2^{64}$. This is a comparison of reduction losses. It supplies no concrete running-time bound for the PKE test.
+
+The [FrodoKEM comparison](../MultiTarget/README.md) uses twice the absolute win bias, whose maximum is $1$. Doubling a loss subtracts one from its exponent. The games also use different key derivations, rejection rules and oracle budgets, so converting units alone does not make their rows interchangeable.
+
 | GHS25 result | What Lean establishes |
 | --- | --- |
 | [Theorem 5](../FrodoSecurity/SecurityProofs/Quantum/GHS5/Theorem5.lean) · Quantum decapsulation | The printed disturbance term holds when the number of salts is at least $\binom{N}{2}$. The per-user bound charges half the public-key collision probability. The finder can use $N$ additional calls to $G$. A [direct failure estimate](../FrodoSecurity/SecurityProofs/Quantum/GHS5/Failure.lean) avoids applying Theorem 11 to this finder. |
@@ -70,9 +74,18 @@ From the repository root with Lean 4.36.0 and Python 3.11 or later, run
 sh Lean/GHS25/check.sh --cache
 ~~~
 
-This builds both proof families, checks the module inventory, replays the two sets of kernel declarations and runs the numerical tests. Omit `--cache` when the required Mathlib modules are present. Use [check-selector.sh](check-selector.sh) for selection alone or [the complete build](../BUILD.md) for all three packages.
+This builds both proof families, checks the module inventory, replays the two sets of kernel declarations and runs the numerical tests. Omit `--cache` when the required Mathlib modules are present. Use [check-selector.sh](check-selector.sh) for selection alone or [the complete build](../BUILD.md) for the full checkout.
 
-To rebuild the summary, use XeLaTeX with Latin Modern and IBM Plex Sans. The vector chart is included. The PDF check also needs Poppler's `pdftotext`, PyMuPDF and pypdf.
+To check the published comparison independently of Lean, run the following commands from the repository root with Python assertions enabled. The first needs only the standard library. The separate PDF check needs Poppler's `pdftotext`, PyMuPDF and pypdf.
+
+~~~sh
+python3 -B Lean/GHS25/check_tables.py
+python3 -B Lean/GHS25/check_pdf.py
+~~~
+
+[check_tables.py](check_tables.py) recomputes the 99 entries and checks the table in [Transform.tex](Transform.tex), including the row labels, symbolic PKE terms, cases and dashes. [check_pdf.py](check_pdf.py) also compares the rendered table, checks navigation and checks 12 markers and their labels in the page 6 chart. These checks detect changes to the displayed results. They do not certify the derivation of the formulas or establish the DLWE hypothesis. The [unit tests](test_example.py) change individual entries, multipliers and headings to confirm that the checker rejects them.
+
+To rebuild the summary, use XeLaTeX with Latin Modern and IBM Plex Sans. The vector chart is included.
 
 ~~~sh
 cd Lean/GHS25
@@ -81,4 +94,4 @@ xelatex -no-shell-escape -halt-on-error GHS25.tex
 python3 -B check_pdf.py
 ~~~
 
-[check_tables.py](check_tables.py) recomputes all 99 table entries. [draw_plot.py](draw_plot.py) regenerates the chart with ReportLab. Set `PLEX_FONT_DIR` to the directory containing the regular and bold IBM Plex Sans fonts to match the supplied chart. The [parameter calculator](example.py) supports fresh and shared expansion. Run `python3 -B example.py --help` for the query budgets.
+[draw_plot.py](draw_plot.py) regenerates the chart with ReportLab. Set `PLEX_FONT_DIR` to the directory containing the regular and bold IBM Plex Sans fonts to match the supplied chart. The [parameter calculator](example.py) supports fresh and shared expansion. Run `python3 -B example.py --help` for the query budgets.

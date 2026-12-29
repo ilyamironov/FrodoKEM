@@ -1,4 +1,4 @@
-"""Reproduce the master tables with Python 3.11+ and no third-party packages.
+"""Compare the page-one TeX table to the calculations using Python 3.11+.
 
 The table entries are -log2 of additive win-bias losses. A dash means a
 loss of at least 1/2. The PKE terms and other LWE gaps remain symbolic.
@@ -6,12 +6,16 @@ Run Correctness/check.py separately to recompute the integer certificates.
 """
 from decimal import Decimal as D, localcontext
 from math import comb
+from pathlib import Path
 
 from classical import classical, ex, explicit
 from Correctness.comparison import CASES, PROFILES, display, losses
 from Correctness.correctness import DATA, USERS
 from Correctness.selector import PARAMS, WIDE_CAP
 from example import FAIL, TOTAL, terms
+
+if not __debug__:
+    raise SystemExit("GHS25 checks require Python assertions. Remove -O and unset PYTHONOPTIMIZE.")
 
 W = 2**64
 PAGE_ONE = {
@@ -27,6 +31,50 @@ PAGE_ONE = {
     "QROM selected amp":    "- - -   53.41 53.41 53.41  117.33 117.33 117.21",
     "ROM explicit":         "62.68 62.68 62.68  126.67 126.67 126.67  187.06 187.06 185.77",
 }
+
+# Arithmetic keys are distinct from the printed labels. Keep the publication
+# order and the symbolic PKE terms explicit, including rows with equal losses.
+LAYOUT = (
+    ("ROM printed 1+3", "Classical", "Printed 1+3", "2P"),
+    ("ROM printed 7+8", "", "Printed 7+8", "4P"),
+    ("ROM direct", "", "Lean direct", "2P"),
+    ("ROM selected", "", "Event + select", "P"),
+    ("ROM explicit", "", "Explicit + select", "P"),
+    ("QROM printed 5+6+11", "Quantum", "Printed 5+6+11", r"4\sqrt{rP}"),
+    ("QROM repriced finder", "", "Add $N$ calls", r"4\sqrt{rP}"),
+    ("QROM one pass", "", "Lean one pass", "4rP"),
+    ("QROM amplified", "", "Lean amplified", "4P"),
+    ("QROM selected once", "", "1 pass + select", "4rP"),
+    ("QROM selected amp", "", "Amp. + select", "4P"),
+)
+SOURCE = Path(__file__).with_name("Transform.tex")
+
+
+def check_tex(source):
+    """Check the literal table in Transform.tex, without executing any TeX."""
+    lines = [line.strip() for line in source.splitlines() if line.strip()]
+    for declaration in (
+        r"\newcommand{\vac}{\multicolumn{1}{c}{\textcolor{ink}{\textsf{\textbf{---}}}}}",
+        r"\newcommand{\casesthree}{$(1,1)$&$(1,2^{64})$&$(2^{32},2^{64})$}",
+    ):
+        assert lines.count(declaration) == 1, f"Unexpected table macro: {declaration}"
+    header = (r"\hh{Model}&\hh{Bound}&\hh{PKE}&\multicolumn{3}{c}{\hh{Frodo-640}}"
+              r"&\multicolumn{3}{c}{\hh{Frodo-976}}&\multicolumn{3}{c}{\hh{Frodo-1344}}\\")
+    assert lines.count(header) == 1, "Missing or changed profile headings"
+    start = lines.index(header)
+    end = lines.index(r"\bottomrule", start)
+    rows = [s for s in lines[start + 1:end] if s != r"\midrule" and not s.startswith(r"\cmidrule")]
+    assert rows[0] == r"&&\hh{term}&\casesthree&\casesthree&\casesthree\\", "Changed cases"
+    assert len(rows) == len(LAYOUT) + 1 and len(LAYOUT) == len(PAGE_ONE) == 11
+    assert {spec[0] for spec in LAYOUT} == set(PAGE_ONE)
+    for line, (key, model, title, pke) in zip(rows[1:], LAYOUT, strict=True):
+        if key == "ROM explicit":
+            title = r"\jump{explicit}{" + title + "}"
+        if "printed" not in key and key != "QROM repriced finder":
+            title = r"\verifiedrow{" + title + "}"
+        cells = [r"\vac" if v == "-" else v for v in PAGE_ONE[key].split()]
+        expected = "&".join([model, title, "$" + pke + "$", *cells]) + r"\\"
+        assert line == expected, f"Transform.tex, {key}\nExpected {expected}\nFound    {line}"
 
 
 def rate(n):
@@ -77,14 +125,19 @@ def show(x):
 
 def check():
     assert CASES == ((1, 1), (1, W), (2**32, W)) and USERS == 2**32
+    assert tuple(PROFILES) == (640, 976, 1344) and W == 2**64
     assert WIDE_CAP == USERS*W + 3*W
     columns = [page_one(n, u, c) for n in PROFILES for u, c in CASES]
-    print("Page 1, before selector gap. Each profile uses (1,1), (1,2^64), (2^32,2^64).")
+    print("Page 1. Approximate −log2 of additive win-bias losses, rounded to nearest 0.01.")
+    print("A dash means loss ≥ 1/2. Add the PKE term and applicable selector and collision terms.")
+    print("Each profile uses (1,1), (1,2^64), (2^32,2^64).")
     print(" " * 23 + "".join(f"{n:^24}" for n in PROFILES))
     for name, expected in PAGE_ONE.items():
         row = [show(col[name]) for col in columns]
         assert row == expected.split(), (name, row)
         print(f"{name:<23}" + "".join(f"{x:>8}" for x in row))
+    check_tex(SOURCE.read_text(encoding="utf-8"))
+    print("Transform.tex agrees on all 99 entries, row labels, PKE terms and column headings.")
 
     print("\nu=2^32, c=w=2^64. First two numbers are log2 of selector coefficients.")
     print("Final three are additive exponents with e_sel <= 2^-33.")

@@ -1,30 +1,23 @@
 FrodoKEM: Learning with Errors Key Encapsulation
 ================================================
 
-This C library implements **FrodoKEM**, an IND-CCA secure key encapsulation (KEM) protocol based on the well-studied Learning with Errors (LWE) problem [1,3], which in turn has close connections to conjectured-hard problems on generic,
-"algebraically unstructured" lattices.  This package also includes Python reference implementations. **FrodoKEM** is conjectured to be secure against quantum computer attacks.
+This research fork contains the C and Python implementations of FrodoKEM, a key encapsulation mechanism based on Learning with Errors (LWE) [1,3], and Lean formalizations of selected algorithms and security reductions.
 
-**FrodoKEM** consists of two main variants:
+**[What the proofs cover and how to check them](Lean/VERIFICATION.md)** · [Build instructions](Lean/BUILD.md) · [Multi-target paper](Lean/MultiTarget/FrodoKEM-CCA-CPA-theorems.pdf)
 
-* A *standard* variant (simply called **FrodoKEM**) that does not impose any restriction on the reuse of key pairs (i.e., it is suitable for applications in which a large number of ciphertexts may be encrypted to a single public key), and
-* An *ephemeral* variant (called **eFrodoKEM**) that is suitable for applications in which not many ciphertexts are encrypted to a single public-key.
+The [multi-target reductions](Lean/MultiTarget/README.md) bound chosen-ciphertext advantage for **standard salted FrodoKEM** in ideal oracle models. A complete bound needs a chosen-plaintext advantage for the specific FrodoPKE test at its simulation cost. The tables report the additive loss. At the paper's budget of $2^{64}$ attempted decapsulations both quantum bounds for FrodoKEM-640 are vacuous.
 
-In contrast to **eFrodoKEM**, standard **FrodoKEM** uses an enlarged seed for generating the seed for sampling the secret and error matrices, and includes an additional salt in one of the hashing computations in encapsulation and decapsulation.
-These countermeasures safeguard standard **FrodoKEM** against some multi-ciphertext attacks. Refer to [3] for more details on these two variants.
+The [byte-level proofs](Lean/FactoredFrodo/README.md) concern callers extracted from a [patched scalar snapshot](Lean/FactoredFrodo/CRef_to_Lean/SOURCE.md). The C sources in this checkout differ from that snapshot. The proofs give no guarantee about timing, side channels or compiled binaries.
 
-Concretely, this library includes the following KEM schemes using AES128 for the generation of the public matrix "A":
+## Variants
 
-* FrodoKEM-640-AES and eFrodoKEM-640-AES:   matching the post-quantum security of AES128.
-* FrodoKEM-976-AES and eFrodoKEM-976-AES:   matching the post-quantum security of AES192.
-* FrodoKEM-1344-AES and eFrodoKEM-1344-AES: matching the post-quantum security of AES256.
+Standard FrodoKEM uses a longer sampling seed and a public salt to support many ciphertexts per key. The ephemeral variant, eFrodoKEM, is intended for limited key reuse [3]. Both have AES128 and SHAKE128 variants for generating the public matrix. The AES comparisons below are design targets.
 
-And the following KEM schemes using SHAKE128 for the generation of the public matrix "A":
-
-* FrodoKEM-640-SHAKE and eFrodoKEM-640-SHAKE:   matching the post-quantum security of AES128.
-* FrodoKEM-976-SHAKE and eFrodoKEM-976-SHAKE:   matching the post-quantum security of AES192.
-* FrodoKEM-1344-SHAKE and eFrodoKEM-1344-SHAKE: matching the post-quantum security of AES256.
-
-The label "eFrodoKEM" corresponds to the ephemeral variants.
+| Dimension | Parameter sets | Security target |
+| --- | --- | --- |
+| 640 | FrodoKEM-640 and eFrodoKEM-640 | AES-128 |
+| 976 | FrodoKEM-976 and eFrodoKEM-976 | AES-192 |
+| 1344 | FrodoKEM-1344 and eFrodoKEM-1344 | AES-256 |
 
 The library was developed by the [FrodoKEM team](https://frodokem.org/#team) and [Microsoft Research](http://research.microsoft.com/) for experimentation purposes.
 

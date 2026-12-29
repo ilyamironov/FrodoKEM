@@ -14,6 +14,7 @@ for arg do
     *) echo "Usage: sh Lean/check.sh [--cache] [--ghs25 | --selector-only]" >&2; exit 2 ;;
   esac
 done
+python3 -B -c 'import sys; sys.exit(0 if __debug__ else "Unset PYTHONOPTIMIZE to run the release checks.")'
 version=$(lean --version)
 printf '%s\n' "$version"
 case "$version" in
@@ -26,8 +27,8 @@ if test "$cache" = yes; then
     set -f
     if test "$scope" = all; then
       # Include the lattice, classical and Figure 5 imports outside GHS25.
-      deps=$(find . ../VCVioCore ../FactoredFrodo -name .lake -prune -o -name '*.lean' \
-        -exec sed -nE 's/^(public |meta )*import +(Mathlib\.[A-Za-z0-9_.]+).*/\2/p' {} + | LC_ALL=C sort -u)
+      deps=$(find . ../VCVioCore ../FactoredFrodo ../MultiTarget/lean -name .lake -prune -o -name '*.lean' \
+        -exec sed -nE 's/^(public |meta )*import +((Mathlib|Batteries)\.[A-Za-z0-9_.]+).*/\2/p' {} + | LC_ALL=C sort -u)
     else
       deps=$(LC_ALL=C sort -u ../GHS25/mathlib-modules.txt ../GHS25/selector-mathlib.txt)
     fi

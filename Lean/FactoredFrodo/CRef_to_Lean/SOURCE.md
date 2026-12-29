@@ -2,6 +2,12 @@
 
 The target is the scalar `_REFERENCE_` build of [microsoft/PQCrypto-LWEKE, commit e1edeb3af1fae0d5727683bd2f5465280ec2437a](https://github.com/microsoft/PQCrypto-LWEKE/commit/e1edeb3af1fae0d5727683bd2f5465280ec2437a), plus the [portability patch](FrodoKEM-portability.patch). The patched C tree, its MIT license, the reversible patch and both SHA-256 inventories are included here. The patch changes nine of the 48 files; its SHA-256 is `d54f315048fee3c189dd705cee5af1d020cfe599115f86e96cf91fbe77453a30`. [PORTABILITY.md](PORTABILITY.md) explains the individual changes.
 
+## Compare the checkout
+
+From `Lean/FactoredFrodo`, run `python3 -B CRef_to_Lean/check-source.py`. This verifies the snapshot and compares the SHA-256 of every path in [reference.sha256](reference.sha256) with the corresponding file at the repository root. A changed or missing file **in the snapshot** fails verification. Differences **in the checkout** are reported separately, so the snapshot can still be checked after upstream changes.
+
+For a check that must fail on any differing or missing checkout path, use `python3 -B CRef_to_Lean/check-source.py --require-match`. Supply `--checkout DIR` to compare a different source tree. The strict check fails on commit [`c26753e`](https://github.com/ilyamironov/FrodoKEM/tree/c26753ef09ba63b00f37a4351ea18174f55ab891), where 19 C source or header files and two Makefiles differ. A difference alone says nothing about output behavior. A match establishes byte identity only at the listed paths. Extra files, compiler flags, linked code and hardware behavior remain outside that comparison.
+
 ## Reproduce the source-to-model check
 
 Run from the **top of the Lean package**, with Python 3, pycparser, Git, and a C preprocessor (`cc`, or set `CC`):
@@ -12,19 +18,23 @@ python3 CRef_to_Lean/caller-heap/extract.py
 python3 CRef_to_Lean/api-c/wrapper.py
 ```
 
-The first command verifies the shipped tree, reverses the patch in a temporary directory, checks every reconstructed upstream byte against its manifest, and reapplies the patch. The pinned revision supplies the upstream provenance. The second preprocesses all twelve translation-unit configurations and reflects the three C caller bodies into byte-object instructions. Key generation and encapsulation each have success and entropy-failure paths; decapsulation has one caller path whose helper operations implement selection. The script compares the full generated text for these 60 paths against [CallerHeapPrograms.lean](CallerHeapPrograms.lean). The third command compares all six ephemeral combined-entry-point wrappers against [WrapperCode.lean](WrapperCode.lean). Neither extraction command writes Lean source unless passed `--write`.
+The first command verifies the patched snapshot, reverses the patch in a temporary directory, checks every reconstructed upstream byte against its manifest, and reapplies the patch. It then reports checkout differences. The second preprocesses all twelve translation-unit configurations and reflects the three C caller bodies into byte-object instructions. Key generation and encapsulation each have success and entropy-failure paths. Decapsulation has one caller path whose helper operations implement selection. The script compares the full generated text for these 60 paths against [CallerHeapPrograms.lean](CallerHeapPrograms.lean). The third command compares all six ephemeral combined-entry-point wrappers against [WrapperCode.lean](WrapperCode.lean). Neither extraction command writes Lean source unless passed `--write`.
 
 All 48 reconstructed files match the Git blob IDs at the pinned upstream commit. To repeat that independent comparison, copy `reference/` to a temporary directory, run `git apply --reverse` there with the bundled patch, and compare the Git blob IDs of the reconstructed files to that commit.
 
 ## Run the compiled scalar C against test vectors
 
-On x86-64 Linux with GCC, run this from the top of the Lean package:
+On x86-64 Linux with GCC, run the following command from `Lean/FactoredFrodo`.
 
 ```sh
-python3 CRef_to_Lean/kat/compare.py --all --cc gcc --check-alignment
+python3 -B CRef_to_Lean/kat/compare.py --all --cc gcc --check-alignment --compare-checkout
 ```
 
-This compiles the patched source with its bundled AES and SHAKE, then tests the first upstream known-answer record for each of the twelve profiles with both aligned and odd-address buffers. It checks the public and secret keys, ciphertext, and shared secret against recorded upstream digests. It also checks valid decapsulation, the shared secret returned for a modified ciphertext, and error status when either entropy draw fails. For level 640 it toggles the redundant high bit of every stored secret coefficient and checks that valid decapsulation is unchanged. These native tests are finite regression checks; the Lean refinement theorems quantify over all fixed-length inputs.
+The harness builds two separate `_REFERENCE_` libraries per profile with the same compiler flags. The `[snapshot]` build uses `reference/`. The `[checkout]` build uses the repository root. Each uses its own scalar AES and SHAKE sources and the same [deterministic entropy stub](kat/tape.c). Omit `--compare-checkout` to test only the snapshot.
+
+Each build runs the first known-answer record for each of the twelve profiles with both aligned and odd-address buffers. The harness checks the public and secret keys, ciphertext and shared secret against recorded upstream digests. It checks valid decapsulation, the shared secret returned for a modified ciphertext, and error status and draw lengths when either entropy draw fails. For level 640 it toggles the redundant high bit of every stored secret coefficient and checks that valid decapsulation is unchanged.
+
+The harness compares the recorded output bytes across builds and alignments, including the two decapsulation results. Agreement is finite regression evidence for those inputs. It does not establish equivalence for other inputs, optimized builds, the system entropy source or timing behavior. The Lean refinement remains about the extracted callers from the snapshot.
 
 The [vector manifest](kat/count0.json) includes the upstream response paths, seeds, deterministic entropy draws, and expected SHA-256 digests. With a full checkout of the pinned upstream commit, run `python3 CRef_to_Lean/kat/extract.py /path/to/PQCrypto-LWEKE` and compare its output with the manifest to check its provenance independently.
 

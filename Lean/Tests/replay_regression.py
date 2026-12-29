@@ -22,6 +22,9 @@ class AuditTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.env = {**os.environ, 'LEAN_PATH': str(self.root)}
+        # The fixture cwd is outside the checkout. Give elan the same pin here.
+        toolchain = (HERE.parent / 'FrodoSecurity' / 'lean-toolchain').read_text().strip()
+        self.env.setdefault('ELAN_TOOLCHAIN', toolchain)
         self.modules = self.root / 'modules.txt'
         self.modules.write_text('Probe\n', encoding='utf-8')
         self.policy = self.root / 'claims.txt'

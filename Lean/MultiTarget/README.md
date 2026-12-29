@@ -2,6 +2,8 @@
 
 The [paper](FrodoKEM-CCA-CPA-theorems.pdf) bounds the chosen-ciphertext advantage against salted FrodoKEM with implicit rejection. It uses the notation of [FrodoKEM, Tables 1–3](https://doi.org/10.62056/ayivom2hd). The [LaTeX source](FrodoKEM-CCA-CPA-theorems.tex) is self-contained. The [proof notes](PublicOracles.md) give additional derivations. The [one-shift proof guide](one_shift/README.md) covers Section 5 and Appendix A. The [CSV](FrodoKEM-bounds.csv) lists the query counts, failure inputs and additive loss for each comparison.
 
+**How to read a result.** The paper uses twice the absolute win bias, at most $1$. Table 4 reports $x$ such that the additive loss is at most $2^{-x}$. The rest of the bound is $\lambda$ times the advantage of the particular multi-target FrodoPKE test. For a [worked example and the limits of the resource accounting](../VERIFICATION.md#what-would-make-the-bound-useful), see the review guide.
+
 ## Formal verification
 
 The full reductions keep the loss terms separate. Lean also checks the arithmetic used to collect those terms in (5) and (6). The [written derivation](PublicOracles.md#from-the-full-reductions-to-2-and-3) identifies the inputs to the arithmetic lemmas. In particular, the substitution of the sharper one-pass estimate through the intermediate game comparisons is a written proof. No single Lean theorem states the entire compact reduction (6).
@@ -10,7 +12,7 @@ The full reductions keep the loss terms separate. Lean also checks the arithmeti
 | --- | --- |
 | Section 2, construction and games | [Profile.lean](../FrodoSecurity/SecurityProofs/Figure5/Profile.lean) connects key generation, encapsulation and decapsulation to the byte algorithms. [Games.lean](../FrodoSecurity/SecurityProofs/Shared/Games.lean) defines the classical games. [PublicSource.lean](lean/PublicSource.lean) evaluates the quantum adversary at the challenger's table. The paper labels the real CCA branch $b=0$. Reversing the labels in the quantum game leaves the absolute difference unchanged. |
 | Section 2.4, public-key correctness and (3) | [PublicTGame.lean](lean/PublicTGame.lean) permits a choice of user and message. [ExpansionFailure.lean](../FrodoSecurity/SecurityProofs/Figure5/ExpansionFailure.lean) relates the failure event to the noise. [ExpansionLaw.lean](../FrodoSecurity/SecurityProofs/Figure5/ExpansionLaw.lean) bounds its probability. [PublicWorst.lean](lean/PublicWorst.lean) transfers an independent-key maximum to the shared table, allowing repeated key seeds. |
-| Section 3, classical reduction (5) | [cca_shared_weighted](../FrodoSecurity/SecurityProofs/Figure5/WeightCCA.lean) bounds the full loss. [weighted_table](../FrodoSecurity/Selector/FigureIdentity.lean) identifies the normalized visit weights for a positive query budget. The notes treat the zero budget separately. [classical_compact_of_overhead](lean/ReleaseClassical.lean) derives the compact expression from the full overlap terms and the component bounds. |
+| Section 3, classical reduction (5) | [cca_shared_weighted](../FrodoSecurity/SecurityProofs/Figure5/WeightCCA.lean) bounds the full loss. [weighted_table](../FrodoSecurity/Selector/FigureIdentity.lean) identifies the normalized visit weights for a positive query budget. The notes treat the zero budget separately. [classical_compact_of_overhead](lean/ReleaseClassical.lean) derives the compact expression from the full overlap terms and the component bounds. [cca_joint_compact](lean/ClassicalCompact.lean) applies it to the joint game given the visit bound. The [overlap test](../FrodoSecurity/SecurityProofs/Figure5/ResidualCPA.lean) checks repeated challenge inputs and public matches at $G_2$. Queries to $F$ contribute separately. |
 | Section 4, quantum reduction (6) | [publicCCA_joint](lean/PublicJoint.lean) gives both full bounds with the same selector. [PublicSigned.lean](lean/PublicSigned.lean) averages the signed differences before taking absolute values. [ReleasePhase.lean](lean/ReleasePhase.lean) sharpens the phase constant from $2$ to $5/3$. This reduces the one-pass guessing coefficient from $32$ to $80/3$ before the smaller terms are added. |
 | Section 4, constants and range of (6) | [ReleaseChallenges.lean](lean/ReleaseChallenges.lean) bounds the challenge and collision terms. [ReleaseCoefficients.lean](lean/ReleaseCoefficients.lean) checks the two ranges of integer budgets. [quantum_compact](lean/ReleaseQuantum.lean) proves the scalar implication for both modes, including zero queries and the correction when $N>t^2$. Its one-pass hypothesis uses the sharper estimate. |
 | Sections 4–5, expansion queries | [PublicProgram.lean](lean/PublicProgram.lean) counts queries on each path. [PublicXor.lean](lean/PublicXor.lean) allows a superposition over both domains. [PublicPrefixAverage.lean](lean/PublicPrefixAverage.lean) proves that the selector inherits the budget of one forward prefix. |
@@ -22,7 +24,7 @@ The full reductions keep the loss terms separate. Lean also checks the arithmeti
 
 The paper's [one-shift proof](one_shift/README.md) uses the same games and one normal-form challenge column as the earlier frequency argument, but a **different distinguisher**. [ShiftColumn.lean](lean/ShiftColumn.lean) defines the test, [ShiftMoment.lean](lean/ShiftMoment.lean) proves the change of measure, and [ShiftComparison.lean](lean/ShiftComparison.lean) gives the game-level corollaries. They preserve the public-choice inputs 137.35, 198.27 and 250.14 under a gap at most $2^{-33}$ **for that test** and explicit, independently checked numerical premises. The statistical column is unchanged.
 
-`sh check.sh` compiles and replays these proofs, including the soundness of the finite recurrence. It does not evaluate the large recurrence in Lean. Run `python3 -B one_shift/check.py` separately with a C++17 compiler and `python-flint` to check the three sets of numerical inputs. The original frequency theorems and the reproduction instructions for the published tables below remain available.
+`sh check.sh` compiles and replays these proofs, including the soundness of the finite recurrence. It then runs [check-numerics.sh](check-numerics.sh), including the separate C++17 and `python-flint` computation for all three profiles. Executing the recurrence outside Lean leaves its numerical output as a premise of the Lean corollaries.
 
 ### Classical comparisons
 
@@ -37,7 +39,7 @@ The paper's [one-shift proof](one_shift/README.md) uses the same games and one n
 
 ### Quantum 640 at smaller query limits
 
-[MultiTarget640.quantumCCA](lean/Frodo640Theorems.lean) now takes `A : Table p → Parallel.Strategy ...`. It uses the actual public expansion table for the adversary, the CPA tests and `publicChooser`. For $Q=3·2^{32}$ and $q_D=2^{32}$ the Table 4 loss is $2^{-35.53}$. A public selector rate at most $2^{-134}$ gives $2^{-54.99}$ or $2^{-52.58}$. `quantumCCA_dlwe` obtains these conditional bounds with a sampled matrix oracle, counted access to the key table and gap at most $2^{-33}$. **Table 4 uses much larger budgets and still has dashes for 640.**
+[MultiTarget640.quantumCCA](lean/Frodo640Theorems.lean) now takes `A : Table p → Parallel.Strategy ...`. It uses the actual public expansion table for the adversary, the CPA tests and `publicChooser`. For $Q=3·2^{32}$ and $q_D=2^{32}$ a separate, smaller-budget comparison gives a statistical loss bound of $2^{-35.53}$. A public selector rate at most $2^{-134}$ gives $2^{-54.99}$ or $2^{-52.58}$. `quantumCCA_dlwe` obtains these conditional bounds with a sampled matrix oracle, counted access to the key table and gap at most $2^{-33}$. **Table 4 uses much larger budgets and still has dashes for 640.**
 
 Callers of the old theorem can use `quantumCCA_restricted`. It and the older `measuredAdv` results (`end_to_end`, `union_bound`, `selection_end_to_end`, `cca_selFail`, `table4_640`, `statistical_640`, `selected_640`, `selected_dlwe_640`, `selected_weak_640`) do not give the source adversary a T port. Their seeded-column hypothesis does not carry over to the public game.
 
@@ -51,17 +53,22 @@ Callers of the old theorem can use `quantumCCA_restricted`. It and the older `me
 
 ## Reproducing the tables
 
-Run these commands from `Lean/MultiTarget` with Python 3.11 or later. The first command requires `python-flint` and a C++17 compiler. The last uses a C compiler and GMP unless you add `--python`.
+From `Lean/MultiTarget` run the following commands with the [review dependencies](../BUILD.md#check-the-published-evidence-without-lean).
 
-```sh
-python3 -B one_shift/check.py
-python3 -B bounds.py --check --tex
+~~~sh
+sh check-numerics.sh
 python3 -B ../FrodoSecurity/Numerics/FailureBounds.py
-```
+python3 -B -m unittest test_pdf
+python3 -B check_pdf.py
+~~~
 
-[one_shift/check.py](one_shift/check.py) checks the Appendix A calculations for Table 3. [bounds.py](bounds.py) independently reproduces the same printed failure inputs via the earlier frequency argument and checks the statistical bounds, all nine comparison rows and the CSV. Its older equation numbers (2) and (3) correspond to (5) and (6) in this paper. The script compares 18 classical and 36 quantum entries against the full and compact bounds. All agree to the precision shown. At these budgets the increase over the original full bounds is below 0.003 bits. See [numerics.txt](numerics.txt) for the output.
+* [one_shift/check.py](one_shift/check.py) evaluates the Appendix A recurrence for the three computational entries of Table 3. It reads the sampler, profile parameters and target exponents from Lean source. It checks the bounds with exact arithmetic and Arb intervals. The DLWE gap remains a hypothesis.
+* [bounds.py](bounds.py) checks the statistical bounds and the **earlier** frequency calculation. It compares all 54 full and compact losses at table precision, the checked-in CSV, selected Lean literals, and the TeX equations, budgets and tables. The [independent rational calculation](../Tests/classical_crosscheck.py) brackets the 18 classical entries. [numerics.txt](numerics.txt) records the output of `bounds.py --check --tex` and `FailureBounds.py`. The latter uses a C compiler and GMP unless run with `--python`.
+* [check_pdf.py](check_pdf.py) checks the rendered coefficients, header and row labels, entries and dashes in Tables 1, 3 and 4. Table 2 quotes external estimates. These checks do not validate the prose or establish that the external inputs satisfy Lean propositions. [Source](test_bounds.py) and [PDF](test_pdf.py) tests intentionally alter selected claims to check that mismatches are rejected.
 
 ## Replaying Lean
+
+For a smaller review, run `sh check-arithmetic.sh --cache`. It prints the definition of a classical cell, a sample 976 theorem, the quantum coefficients, the expanded expression and the statement of `quantum_compact`. It replays these four [arithmetic modules](check-arithmetic.sh) with their Mathlib imports. In particular, inspect the `full` hypothesis before applying the compact quantum inequality. This command skips the game proofs and numerical programs. Omit `--cache` if the imports are already built.
 
 Use Lean and Mathlib 4.36.0 and Git. Run the check from `Lean/MultiTarget` in a checkout that includes the sibling Lean packages. Lake needs local copies of the pinned dependencies or network access to fetch them. Set `CHECK_JOBS=1` to reduce the number of concurrent verification processes.
 
@@ -75,7 +82,7 @@ sh check.sh
 
 ## Building the paper
 
-Run pdfLaTeX until cross-references and bookmarks stabilize. The 16-page PDF was built with TeX Live 2026 and Latin Modern.
+Run pdfLaTeX until cross-references and bookmarks stabilize. Use a TeX Live installation with Latin Modern, TikZ and St Mary Road symbols. Run `python3 -B check_pdf.py` after rebuilding.
 
 ```sh
 for pass in 1 2 3; do

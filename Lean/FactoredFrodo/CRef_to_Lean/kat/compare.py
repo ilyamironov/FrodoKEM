@@ -1,4 +1,4 @@
-"""Check the patched scalar C public API against upstream count=0 known-answer vectors."""
+"""Check the patched scalar C snapshot and optionally the checkout on count=0 vectors."""
 import argparse
 import ctypes
 import hashlib
@@ -34,13 +34,13 @@ class Buffer:
             raise ValueError("a C call wrote outside a public buffer")
 
 
-def build(profile, compiler, so, sanitize):
+def build(tree, profile, compiler, so, sanitize):
     n, variant, gen = profile.split("-")
     standard = variant == "standard"
-    source = ROOT / "reference" / ("FrodoKEM" if standard else "eFrodoKEM") / "src"
+    source = tree / ("FrodoKEM" if standard else "eFrodoKEM") / "src"
     stem = "frodo" if standard else "efrodo"
     genflag = "AES128" if gen == "aes" else "SHAKE128"
-    common = ROOT / "reference/common"
+    common = tree / "common"
     command = [compiler, "-O3", "-std=gnu11", "-fstrict-aliasing", "-DNIX", "-D_AMD64_",
                "-D_REFERENCE_", f"-D_{genflag}_FOR_A_", "-fPIC", "-shared"]
     if sanitize:
@@ -150,11 +150,22 @@ def main():
     parser.add_argument("--cc", action="append", help="compiler to test (can be repeated)")
     parser.add_argument("--check-alignment", action="store_true",
                         help="also instrument for alignment violations and trap on detection")
+    parser.add_argument("--compare-checkout", action="store_true",
+                        help="also compile scalar sources from the repository root and compare records")
     args = parser.parse_args()
     records = json.loads((ROOT / "kat/count0.json").read_text())
+    if args.all and set(records) != {f"{n}-{variant}-{gen}" for n in (640, 976, 1344)
+                                   for variant in ("standard", "ephemeral")
+                                   for gen in ("aes", "shake")}:
+        parser.error("--all requires all twelve profile records")
     profiles = list(records) if args.all else args.profiles or ["640-standard-shake"]
     if platform.machine() != "x86_64" or platform.system() != "Linux":
         parser.error("this harness selects the x86-64 Linux configuration")
+    trees = [("snapshot", ROOT / "reference")]
+    if args.compare_checkout:
+        trees.append(("checkout", ROOT.parents[2]))
+    print("Native scalar regression with a deterministic entropy tape. "
+          "Results cover only the tested builds and inputs.", flush=True)
     for profile in profiles:
         if profile not in records:
             parser.error(f"unknown profile {profile!r}; available: {', '.join(records)}")
@@ -162,17 +173,25 @@ def main():
             print(f"{profile}: count=0", flush=True)
             directory = Path(td)
             canonical = None
-            for compiler in args.cc or [os.environ.get("CC", "cc")]:
-                so = directory / f"{Path(compiler).name}-reference.so"
-                lib = build(profile, compiler, so, args.check_alignment)
-                for odd in (False, True):
-                    current = c_record(records[profile], profile, lib, odd)
-                    if canonical is None:
-                        canonical = current
-                    elif current != canonical:
-                        raise ValueError("C builds or alignments disagree")
-                print(f"  {compiler} scalar C: aligned and odd addresses, KAT, valid, "
-                      "fallback and RNG failures passed", flush=True)
+            for index, compiler in enumerate(args.cc or [os.environ.get("CC", "cc")]):
+                for label, tree in trees:
+                    print(f"  [{label}] {compiler} scalar C", flush=True)
+                    # A unique library path prevents dlopen from reusing an earlier build.
+                    so = directory / f"{index}-{label}.so"
+                    lib = build(tree, profile, compiler, so, args.check_alignment)
+                    for odd in (False, True):
+                        current = c_record(records[profile], profile, lib, odd)
+                        if canonical is None:
+                            canonical = current
+                        elif current != canonical:
+                            fields = [k for k, v in canonical.items() if current.get(k) != v]
+                            raise ValueError(f"{profile} {label} {compiler} {odd=}: "
+                                             f"differs from first snapshot run in {fields}")
+                    print("    aligned and odd addresses, KAT, valid decapsulation, "
+                          "fallback and RNG failures passed", flush=True)
+    if args.compare_checkout:
+        print(f"Snapshot and checkout records agree on {len(profiles)} count=0 cases. "
+              "This finite comparison does not extend Lean's proof to the checkout.")
 
 
 if __name__ == "__main__":

@@ -2,6 +2,8 @@
 
 [Build instructions](BUILD.md) · [FrodoKEM claims](FrodoSecurity/SECURITY-CLAIMS.md) · [GHS25 comparison](GHS25/README.md) · [Selection assumptions](GHS25/SELECTOR.md)
 
+The [review guide](VERIFICATION.md) covers the current loss comparison, numerical premises and C snapshot scope. Historical counts below refer to the revisions indicated.
+
 ## Response to the December 2026 audit
 
 The audit examined commit `b4a1be3`. This revision also applies the statement checks to the subsequent classical Figure 5 and FrodoKEM-640 results. The numbers in the audit describe the earlier tree.

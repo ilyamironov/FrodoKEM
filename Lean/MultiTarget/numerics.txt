@@ -1,8 +1,9 @@
-640 statistical and shifted-moment certificates passed
-976 statistical and shifted-moment certificates passed
-1344 statistical and shifted-moment certificates passed
-Equations (2) and (3) match the full bounds at table precision for 18 classical and 36 quantum entries.
+640 statistical and legacy frequency checks passed
+976 statistical and legacy frequency checks passed
+1344 statistical and legacy frequency checks passed
+Full and compact bounds agree at table precision for 18 classical and 36 quantum entries.
 Phase inequality and integer coefficients checked. At table budgets the increase over the original full bounds is below 0.003 bits.
+Computational inputs use ShiftProfiles.targetBits. Run one_shift/check.py for the separate one-shift premises.
 n,u,c,model,reduction,q_G2,q_F,Q,q_D,q_XOF,L,CPA_multiplier,statistical_loss_bits,DLWE_loss_bits,nf_DLWE_samples,nf_DLWE_advantage_threshold,statistical_PK_FAIL_upper,DLWE_PK_FAIL_upper
 640,1,1,ROM,classical,2^64,2^64,,2^64,1 + 3*2^64,,1,62.41,62.41,unused,unused,2^-138.7,2^-138.7
 640,1,1,QROM,one pass,,,3*2^64,2^64,1 + 3*2^64,,2^67,vacuous,vacuous,unused,unused,2^-138.7,2^-138.7
@@ -31,7 +32,7 @@ n,u,c,model,reduction,q_G2,q_F,Q,q_D,q_XOF,L,CPA_multiplier,statistical_loss_bit
 1344,2^32,2^64,ROM,classical,2^64,2^64,,2^64,2^96 + 3*2^64,,1,163.39,186.05,1344,2^-33,2^-227.399,2^-250.14
 1344,2^32,2^64,QROM,one pass,,,3*2^64,2^64,2^96 + 3*2^64,,2^67,92.22,114.88,1344,2^-33,2^-227.399,2^-250.14
 1344,2^32,2^64,QROM,amplified,,,3*2^64,2^64,2^96 + 3*2^64,12148002000,4,92.22,114.56,1344,2^-33,2^-227.399,2^-250.14
-The failure and main comparison tables agree with the TeX source.
+Selected TeX equations, budgets, multipliers, units, headings and table rows agree.
 640: -log2(64 p_entry) in [138.760, 138.761], 64 p_entry <= 2^(-138.7) = True
 976: -log2(64 p_entry) in [199.602, 199.603], 64 p_entry <= 2^(-199.6) = True
 1344: -log2(64 p_entry) in [252.605, 252.606], 64 p_entry <= 2^(-252.5) = True

@@ -7,7 +7,7 @@ python3 -B Lean/GHS25/Correctness/check.py
 python3 -B Lean/GHS25/check_tables.py
 ```
 
-[check.py](check.py) recomputes the integer certificates and checks the seven comparison rows without public selection. [check_tables.py](../check_tables.py) checks all 99 entries on page 1 of [GHS25.pdf](../GHS25.pdf), including the four selection rows. It reads the certified endpoints and also reports examples with shared expansion.
+[check.py](check.py) recomputes the integer certificates and checks the seven comparison rows without public selection. [check_tables.py](../check_tables.py) checks all 99 entries of the [page 1 source](../Transform.tex), including the four selection rows. It reads the certified endpoints and also reports examples with shared expansion. The [separate PDF check](../README.md#reproduce-the-results) compares the rendered table and chart.
 
 ## Worst-user error
 

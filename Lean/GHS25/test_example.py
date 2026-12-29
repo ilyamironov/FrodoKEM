@@ -6,6 +6,35 @@ from pathlib import Path
 from decimal import Decimal, localcontext
 from Correctness.comparison import CASES, PROFILES, display, losses
 from example import FAIL, TOTAL, bits, budgets, decision_coefficients, terms
+from check_tables import SOURCE, check_tex
+
+
+class SummaryTests(unittest.TestCase):
+    def test_report_mutations(self):
+        source = SOURCE.read_text(encoding="utf-8")
+        check_tex(source)
+        for before, after in (
+            ("61.19&", "61.18&"),
+            ("Lean one pass", "Lean amplified"),
+            (r"$4rP$&\vac", r"$4P$&\vac"),
+            (r"$4\sqrt{rP}$", "$4rP$"),
+            (r"&\vac&", "&0.00&"),
+            (r"\textbf{---}", r"\textbf{0.00}"),
+            (r"\hh{Frodo-976}", r"\hh{Frodo-640}"),
+            ("$(2^{32},2^{64})$", "$(2^{30},2^{64})$"),
+        ):
+            with self.subTest(before=before):
+                self.assertIn(before, source)
+                with self.assertRaises(AssertionError):
+                    check_tex(source.replace(before, after, 1))
+
+    def test_optimized_check_stops(self):
+        for name in ("check_tables.py", "check_pdf.py"):
+            with self.subTest(name=name):
+                run = subprocess.run([sys.executable, "-BO", str(SOURCE.with_name(name))],
+                                     capture_output=True, text=True)
+                self.assertNotEqual(run.returncode, 0)
+                self.assertIn("PYTHONOPTIMIZE", run.stderr)
 
 
 class ExampleTests(unittest.TestCase):

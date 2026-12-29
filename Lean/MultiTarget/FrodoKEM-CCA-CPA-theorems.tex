@@ -174,9 +174,9 @@
 
 \begin{quote}\small
 \noindent\textbf{Abstract.}
-Practical deployments of key encapsulation mechanisms (KEMs) expose large numbers of public keys and ciphertexts simultaneously, making multi-target security—where an adversary interacts with $\nuu$ users and observes up to $\ncc$ challenge ciphertexts per user—essential in addition to standard single-challenge IND-CCA security. Standard FrodoKEM incorporates a $2\ell$-bit public salt and public-key prefix hashing into an implicitly rejecting Fujisaki--Okamoto-style construction, alongside a single shared public noise-expansion oracle $\To$ used across all users during both key generation and encryption.
+We bound the chosen-ciphertext advantage against standard salted FrodoKEM with implicit rejection in the classical and quantum random oracle models. The reductions preserve the number of users and the challenge limit per user. They charge the chosen-plaintext advantage against FrodoPKE with coefficients $1$ classically and either twice the combined transform and decapsulation budget or $4$ in the quantum model. The latter choice requires repeated reversible simulation.
 
-In this work, we prove concrete multi-target $\INDCCA$ security bounds for standard salted FrodoKEM in terms of the $\INDCPA$ security of the underlying FrodoPKE scheme, in both the classical random oracle model (ROM) and the quantum-accessible random oracle model (QROM). Both reductions preserve the number of users $\nuu$ and the challenge limit per user $\ncc$. Rather than charging the statistical worst-user decryption failure rate $\delta(\nuu)$ unconditionally, our reductions express the correctness loss through a multi-user passive correctness experiment ($\CORCPA$) in which a selector chooses a target user and message from public keys alone before fresh encryption randomness is drawn. We then show that, when matrix generation is modeled as a public random oracle, the $\CORCPA$ advantage is bounded via a single distinguisher for normal-form decisional learning with errors ($\NFDLWE$) on one $n$-sample column, combined with an explicit transfer bound accounting for the shared noise oracle $\To$. The distinguisher uses one fixed shift distribution. A real-valued convolution bounds the conditional tail without Fourier inversion. Concrete numerical evaluations for FrodoKEM-640, FrodoKEM-976, and FrodoKEM-1344 at $\nuu = 2^{32}$ and $\ncc = 2^{64}$ show no multi-ciphertext degradation at the reported precision in the ROM and that public-key selection under $\NFDLWE$ recovers roughly $8$--$23$ bits of additive loss relative to the statistical worst-user bound.
+A selector sees the public keys and has access to the shared noise oracle before it chooses a user and message for a fresh encryption. We bound its success statistically and, under an ideal matrix oracle, in terms of one normal-form decisional LWE test. Our tables give additive losses. Bounding the total advantage requires a separate bound for each FrodoPKE distinguisher with access to the full noise table. At $2^{64}$ attempted decapsulations, both quantum bounds for FrodoKEM-640 are vacuous.
 
 \vspace{6pt}
 \noindent\textbf{Keywords:} FrodoKEM $\cdot$ Fujisaki--Okamoto transform $\cdot$ multi-target security $\cdot$ random oracle model (ROM) $\cdot$ quantum random oracle model (QROM) $\cdot$ decryption failure $\cdot$ learning with errors (LWE)
@@ -185,24 +185,24 @@ In this work, we prove concrete multi-target $\INDCCA$ security bounds for stand
 \section{Introduction}
 \label{sec:intro}
 
-Key encapsulation mechanisms (KEMs) deployed in Internet protocols such as TLS operate at scale: many servers hold long-lived public keys, and each server may establish millions or billions of sessions over the lifetime of a key pair. While standard $\mathsf{IND\text{-}CCA}$ security considers a single public key and a single challenge ciphertext, real-world deployments call for \emph{multi-target} security, parameterized by the number of users $\nuu$ and the maximum number of challenge ciphertexts per user $\ncc$, giving $N = \nuu \ncc$ total challenge slots.
+Consider a key encapsulation mechanism (KEM) with $\nuu$ users and at most $\ncc$ challenge ciphertexts per user. An adversary can distribute its queries across users after seeing their public keys. We ask how its chosen-ciphertext advantage ($\INDCCA$) depends on the chosen-plaintext advantage ($\INDCPA$) against the underlying public-key encryption scheme ($\PKE$) with the same $N=\nuu\ncc$ challenge slots.
 
-Most post-quantum KEMs obtain chosen-ciphertext security by applying a variant of the Fujisaki--Okamoto ($\FO$) transform~\cite{FO99,FO13,HHK17} to a weakly secure public key encryption ($\PKE$) scheme. In the single-challenge setting, the $\FO$ transform incurs only a small security loss. In the multi-target setting, however, generic collision-finding attacks identified against unsalted $\FO$-based KEMs with $128$-bit message spaces—notably FrodoKEM-640~\cite{NIS21,Ber22}—show that deterministic derandomization allows an adversary who collects $\ncc$ challenge ciphertexts to mount a birthday-style attack against the message space, losing roughly $\log_2 \ncc$ bits of security. To mitigate these attacks without inflating the underlying LWE message dimensions, the revised FrodoKEM specification~\cite{ABD+23a,GLN+25} introduced a uniformly random public salt during encapsulation together with public-key digest (prefix) hashing.
+Standard salted FrodoKEM~\cite{ABD+23a,GLN+25} uses a variant of the Fujisaki--Okamoto ($\FO$) transform~\cite{FO99,FO13,HHK17}. Its public salt addresses the collision problem that arises across many encapsulations~\cite{NIS21,Ber22}. We study Algorithms~8--10 and Fig.~5 of~\cite{GLN+25}. The ephemeral variant is outside our scope.
 
-Glabush, H\"ovelmanns, and Stebila~\cite{GHS26} formally analyzed a generic salted Fujisaki--Okamoto ($\SFO$) transform in both the classical random oracle model (ROM) and the quantum-accessible random oracle model (QROM), showing that salting restores tight $\INDCCA$-to-$\INDCPA$ reductions in the ROM and substantially improves QROM bounds. Nevertheless, applying a generic $\SFO$ theorem directly to \emph{standard salted FrodoKEM}~\cite{GLN+25} leaves three concrete issues unresolved:
+Glabush, H\"ovelmanns, and Stebila~\cite{GHS26} analyze a generic salted transform ($\SFO$) in the classical random oracle model (ROM) and the quantum random oracle model (QROM). Three features matter for the reduction here.
 \begin{enumerate}
-  \item \textbf{Scheme-specific hash structure and shared noise expansion.} Standard FrodoKEM does not instantiate generic $\SFO^{\not\perp}$ verbatim. It hashes a public-key digest $\pkh = \Go(\pk)$, jointly derives the encryption seed and a pre-key via $(r,k) = \Gt(\pkh \| \mu \| \salt)$, derives the session key from the ciphertext and either $k$ or a fallback secret $s$ via $\Fo$, and expands \emph{all} key-generation and encryption noise across all users from a single shared public extendable-output function $\To$, domain-separated only by a leading byte prefix. Because a $\PKE$ challenger already relies on $\To$ when generating public keys and challenge ciphertexts, any reduction must account carefully for shared access to $\To$.
-  \item \textbf{Multi-user decryption failure degradation.} In lattice-based schemes, the expected worst-user decryption failure probability $\delta(\nuu) = \E[\max_{i \in [\nuu]} \delta_i]$ grows with $\nuu$. At $\nuu = 2^{32}$, even a tight analysis of $\delta(\nuu)$ loses $20$--$25$ bits compared to the single-user failure probability $\delta(1)$ across FrodoKEM-640, FrodoKEM-976, and FrodoKEM-1344. Yet an adversary in a security game only sees public keys, not secret keys, and cannot directly identify which user has the largest error rate.
-  \item \textbf{Tightness in the QROM.} Generic one-way-to-hiding (OWtH) bounds in the QROM incur a square-root loss in the $\INDCPA$ advantage~\cite{GHS26}. Reversible monitoring with optional amplitude amplification yields bounds that are \emph{linear} in the $\INDCPA$ advantage while keeping the decryption-failure selection separate from amplification.
+  \item \textbf{Shared oracles.} FrodoKEM hashes a digest of the public key into the input that determines the encryption seed and pre-key. A single public oracle $\To$ expands the noise seeds of all users, with distinct prefixes for key generation and encryption. The simulator must use the same $\To$ as the FrodoPKE challenger.
+  \item \textbf{Selection.} The statistical bound $\delta(\nuu)$ upper-bounds the expected maximum failure probability over all users. A second bound accounts for the information available to a selector before it chooses a user and message.
+  \item \textbf{Quantum simulation.} A reversible monitor gives a linear dependence on the CPA advantage. Amplifying the monitor changes both the CPA coefficient and the cost of the distinguisher.
 \end{enumerate}
 
-\paragraph{Our contributions.}
-We give concrete, self-contained multi-target $\INDCCA$ security reductions directly for standard salted FrodoKEM~\cite[Algorithms~8--10 and Fig.~5]{GLN+25} in both the ROM and the QROM. Our main results, summarized in Fig.~\ref{fig:overview}, are as follows:
+\paragraph{Reductions.}
+Figure~\ref{fig:overview} relates the following bounds.
 \begin{itemize}
-  \item \textbf{Tight ROM reduction via public-key failure selection (Sect.~\ref{sec:rom}, Thm.~\ref{thm:rom}).} We prove that any classical $\INDCCA$ adversary against FrodoKEM reduces with factor~$1$ to a single classical $\INDCPA$ adversary against FrodoPKE, preserving both $\nuu$ and $\ncc$. The decryption-failure loss is governed by a multi-user passive correctness experiment, $\CORCPA$ (Def.~\ref{def:corcpa}), in which a selector chooses a target user and message from public information before a fresh encryption seed is drawn.
-  \item \textbf{Two QROM reductions with a common selector (Sect.~\ref{sec:qrom}, Thm.~\ref{thm:qrom}).} Using a reversible simulation monitor, we establish two quantum $\INDCCA$-to-$\INDCPA$ reductions: a \emph{one-pass} reduction with CPA multiplier $\lambda = 2t$ (where $t = Q + \qd$ counts transform and decapsulation queries) and additive coefficient $\kappa = 32$ for $t \ge 2^{26}$, and an \emph{amplitude-amplified} reduction with constant CPA multiplier $\lambda = 4$ and $\kappa = 171$ for $t \ge 2^{26}$ at the cost of up to $2L - 1$ monitor passes (where $L = \max\{1,\lceil\sqrt{2t}\rceil\}$). Both reductions share a single $\CORCPA$ selector whose query budget is \emph{not} multiplied by amplification.
-  \item \textbf{Bounding $\CORCPA$ from normal-form DLWE (Sect.~\ref{sec:dlwe}, Thm.~\ref{thm:dlwe}).} We bound public selection by $\LT + \eta + d(1+2\nuu\AdvDLWE{\Dist})^\gamma$ when $\FrodoGen$ is a public random oracle. The distinguisher $\Dist$ receives one $n$-sample column. It runs the selector once, either with or without an independent shift. A single application of H\"older's inequality gives the reduction. A separate real-valued calculation bounds $\eta$ and $d$ without changing the distinguisher.
-  \item \textbf{Concrete numerical comparison (Sect.~\ref{sec:concrete}).} We evaluate all bounds for FrodoKEM-640, FrodoKEM-976, and FrodoKEM-1344 at $\qd = 2^{64}$ decapsulations and $(\nuu,\ncc) \in \{(1,1),\,(1,2^{64}),\,(2^{32},2^{64})\}$. Under the computational $\NFDLWE$ threshold $\AdvDLWE{\Dist} \le 1/(2\nuu) = 2^{-33}$, public-key selection reduces the $2^{32}$-user fresh failure bound by $19.3$--$22.7$ bits and brings the multi-user additive CCA loss within $0.22$--$2.11$ bits of the single-user bound in both models.
+  \item \textbf{ROM (Thm.~\ref{thm:rom}).} The CPA advantage enters with coefficient~$1$. The passive correctness game $\CORCPA$ (Def.~\ref{def:corcpa}) measures the probability that decryption fails after the selector commits to its choice and the challenger draws a fresh encryption seed.
+  \item \textbf{QROM (Thm.~\ref{thm:qrom}).} Write $t$ for the combined transform and decapsulation budget. The one-pass and amplified distinguishers have CPA coefficients $2t$ and $4$. They share a selector whose query budget covers one forward simulation.
+  \item \textbf{Selection (Thm.~\ref{thm:dlwe}).} With a public random-matrix oracle, the bound on $\CORCPA$ uses a single normal-form decisional learning with errors ($\NFDLWE$) challenge column. The test runs the selector once, with or without an independent shift.
+  \item \textbf{Numerical comparison (Sect.~\ref{sec:concrete}).} For $2^{32}$ users we compare the statistical bound with a conditional bound that assumes an absolute advantage at most $2^{-33}$ for the induced test. Neither calculation supplies the CPA advantage.
 \end{itemize}
 
 \begin{figure}[t]
@@ -224,12 +224,12 @@ We give concrete, self-contained multi-target $\INDCCA$ security reductions dire
   \draw[arr, dashed] (fail.west) -- node[lbl, below, sloped, yshift=-2pt] {$+\,16Q^2\,\Adv^{\CORCPA}$} (qrom.east);
   \draw[arr] (dlwe.north) -- node[lbl, right, xshift=3pt] {Thm.~\ref{thm:dlwe} \&\\Eq.~\eqref{eq:stat}} (fail.south);
 \end{tikzpicture}
-\caption{Summary of the multi-target reductions proved for standard salted FrodoKEM. Solid arrows denote security implications from the underlying $\PKE$ or $\NFDLWE$ assumption; dashed arrows indicate how the public-key failure-selection term enters the classical (Thm.~\ref{thm:rom}) and quantum (Thm.~\ref{thm:qrom}) bounds.}
+\caption{Solid arrows identify the underlying security games. Dashed arrows give the coefficients of the failure term. Equation~\eqref{eq:stat} also bounds this term without a computational assumption.}
 \label{fig:overview}
 \end{figure}
 
 \paragraph{Formal verification scope.}
-Lean~4 checks the classical reduction and its compact form, the full joint quantum reduction, the sharper one-pass phase estimate, and the compact quantum arithmetic. The intermediate substitution of the sharper estimate in Eq.~\eqref{eq:quantum} remains a written argument in \texttt{PublicOracles.md}. Lean also checks the one-shift reduction of Thm.~\ref{thm:dlwe} and the soundness of the finite recurrence in Appendix~\ref{app:one-shift}. The numerical corollaries take explicit bounds on the finite rows and moments as inputs. A separate checker evaluates them. The threshold on the DLWE advantage is a hardness assumption, not an output of these computations.
+Lean~4 checks the classical reduction and its compact form, the full joint quantum reduction, the sharper one-pass phase estimate and the compact quantum arithmetic. The substitution of that estimate through the intermediate games in Eq.~\eqref{eq:quantum} is a written argument in \texttt{PublicOracles.md}. Lean checks the one-shift reduction and the soundness of the finite recurrence in Appendix~\ref{app:one-shift}. External programs evaluate the numerical premises. We give no bound on total running time or memory and make no security claim for compiled code.
 
 \section{Preliminaries and Construction of Salted FrodoKEM}
 \label{sec:prelim}
@@ -399,9 +399,9 @@ where each probability averages over the setup, all key pairs, and all random co
 \label{rem:conventions}
 Three modeling choices in Def.~\ref{def:ind} merit explicit note in relation to~\cite{GHS26,GLN+25}:
 \begin{enumerate}
-  \item \emph{Per-user challenge limit and global bit.} As in~\cite{BBM00,GHS26}, challenge queries are bounded per user (at most $\ncc$ queries to each $\Oracle{Chall}_i$, for at most $N = \nuu \ncc$ total challenges), and a single global challenge bit $b$ governs all users and challenges, which is strictly stronger than sampling an independent bit per user~\cite{HS21}.
+  \item \emph{Challenge interface.} A single bit $b$ governs all challenge queries~\cite{BBM00,GHS26}. Each user has at most $\ncc$ challenges, for a total of at most $N=\nuu\ncc$. The bounds use this convention throughout.
   \item \emph{Factor-of-$2$ normalization.} Following~\cite[Definitions~9--10]{GLN+25}, Eq.~\eqref{eq:advdef} normalizes $\Adv_{\Pi}^{G}$ to $[0,1]$ via the factor of~$2$ (matching the distinguishing-gap normalization used for $\NFDLWE$ in Sect.~\ref{sec:dlwe}), whereas~\cite{GHS26} omits this factor and normalizes indistinguishability advantages to $[0, 1/2]$. Consequently, dividing both sides of our bounds~\eqref{eq:classical} and~\eqref{eq:quantum} by~$2$ converts them directly to the $[0,1/2]$ convention of~\cite{GHS26}, keeping the CPA multiplier $\lambda$ unchanged and halving the additive loss (shifting each bit-loss entry in Table~\ref{tab:loss} upward by $1$~bit).
-  \item \emph{Full-table access to $\To$ in $\INDCPA$.} Giving the $\INDCPA$ adversary $\B$ the entire expansion table $\To$ is stronger than restricting $\B$ to a bounded number of oracle queries to $\To$. When instantiating $\AdvCPA{\B}$ with a concrete time-bounded computational assumption on FrodoPKE, the cost of simulating $\To$ (or fixing $\To$ to a concrete XOF) must be accounted for in $\B$'s running time.
+  \item \emph{Full-table access to $\To$ in $\INDCPA$.} The CPA distinguisher receives the entire expansion table. A bound for an algorithm limited to a small number of oracle calls need not apply. To use a time-bounded CPA hypothesis one must account for access to this table, the simulation and its storage. Replacing the ideal oracle by a fixed XOF requires a separate argument.
 \end{enumerate}
 \end{remark}
 
@@ -480,7 +480,7 @@ Two collision quantities govern our multi-target bounds in both the ROM and the 
 \section{Multi-Target Security in the Classical ROM}
 \label{sec:rom}
 
-We now establish our tight classical reduction from the multi-target $\INDCCA$ security of standard salted FrodoKEM to the multi-target $\INDCPA$ security of FrodoPKE. Unlike modular two-step proofs that incur a multiplicative factor of~$2$ or~$4$ on the $\INDCPA$ advantage~\cite{DHK+21,GHS26}, our direct reduction achieves a CPA multiplier of~$1$ while routing the entire decryption-failure term through a single $\CORCPA$ selector.
+The classical bound charges one CPA advantage and the success probability of one $\CORCPA$ selector. The CPA coefficient concerns advantage alone.
 
 \begin{theorem}[$\PKE\;\INDCPA \xRightarrow{\mathrm{ROM}} \KEM\;\INDCCA$]
 \label{thm:rom}
@@ -494,24 +494,24 @@ Let $\A$ be a finite adaptive classical $\INDCCA$ adversary against standard sal
 \end{equation}
 \end{theorem}
 
-\paragraph{Overview of the reductions and discussion of the bound.}
-Rather than repeating the full game sequence verified in Lean, we summarize the two constructed algorithms $\B$ and $\Sel$ and explain the origin of each term in Eq.~\eqref{eq:classical}.
+\paragraph{Proof outline.}
+The following two simulations account for the terms in Eq.~\eqref{eq:classical}.
 
 \begin{itemize}
-  \item \textbf{The $\INDCPA$ adversary $\B$.} Given $(h, \FrodoGen, \To, \vecpk)$, the distinguisher $\B$ simulates $\Go, \Gt, \Fo$ internally and uses its left-or-right challenge oracle $\Oracle{Chall}_i(0^\ell, \mu)$ to compare encryptions of the fixed all-zero message $0^\ell$ against encryptions of fresh uniform messages $\mu \sample \Msp$ across all $N = \nuu\ncc$ slots. Throughout the simulation, $\B$ checks whether any two challenges share a $\Gt$ input and whether any public query made by $\A$ matches a challenge input to $\Gt$ or $\Fo$, in either order (explicitly handling the pre-challenge vs.\ post-challenge ordering subtlety highlighted in~\cite[Sect.~E]{GHS26}). Because $\B$ directly tests this overlap event using a single challenge bit, its $\INDCPA$ advantage enters Eq.~\eqref{eq:classical} with coefficient~$1$.
+  \item \textbf{The $\INDCPA$ adversary $\B$.} Given $(h,\FrodoGen,\To,\vecpk)$, $\B$ simulates $\Go,\Gt,\Fo$ and compares encryptions of $0^\ell$ with encryptions of fresh uniform messages $\mu$ using $\Oracle{Chall}_i(0^\ell,\mu)$. It tests whether two challenges share a $\Gt$ input or a public $\Gt$ query matches a challenge input, in either order. Public $\Fo$ queries enter the additive loss separately. The difference in probabilities of this single test contributes one CPA advantage.
   \item \textbf{The $\CORCPA$ selector $\Sel$.} In a separate simulation of $\A$, the selector $\Sel$ samples fresh encryption seeds and uniformly random session keys for all challenges. To answer decapsulation queries without knowing the secret keys, $\Sel$ checks whether any prior public $\Gt$ query re-encrypts to the submitted ciphertext and simulates the implicit-rejection fallback key on a miss. To produce its output, $\Sel$ chooses a slot index uniformly at random from $\{1,\ldots,\qg\}$ (padding unused positions when $\A$ halts early) and returns the registered user index corresponding to the digest $\pkh$ queried at that public $\Gt$ slot, paired with the fixed message $0^\ell$ (which is without loss of generality by message-independence of FrodoPKE decryption failure). If $\qg = 0$, if two users share a $\Go$ digest, if the chosen slot is unused, or if the queried digest does not belong to any user, then $\Sel$ abstains by returning $\bot$. Only $\A$'s own direct queries to $\To$ can touch $\Tkey$ in this simulation.
   \item \textbf{Compactness of the additive term.} The unsimplified reduction includes additional lower-order terms for cross-query overlaps, repeated challenge pairs, duplicate public keys, and ciphertext guessing. Whenever the right-hand side of Eq.~\eqref{eq:classical} is non-trivial ($< 1$), these residual terms collectively contribute at most $3\tau/|\Msp|$, which is absorbed into the compact numerator $(\qg + \qf + \qd + 3)\tau$. At the concrete budgets of Sect.~\ref{sec:concrete} ($\qg = \qf = \qd = 2^{64}$), this absorption increases the leading additive loss by at most a factor of $1 + 2^{-64}$.
 \end{itemize}
 
 \begin{remark}[Lean verification of Theorem~\ref{thm:rom}]
 \label{rem:rom-lean}
-The Lean formalization verifies the full weighted reduction in \texttt{cca\_shared\_weighted} and checks the simplification to Eq.~\eqref{eq:classical} via \texttt{classical\_compact\_of\_overhead}. The companion proof notes (\texttt{PublicOracles.md}) relate the normalized visit weights to $\qg$ times the success probability of $\Sel$ (treating $\qg = 0$ separately).
+Theorem \texttt{cca\_shared\_weighted} bounds the loss using visit weights. Theorem \texttt{cca\_joint\_compact} derives the compact bound for the joint game given an upper bound on the expected weighted term. For $\qg>0$, \texttt{weighted\_table} identifies the normalized visits. For $\qg=0$ there are no visits and the selector abstains.
 \end{remark}
 
 \section{Multi-Target Security in the QROM}
 \label{sec:qrom}
 
-We now lift our multi-target reduction for standard salted FrodoKEM to the quantum-accessible random oracle model (QROM). In contrast to generic OWtH-based QROM reductions~\cite{GHS26}, which lose a square root in the $\INDCPA$ advantage, our analysis employs a reversible simulation monitor that yields bounds linear in $\AdvCPA{\B}$—offering a direct trade-off between a \emph{one-pass} test (larger CPA multiplier, minimal runtime overhead) and an \emph{amplitude-amplified} test (constant CPA multiplier $\lambda = 4$, $O(\sqrt{t})$ monitor invocations)—while preserving a single, unamplified $\CORCPA$ selector.
+Both quantum reductions use a reversible monitor and the same $\CORCPA$ selector. Table~\ref{tab:qrom-params} gives coefficients for the two resulting CPA distinguishers.
 
 \paragraph{Quantum query accounting.}
 In the QROM, the adversary $\A$ may query all four random oracles $\To, \Go, \Gt, \Fo$ in quantum superposition, while challenge and decapsulation queries remain classical and adaptive. Let $Q$ bound the total number of active calls to the three transform oracles $\Go, \Gt, \Fo$ across all parallel query layers. A single XOR query counts once toward $Q$, even when queried in superposition across all three transform oracles. Direct queries to the noise-expansion oracle $\To$ are counted separately (and enter only the computational $\CORCPA$ analysis of Sect.~\ref{sec:dlwe}).
@@ -549,23 +549,23 @@ Amplification & $4$  & $171$ & $400$ \\
 \paragraph{The two quantum $\INDCPA$ distinguishers.}
 Both distinguishers $\B$ in Table~\ref{tab:qrom-params} begin by issuing $\ncc$ classical left-or-right queries per user on independent uniform message pairs $(\mu_0, \mu_1) \sample \Msp^2$, obtaining challenge ciphertexts encrypting either the first or second message of each pair. They retain the second messages in both branches to monitor the simulated execution of $\A$ for queries matching the challenge inputs to $\Gt$ and $\Fo$ (including hashes triggered on implicit rejection). A single \emph{monitor application} runs the simulation forward, applies a phase flip on acceptance, and uncomputes by running the simulation in reverse:
 \begin{itemize}
-  \item \textbf{One-pass distinguisher ($\lambda = 2t$).} This distinguisher halts immediately after a single monitor application, incurring minimal runtime overhead relative to $\A$ at the expense of a linear CPA multiplier $2t$.
+  \item \textbf{One-pass distinguisher ($\lambda = 2t$).} The test uses one monitor application, including the forward simulation and its reversal.
   \item \textbf{Amplitude-amplified distinguisher ($\lambda = 4$).} This distinguisher draws $j \sample \{0, \ldots, L-1\}$ uniformly and performs $2j + 1$ interleaved applications of the monitor (or its inverse) and reflections, reusing the \emph{same} challenge ciphertexts throughout. This reduces the CPA multiplier to the constant $\lambda = 4$, at the cost of up to $2L - 1$ monitor passes.
 \end{itemize}
-Both distinguishers receive the challenger's full expansion table $\To$. Conditioned on any fixed $\To$, every superposition query to $\To$ acts as a known unitary gate that can be absorbed directly into the local circuit of the reduction without altering $Q$ or $\qd$. By averaging the \emph{signed} CPA difference over the outer setup before taking the absolute value, each row of Table~\ref{tab:qrom-params} yields the advantage of a single well-defined $\INDCPA$ distinguisher $\B$.
+Each distinguisher receives the challenger's full table $\To$. With $\To$ fixed, its lookup is a known unitary. Absorbing it into the local circuit leaves $Q$ and $\qd$ unchanged. This accounting gives no gate count for implementing the lookup. Averaging the signed CPA difference over the setup before taking its absolute value gives one distinguisher per row of Table~\ref{tab:qrom-params}.
 
 \paragraph{The common $\CORCPA$ selector.}
 Each transform query made by $\A$ decomposes into controlled calls to $\Go, \Gt, \Fo$, including a controlled $\Gt$ lookup that defaults to address zero on non-$\Gt$ branches. To realize $\Sel$, the reduction picks one of the $Q$ padded transform slots uniformly at random, runs a single forward simulation of $\A$ with a fair challenge bit up to that slot, and measures the $\Gt$ query address immediately before the query. It returns the registered owner of the measured digest (breaking ties deterministically) together with the fixed message $0^\ell$, and abstains ($\bot$) if $Q = 0$, if the slot is never reached, or if the measured digest is unregistered. Because this forward simulation uses $\Tenc$ for challenge generation and re-encryption checks, only $\A$'s own direct expansion queries can access $\Tkey$; crucially, amplitude amplification in the CPA distinguisher does not increase the query budget of $\Sel$.
 
-\begin{remark}[Verification status and comparison with~\cite{GHS26}]
+\begin{remark}[Verification of Theorem~\ref{thm:qrom}]
 \label{rem:qrom-lean}
-The Lean formalization verifies three components separately: the full joint quantum reduction (\texttt{publicCCA\_joint}), a sharper one-pass phase estimate (\texttt{signed\_average\_sharp}, which reduces the one-pass phase factor from $2$ to $5/3$ and hence the leading guessing coefficient from $32$ to $80/3$ prior to absorbing lower-order terms), and the compact scalar implication (\texttt{quantum\_compact}). Combining these components through the intermediate game comparisons to obtain Eq.~\eqref{eq:quantum} is documented in \texttt{PublicOracles.md}. Compared to~\cite[Thm.~5 and Thm.~6]{GHS26}, which charge a square-root OWtH loss $4\sqrt{d\cdot\Adv^{\INDCPA}}$ and an unconditional worst-user failure term $10(q+\qd+1)^2\delta(\nuu)$, Eq.~\eqref{eq:quantum} avoids the square root on $\AdvCPA{\B}$ and replaces $\delta(\nuu)$ with $\AdvCOR{\Sel}$.
+Lean checks \texttt{publicCCA\_joint} with the original phase estimate, \texttt{signed\_average\_sharp} with phase factor $5/3$ in place of $2$, and the scalar implication \texttt{quantum\_compact}. For one pass, the sharper factor gives $80/3$ in place of $32$ before absorbing smaller terms. The proof that this estimate substitutes through the intervening games is in \texttt{PublicOracles.md}. No single Lean theorem gives the full game statement of Eq.~\eqref{eq:quantum}.
 \end{remark}
 
 \section{Bounding Public-Key Selection via Learning with Errors}
 \label{sec:dlwe}
 
-The unconditional statistical bound $\AdvCOR{\Sel} \le \delta(\nuu)$ from Eq.~\eqref{eq:stat} treats the selector as if it knew every user's secret key and could pick the single worst key pair among all $\nuu$ users. For $\nuu = 2^{32}$, this worst-user pessimism costs $20$--$25$ bits compared to the single-user failure probability $\delta(1)$ (Table~\ref{tab:failure}). In this section, we show that under the hardness of normal-form decisional LWE on a single $n$-sample public-key column, no computationally bounded selector seeing only public keys can substantially outperform an average user—even in the presence of FrodoKEM's shared noise oracle $\To$.
+Equation~\eqref{eq:stat} allows a selector that knows every secret key. Here we bound the probability of the selected user's decryption failure in terms of the advantage of a specific one-column test. This argument uses the selector's access to $\To$ and an ideal matrix oracle. It requires no independence between the public key and the secret norm.
 
 \subsection{Normal-Form DLWE and the Shared Noise Oracle}
 \label{sec:dlwe-setup}
@@ -691,10 +691,10 @@ Quantum random walk, core-SVP                           & $123.0$ & $177.0$ & $2
 \label{tab:svp}
 \end{table}
 
-\section{Concrete Security and Discussion}
+\section{Concrete Reduction Losses}
 \label{sec:concrete}
 
-In this section, we evaluate Theorems~\ref{thm:rom}, \ref{thm:qrom}, and~\ref{thm:dlwe} concretely for all three standard salted FrodoKEM parameter sets, quantify the security recovered by salting and public-key failure selection, and discuss the scope and limitations of the resulting bounds.
+We separate the failure inputs in Table~\ref{tab:failure} from the additive terms in Table~\ref{tab:loss}. A numerical CCA bound would also require a CPA bound at the resources of the corresponding distinguisher.
 
 \subsection{Query Budgets and Fresh Failure Probability Bounds}
 \label{sec:concrete-fail}
@@ -710,7 +710,7 @@ Table~\ref{tab:failure} compares the resulting bounds on the fresh decryption-fa
   \item For a single user ($\nuu = 1$), both the statistical and computational regimes use $\delta(1)$ directly, without invoking any LWE assumption (\emph{Single user} column).
   \item For $\nuu = 2^{32}$ users and $\ncc = 2^{64}$ challenges per user, the \emph{Statistical} column gives the unconditional worst-user bound $\delta(\nuu)$ from Eq.~\eqref{eq:stat}, allowing the selector full knowledge of all secret keys and the entire noise table $\To$. The \emph{Computational} column uses $\LT + \eta_0 + 2^\gamma d$ with the certificate of Appendix~\ref{app:one-shift} from Eq.~\eqref{eq:failure} under the random-matrix oracle model of Thm.~\ref{thm:dlwe} and the threshold $\AdvDLWE{\Dist} \le 1/(2\nuu) = 2^{-33}$ for the induced $n$-sample distinguisher in each model; for uniformity, both models use a common ceiling on $\LT$. We retain the conservative exponents in Table~\ref{tab:failure} when computing the additive losses.
 \end{itemize}
-Under this threshold, public-key selection recovers $19.32$ bits of failure probability for FrodoKEM-640, $22.34$ bits for FrodoKEM-976, and $22.74$ bits for FrodoKEM-1344—bringing the $2^{32}$-user failure bound within $1.35$--$2.36$ bits of the single-user rate $\delta(1)$.
+For the three profiles in order, the computational exponents exceed the statistical exponents by $19.318$, $22.342$ and $22.741$ bits. The differences from the single-user exponents range from $1.33$ to $2.36$ bits.
 
 \begin{table}[t]
 \centering
@@ -763,21 +763,21 @@ $1344$ & $2^{32}$ & $2^{64}$ & $163.39$ & $186.05$ & $92.22$     & $114.88$    &
 \label{tab:loss}
 \end{table}
 
-\paragraph{Key observations.}
-Table~\ref{tab:loss} highlights four concrete phenomena:
-\begin{enumerate}
-  \item \textbf{Multi-ciphertext tightness via salting.} Increasing the per-user challenge budget from $\ncc = 1$ to $\ncc = 2^{64}$ leaves every single-user entry completely unchanged to two decimal places across all three profiles and all reduction modes ($62.41$, $126.41$, and $188.16$ bits in the ROM). Consistent with~\cite{GHS26}, the $2\ell$-bit salt completely suppresses multi-ciphertext collision degradation.
-  \item \textbf{Impact of public-key selection at $\nuu = 2^{32}$.} Under the unconditional statistical bound, scaling to $2^{32}$ users costs $8.39$ bits for FrodoKEM-640, $14.49$ bits for FrodoKEM-976, and $24.77$ bits for FrodoKEM-1344 in the ROM, and $14.24$--$24.71$ bits in the QROM for FrodoKEM-976 and FrodoKEM-1344. Invoking Thm.~\ref{thm:dlwe} recovers $8.17$, $14.26$, and $22.66$ bits in the ROM (bringing all three profiles within $0.22$--$2.11$ bits of their single-user bounds), and recovers $14.24$ bits (FrodoKEM-976, one pass) and $22.66$ bits (FrodoKEM-1344, one pass) in the QROM.
-  \item \textbf{Vacuity of the QROM bounds for FrodoKEM-640.} With $|\Msp| = 2^{128}$ and $t = 2^{66}$, both quantum reductions incur $\kappa\tau t^2 / |\Msp| \ge 32 t^2 / |\Msp| = 512 > 1$. Even if $Q = 0$, the decapsulation budget alone yields $32\qd^2 / |\Msp| = 32$, rendering the QROM bound vacuous at $\qd = 2^{64}$.
-  \item \textbf{One-pass vs.\ amplified QROM trade-off.} For FrodoKEM-976 and FrodoKEM-1344, amplification reduces the multiplicative loss on $\AdvCPA{\B}$ from $2^{67}$ to $4$ while increasing the additive loss by at most $2.41$ bits (FrodoKEM-976) or $1.03$ bits (FrodoKEM-1344), at the price of up to $2L - 1 \approx 2.43 \times 10^{10}$ monitor passes.
-\end{enumerate}
+\paragraph{Reading Table~\ref{tab:loss}.}
+For one user, raising the challenge limit to $2^{64}$ leaves the displayed additive exponents unchanged at this precision. The collision term still depends on $N$, and the CPA game now permits more challenges.
+
+\paragraph{A conditional example.}
+For FrodoKEM-976 with $2^{32}$ users and $2^{64}$ challenges per user, the one-pass DLWE entry gives $2^{67}\AdvCPA{\B_{\rm one}}+2^{-54.99}$. Even a CPA upper bound of $2^{-67}$ would make this expression exceed one. Amplification gives $4\AdvCPA{\B_{\rm amp}}+2^{-52.58}$ for a different algorithm. Both issue $2^{96}$ left-or-right queries. The amplified algorithm can use over $24$ billion monitor applications. A bound on the first algorithm's advantage need not cover the second.
+
+\paragraph{Vacuous bounds.}
+For FrodoKEM-640, $|\Msp|=2^{128}$ and $t=2^{66}$. Since $\tau\ge1$, the term $\kappa\tau t^2/|\Msp|$ alone is at least $512$ for one pass and $2736$ with amplification. Even at $Q=0$, the decapsulation budget alone gives $32\qd^2/|\Msp|=32$. The dashes record a limitation of the bounds.
 
 \subsection{Scope and Open Directions}
 \label{sec:scope}
 
-For the computational column, Lean connects the one-shift selector to the classical comparison and both nonvacuous quantum comparisons using the full bounds. The finite calculations in Appendix~\ref{app:one-shift} are external inputs to the sharp comparisons for all three profiles. A separate computation supplies the statistical worst-user bounds. The numerical scripts also check that all 54 additive losses agree between the full and compact expressions to the precision shown.
+For the computational column, Lean connects the one-shift bound to the classical comparison and the two nonvacuous quantum profiles using the full reductions. The finite row and moment bounds in Appendix~\ref{app:one-shift} are numerical hypotheses. Separate scripts check these inputs, the statistical bounds and agreement of the full and compact losses at the printed precision for all $54$ cells, including the vacuous cases.
 
-As in~\cite[Sect.~6.3]{GHS26}, our theorems tightly relate the multi-target $\INDCCA$ security of FrodoKEM to the multi-target $\INDCPA$ security of FrodoPKE, but do not themselves bound $\AdvCPA{\B}$ for FrodoPKE. Establishing concrete multi-target $\INDCPA$ bounds for FrodoPKE under fixed instantiations of $\FrodoGen$ and $\To$—as well as certifying concrete upper bounds on $\AdvDLWE{\Dist}$ for the discrete error distribution $\chi$ without idealizing $\FrodoGen$—remains outside the scope of these reductions.
+Applying these inequalities to an implementation requires a resource analysis for the induced algorithms and a justification for replacing the ideal primitives with the chosen functions. The query counts alone give neither. The DLWE threshold is an additional hypothesis for the multi-user computational column.
 
 {\small
 \begin{thebibliography}{GLN+25}

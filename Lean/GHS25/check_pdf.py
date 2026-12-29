@@ -1,12 +1,13 @@
 """Check the rendered master. Requires Poppler pdftotext, PyMuPDF and pypdf."""
 from pathlib import Path
 import sys, re, subprocess
+from decimal import localcontext
+from unicodedata import normalize
+from check_tables import LAYOUT, PAGE_ONE, PROFILES, USERS, check
 import fitz
 from pypdf import PdfReader
-from decimal import localcontext
-from check_tables import PAGE_ONE, PROFILES, USERS, check
 
-path = Path(sys.argv[1] if len(sys.argv)>1 else "GHS25.pdf")
+path = Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).with_name("GHS25.pdf")
 reader=PdfReader(path)
 assert not reader.is_encrypted
 assert len(reader.pages)==len(reader.outline)==7
@@ -65,13 +66,26 @@ with localcontext() as ctx:
     ctx.prec=180
     ctx.Emin=-40000000
     check()
-    baseline=list(PAGE_ONE.values())
-    first=[v.replace('-','—') for i in [0,1,2,7,10,3,4,5,6,8,9] for v in baseline[i].split()]
+    first=[v.replace('-','—') for key, *_ in LAYOUT for v in PAGE_ONE[key].split()]
     count=compare(cells(field(txt[0],'Model','Public selection.')),first)
 assert count==99
-assert "Explicit + select" in txt[0]
+# Poppler checks values in visual order. PyMuPDF's content order keeps the
+# two radical signs with their PKE terms, even when they extend above a row.
+def compact(text):
+    return "".join(normalize("NFKC", text).split())
+
+table = compact(field(doc[0].get_text(), "Model", "Public selection."))
+head = "BoundPKEFrodo-640Frodo-976Frodo-1344term" + compact("(1,1)(1,2⁶⁴)(2³²,2⁶⁴)") * 3
+assert table.startswith(head), "Changed profile or case headings"
+table = table[len(head):]
+for key, model, title, term in LAYOUT:
+    expected = compact(model + title.replace("$", "") + term.replace(r"\sqrt{rP}", "√rP")
+                       + PAGE_ONE[key].replace("-", "—"))
+    assert table.startswith(expected), f"PDF mismatch at {key}: {table[:len(expected)]}"
+    table = table[len(expected):]
+assert not table, f"Unexpected PDF row: {table}"
 assert "Classical explicit rejection" in txt[3]
-print('All 99 rendered loss entries on page 1 match the formulas.')
+print('The rendered headings, labels, PKE terms and 99 entries match the page-one comparison.')
 
 # Verify the series labels, values, profile assignments and positions of all 12 points.
 from Correctness.correctness import DATA

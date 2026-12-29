@@ -1,6 +1,6 @@
 # Public noise expansion in the security reductions
 
-This note connects the [paper](FrodoKEM-CCA-CPA-theorems.pdf) to the Lean statements listed in the [proof guide](README.md#formal-verification). It retains the earlier seven-page version's numbering: (2), (3) and (4) below correspond to (5), (6) and (9) in the current paper. For the one-shift selection bound and its numerical inputs, see [Section 5 and Appendix A](one_shift/README.md). In the transfer argument below, the independent-noise maximum denoted by $\delta(u)$ is $B_{\mathrm{fresh}}$ in (7) of the current paper.
+This note connects the [paper](FrodoKEM-CCA-CPA-theorems.pdf) to the Lean statements listed in the [proof guide](README.md#formal-verification). Equations (2) and (3) in these notes are (5) and (6) in the current paper. The earlier frequency test and the one-shift test in (9) are different distinguishers. The current computational column uses the [one-shift argument and Appendix A inputs](one_shift/README.md). In the transfer argument below, the independent-noise maximum denoted by $\delta(u)$ is $B_{\mathrm{fresh}}$ in (7) of the current paper.
 
 ## Which randomness is shared?
 
@@ -26,7 +26,7 @@ Both CPA procedures can implement the same rule at every $T$ because $T$ belongs
 
 ## From the full reductions to (2) and (3)
 
-The [classical reduction](../FrodoSecurity/SecurityProofs/Figure5/WeightCCA.lean) and [quantum reduction](lean/PublicJoint.lean) apply to the games on page 2. Separate Lean lemmas check the [classical arithmetic](lean/ReleaseClassical.lean), the [sharper one-pass estimate](lean/ReleasePhase.lean) and the [quantum arithmetic](lean/ReleaseQuantum.lean). The argument below identifies their inputs. In particular, it explains where to apply the sharper monitor estimate in the quantum reduction. This substitution through the intermediate game comparisons is a written argument. The original game theorem still uses the original phase estimate.
+The [classical reduction](../FrodoSecurity/SecurityProofs/Figure5/WeightCCA.lean) and [quantum reduction](lean/PublicJoint.lean) apply to the games in Section 2. Separate Lean lemmas check the [classical arithmetic](lean/ReleaseClassical.lean), the [sharper one-pass estimate](lean/ReleasePhase.lean) and the [quantum arithmetic](lean/ReleaseQuantum.lean). The argument below identifies their inputs. In particular, it explains where to apply the sharper monitor estimate in the quantum reduction. This substitution through the intermediate game comparisons is a written argument. The original game theorem still uses the original phase estimate.
 
 ### Common estimates
 
@@ -61,7 +61,7 @@ We claim that the last three terms cost at most $3\tau/M$ whenever (2) is nontri
 * **Challenge pairs.** The three pair terms sum to $3H/M^3=3(\tau-1)/M$.
 * **Duplicate keys and ciphertext guesses.** Their total is at most $(U+d)(M^{-2}+M^{-3})\le1/M$.
 
-The sum gives (2) for every nonnegative query budget, including zero. The lemma [classical_compact_of_overhead](lean/ReleaseClassical.lean) unfolds the Lean overlap function and proves this implication under the component bounds above. On page 7, $s=3\cdot2^{64}$. Relative to the leading loss $gp+(s\tau+U)/M$, the increase is at most a factor $1+3/s=1+2^{-64}$.
+The sum gives (2) for every nonnegative query budget, including zero. The lemma [classical_compact_of_overhead](lean/ReleaseClassical.lean) unfolds the Lean overlap function and proves this implication under the component bounds above. In Section 6, $s=3\cdot2^{64}$. Relative to the leading loss $gp+(s\tau+U)/M$, the increase is at most a factor $1+3/s=1+2^{-64}$.
 
 ### Quantum bound
 
@@ -111,7 +111,7 @@ $$
 \qquad U=\binom u2 .
 $$
 
-For $N>t^2$ add $8\tau\sqrt N/M$. The digest term $U/M$ occurs exactly once in both cases. If the proposed right-hand side is below one, it immediately gives $U<M$. No separate comparison between the number of users and the number of queries is needed. Also $Q\sqrt p<1/4$ and $32t^2<M$, since all the coefficients on page 4 are at least $32$. Thus $t\le M/32$ for integer $t$.
+For $N>t^2$ add $8\tau\sqrt N/M$. The digest term $U/M$ occurs exactly once in both cases. If the proposed right-hand side is below one, it immediately gives $U<M$. No separate comparison between the number of users and the number of queries is needed. Also $Q\sqrt p<1/4$ and $32t^2<M$, since all the $\kappa$ values in Table 1 are at least $32$. Thus $t\le M/32$ for integer $t$.
 
 **Failure and extraction.** In the square the leading term is $16Q^2p$. The mixed term is at most $4\sqrt2\,d(1+\sqrt\tau)/M\le12d\tau/M$. The last term is at most $32d^2\tau/M^2\le d\tau/M$. Since $16(1+2\sqrt2)<62$, the square and extraction beyond $16Q^2p$ cost at most $(16Q\sqrt d+75d)\tau/M$.
 
@@ -144,7 +144,7 @@ The following cases cover the integer budgets.
 
 The independent calculation in [bounds.py](bounds.py) uses $16Q\sqrt d\le 32t^{3/2}/(3\sqrt3)$ by arithmetic–geometric mean on $Q/2,Q/2,d$. At $t=1$ it checks the original one-pass coefficient by bounding the residual more tightly when $N=1$.
 
-**Precision on page 7.** The comparison here uses the original full bounds as the baseline. All rows have $t=2^{66}$ and $N\le t^2$. The printed one-pass loss lies between the sharpened full loss and the original full loss. For amplification the chosen $L=12{,}148{,}002{,}000$ satisfies $4L^2-1\ge8t$. The full loss is at least $16Q^2p+U/M+(512/3)t^2\tau/M$. The ratio of the compact to full amplified losses is at most $171/(512/3)=513/512$. This increases the loss by less than $0.003$ bits, as $513^{1000}<2^3\,512^{1000}$. The [numerical check](bounds.py) verifies the quadratic identity by comparing coefficients, checks the endpoints and compares all printed entries with the original full bounds.
+**Precision in Table 4.** The comparison here uses the original full bounds as the baseline. All rows have $t=2^{66}$ and $N\le t^2$. The printed one-pass loss lies between the sharpened full loss and the original full loss. For amplification the chosen $L=12{,}148{,}002{,}000$ satisfies $4L^2-1\ge8t$. The full loss is at least $16Q^2p+U/M+(512/3)t^2\tau/M$. The ratio of the compact to full amplified losses is at most $171/(512/3)=513/512$. This increases the loss by less than $0.003$ bits, as $513^{1000}<2^3\,512^{1000}$. The [numerical check](bounds.py) verifies the quadratic identity by comparing coefficients, checks the endpoints and compares all printed entries with the original full bounds.
 
 ## One selection experiment suffices
 
@@ -197,11 +197,11 @@ $$
 \lVert\mathbb E e_b\rVert+\tfrac12\mathbb E\lVert e_b\rVert^2\le4b^2p .
 $$
 
-Multiply back by $m$, then average the buffers using $\mathbb E m\le\delta(u)$. The secret rates never enter the algorithm. Adding the three contributions gives $L_T$ on page 5. The reference selection rate is the independent-noise quantity bounded on page 6. [SeedPrefix.lean](../FrodoSecurity/Selector/SeedPrefix.lean) proves the abstract quantum transfer inequality. The theorem `publicPick_coherentAccess` in [PublicPrefixAverage.lean](lean/PublicPrefixAverage.lean) realizes the selector as a mixture of measured prefixes with this same budget. [CoherentTransfer.lean](lean/CoherentTransfer.lean) applies the query estimate to every subset of users and integrates against the failure rates. This avoids an additional factor of the number of users.
+Multiply back by $m$, then average the buffers using $\mathbb E m\le\delta(u)$. The secret rates never enter the algorithm. Adding the three contributions gives $L_T$ in (7). The reference selection rate is bounded in Section 5. [SeedPrefix.lean](../FrodoSecurity/Selector/SeedPrefix.lean) proves the abstract quantum transfer inequality. The theorem `publicPick_coherentAccess` in [PublicPrefixAverage.lean](lean/PublicPrefixAverage.lean) realizes the selector as a mixture of measured prefixes with this same budget. [CoherentTransfer.lean](lean/CoherentTransfer.lean) applies the query estimate to every subset of users and integrates against the failure rates. This avoids an additional factor of the number of users.
 
 ## Matrix generation and the DLWE convention
 
-Theorem 3 uses a random-matrix oracle. The SHAKE row model has a Lean corollary. The optional AES and uniform-secret variants below are mathematical observations outside this release's Lean audit and do not enter the tables. The target public seed is obtained by sampling $z$ and evaluating $h(z)$ just as in key generation. Install the uniform DLWE matrix at that entry before any query. Other entries are independent. Reusing a seed reuses the same matrix, even for other users. This preserves the joint law for fixed or independently sampled $h$.
+Theorem 3 uses a random-matrix oracle. The SHAKE row corollary in [PublicEnd.lean](lean/PublicEnd.lean) uses the earlier frequency test. The optional AES and uniform-secret variants below are mathematical observations outside this release's Lean audit and do not enter the tables. The target public seed is obtained by sampling $z$ and evaluating $h(z)$ just as in key generation. Install the uniform DLWE matrix at that entry before any query. Other entries are independent. Reusing a seed reuses the same matrix, even for other users. This preserves the joint law for fixed or independently sampled $h$.
 
 * **SHAKE in the random oracle model.** In Algorithm 4, lift each matrix entry to an independent uniform 16-bit representative of its residue modulo $q$. Set the distinct row inputs to the resulting strings. This is exact because $q$ divides $2^{16}$.
 * **AES in the ideal cipher model.** In Algorithm 3, group the lifted words into $v=n^2/8$ blocks of 128 bits. Output a fixed bit if any block repeats. Otherwise extend the distinct blocks to a uniform permutation at that seed. Success has probability $p_{\rm Gen}=\prod_{j=0}^{v-1}(1-j/2^{128})$ in both DLWE branches. Given success the blocks have the ideal-cipher law. The distinguisher's signed difference is multiplied by $p_{\rm Gen}$, so use $\operatorname{Adv}^{\rm nf\text{-}dlwe}/p_{\rm Gen}$ in (4). For the same numerical table the sufficient threshold is $p_{\rm Gen}/(2u)$.
