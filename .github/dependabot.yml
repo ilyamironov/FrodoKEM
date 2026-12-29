@@ -9,3 +9,17 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+  - package-ecosystem: "pip"
+    directories:
+      - "/FrodoKEM/python3"
+      - "/eFrodoKEM/python3"
+    groups:
+      python:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "bitstring"
+        versions: [">=5"]
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
