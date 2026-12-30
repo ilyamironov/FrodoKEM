@@ -1,3 +1,6 @@
+import PhysLayoutRead
+import PhysGame
+import PhysWitnessFinal
 import QPublic
 import QArithmeticBlocks
 import QCursorTape
@@ -396,3 +399,25 @@ open SeedOnly
 #print axioms UniformGate.Arithmetic.QSelected.amplitudes
 #print axioms UniformGate.Arithmetic.Blocks.addTokens_le
 #print axioms UniformGate.Arithmetic.Blocks.mulTokens_le
+
+#print axioms UniformGate.Physical.height_le
+#print axioms UniformGate.Physical.family_poly
+#print axioms UniformGate.Physical.unpack_label
+#print axioms UniformGate.Physical.start_blank
+#print axioms UniformGate.Physical.straight_parts
+#print axioms UniformGate.Physical.tokens_le
+#print axioms UniformGate.Physical.decoded_poly
+#print axioms UniformGate.Physical.corresponds
+#print axioms UniformGate.Physical.reply_corresponds_of_words
+#print axioms UniformGate.Physical.replies_success
+#print axioms UniformGate.Physical.Printer.byInput
+#print axioms UniformGate.Physical.Printer.byInputBound
+#print axioms UniformGate.Physical.machine_corresponds
+#print axioms UniformGate.Physical.machine_tokens
+#print axioms UniformGate.Physical.read_challenge
+#print axioms UniformGate.Physical.machine_decision
+#print axioms UniformGate.Physical.machineCCA
+#print axioms UniformGate.Corresponds.forward_eq
+#print axioms UniformGate.Physical.Example.different
+#print axioms UniformGate.Witness.separation
+#print axioms UniformGate.Witness.impossible

@@ -12,7 +12,9 @@ The proof has three levels.
 | [`compiledCCA`](QGame.lean) | The generated program, interpreted by the reference reversible controller, gives the same signed difference for each setup and readout mode. It needs the same PK-FAIL premise as the original theorem. |
 | [`generated_step`](QCursorTape.lean) | For each generated cursor update, the emitted tokens parse to a gate block with the claimed action on every encoded basis vector. Running the block twice restores every state, including arbitrary superpositions. |
 
-**The outstanding proof is the full monitor schedule.** In the first two results the target still calls [`Transport.readout`](QAdaptive.lean). The third covers a component of its implementation. To apply [`familyCCA`](UniformExecution.lean) to every source one must generate a single schedule for the whole experiment, prove the generator clock bound and discharge the [basis equations](UniformBasis.lean) for the initial state, each prepare, oracle and marking step, and the decision. In particular the history, refusal, shared-port, sparse database and probe operations must share a reversible layout. Neither the cursor theorem nor the scalar assembler supplies these connections.
+The [physical monitor](Physical.md) uses a common register layout. For a fixed source with work gates, shared expansion and bounded challenge requests, [`machine_corresponds`](PhysMonitor.lean) proves all basis equations for a single generated schedule. [`machineCCA`](PhysGame.lean) applies the CCA theorem to that schedule. The finite control can grow exponentially in the fixed input format.
+
+For the full source language, [`Witness.impossible`](PhysWitnessFinal.lean) rules out a single schedule across arbitrary hidden primitive implementations. A transform, a decapsulation and a reply load suffice. For a fixed generator, wiring the full adaptive controller, extraction and encryption into that layout remains open.
 
 ### Cursor costs
 

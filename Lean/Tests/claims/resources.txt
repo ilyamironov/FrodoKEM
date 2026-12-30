@@ -199,3 +199,19 @@ claim Frodo.Security.SeedOnly.UniformGate.Arithmetic.QSelected.first Frodo.Secur
 claim Frodo.Security.SeedOnly.UniformGate.Arithmetic.QSelected.amplitudes Frodo.Security.SeedOnly.UniformGate.Arithmetic.QSelected.gate
 claim Frodo.Security.SeedOnly.UniformGate.Arithmetic.Blocks.addTokens_le Frodo.Security.SeedOnly.UniformGate.Arithmetic.Blocks.addTokens
 claim Frodo.Security.SeedOnly.UniformGate.Arithmetic.Blocks.mulTokens_le Frodo.Security.SeedOnly.UniformGate.Arithmetic.Blocks.mulTokens
+
+# The fixed-format printer looks up a public input in a finite table.
+# fetch_exact uses injectivity of enc to identify its only possible preimage.
+# The auxiliary proof bounds the length of that same output.
+review _private.PhysFinite.0.Frodo.Security.SeedOnly.UniformGate.Physical.Printer.fetch Exists.choose
+review _private.PhysFinite.0.Frodo.Security.SeedOnly.UniformGate.Physical.Printer.fetch._proof_1 Exists.choose
+
+claim Frodo.Security.SeedOnly.UniformGate.Physical.tokens_le Frodo.Security.SeedOnly.UniformGate.Physical.tokenBound Frodo.Security.SeedOnly.UniformGate.Assembler.emit
+claim Frodo.Security.SeedOnly.UniformGate.Witness.separation Frodo.Security.SeedOnly.UniformGate.Witness.source Frodo.Security.SeedOnly.UniformGate.Physical.Example.base Frodo.Security.SeedOnly.UniformGate.decision
+claim Frodo.Security.SeedOnly.UniformGate.Witness.hit Frodo.Security.SeedOnly.UniformGate.Witness.score
+claim Frodo.Security.SeedOnly.UniformGate.Witness.miss Frodo.Security.SeedOnly.UniformGate.Witness.score
+claim Frodo.Security.SeedOnly.UniformGate.Corresponds.forward_eq Frodo.Security.SeedOnly.UniformGate.decision
+claim Frodo.Security.SeedOnly.UniformGate.Physical.machine_decision Frodo.Security.SeedOnly.UniformGate.Physical.machineSchedule Frodo.Security.SeedOnly.UniformGate.Physical.Printer.family Frodo.Security.SeedOnly.UniformGate.decision
+claim Frodo.Security.SeedOnly.UniformGate.Physical.machine_tokens Frodo.Security.SeedOnly.UniformGate.Physical.machineSchedule Frodo.Security.SeedOnly.UniformGate.Physical.tokenBound
+claim Frodo.Security.SeedOnly.UniformGate.Physical.machineCCA Frodo.Security.SeedOnly.UniformGate.Physical.machineSchedule Frodo.Security.SeedOnly.UniformGate.Physical.Printer.family
+claim Frodo.Security.SeedOnly.UniformGate.Physical.emitted Frodo.Security.SeedOnly.UniformGate.Physical.emit Frodo.Security.SeedOnly.UniformGate.Physical.publicStream

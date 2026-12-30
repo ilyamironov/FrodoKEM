@@ -2,7 +2,7 @@
 
 [§4](../FrodoKEM-CCA-CPA-theorems.pdf) bounds the KEM advantage using the advantage of two particular CPA tests. [`familyCCA`](UniformExecution.lean) gives a family version with polynomial time and space bounds for both tests. It fixes the Frodo profile. Input length, number of users, challenges per user, query counts and workspace can grow.
 
-[Adaptive compilation](Adaptive.md) produces a typed controller from the measured source and proves both CPA branch laws. The [physical family theorem](UniformExecution.lean) still requires a generator for a reversible monitor and a proof of [`Corresponds`](UniformCCA.lean). Their targets differ. The typed program uses the reference controller, while the physical monitor runs a parsed stream of gates and oracle calls.
+[Adaptive compilation](Adaptive.md) produces a typed controller from the measured source and proves both CPA branch laws. The [physical family theorem](UniformExecution.lean) requires a generated reversible monitor satisfying [`Corresponds`](UniformCCA.lean). The [physical compiler](Physical.md) proves this property for a fragment with challenge requests. A [counterexample](PhysWitnessFinal.lean) rules out the universal claim when the matrix generator varies invisibly to the monitor.
 
 ## What to verify
 
@@ -44,7 +44,7 @@ Beyond startup, the bound is at most $K+(B+2L)K$ time and $K$ additional bits or
 | FrodoPKE | [Parsed scalar gates](QArithmeticBlocks.lean) implement word operations. [Reversible encryption](QCost.lean) composes register operations with metered public generator calls. [Coherent comparison](QOracle.lean) uses two shared lookups. |
 | Sparse extraction | [`QSelected.first`](QSelected.lean) resolves the digest owner, fetches the key and returns the reference address. [`amplitudes`](QSelectionGate.lean) covers arbitrary superpositions. The [literal implementation](Sparse.md#frodo-body-comparison) is retained as a separate reference. |
 
-[Setup dependence](QSetup.lean) matters if the generator varies. [`BySetup.cca`](QPublic.lean) permits distinct monitor schedules for a finite public descriptor, with a matching proof for each. See the [remaining layout and generation obligations](Adaptive.md#what-can-be-compiled-from-the-measured-source).
+[Setup dependence](QSetup.lean) matters if the generator varies. [`BySetup.cca`](QPublic.lean) permits distinct monitor schedules for a finite public descriptor, with a matching proof for each. See the [separation proof](Physical.md#why-one-schedule-can-fail) and the [supported instructions](Physical.md#which-programs-compile).
 
 ## Reproduction
 
