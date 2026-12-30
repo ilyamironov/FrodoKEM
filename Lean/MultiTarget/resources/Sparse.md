@@ -94,3 +94,17 @@ These bounds concern the seed database. The calling circuit still pays for
 the other oracle interfaces, input and history registers, control logic,
 state preparation and local gates. A bound on occupied cells alone says
 nothing about the cost of selecting among branches. The [compiled monitor](MonitorGame.lean) uses the controller's prefix bound to justify its reverse sweep. [Source preparation](Prep.md) and [history-controlled programs](Dispatch.md) have separate cost bounds. [`compiledCCA`](MonitorCost.lean) accounts for the resulting monitor and its inverse in both readout modes under the [component assumptions](Polynomial.md).
+
+## Frodo body comparison
+
+For the [uniform gate set](Uniform.md), [`RowCheck.first`](UniformExtract.lean) specializes the extraction rule above. Supply the target digest, body, salt and a key whose encryption agrees with the reference encryption at that digest. The implementation runs the same comparison on every slot, including padding. It XORs the selected address into an arbitrary destination and restores the two temporary bits per slot.
+
+Let $h$ be the width of the [comparison input](UniformRow.lean), $r$ the length of its literal list, and $d=2+8(\mathrm{secBytes}+\mathrm{saltBytes})$ the width of the two flags, digest and salt together. The substitution for the row price is
+
+$$
+T=2+2\bigl(1+r(6h+3)\bigr)+(8d+1).
+$$
+
+The first two operations fetch and erase a shared expansion response. The body test runs twice to clear its output. Comparing two live tag registers uses two XOR passes and an equality ladder. Each slot runs the complete row comparison twice, once to compute the hit and once to erase it. Thus the scan makes four shared expansion calls per slot.
+
+The literal list can be as large as the product of the numbers of seeds, public keys, messages and possible encryption buffers. It is fixed for a given profile and fixed public primitives, independent of the shared table. The price excludes forming the request, resolving the representative key on a digest collision, and converting a caller's encoding to the stated input wires. The generic read operation still needs its address and answer circuits.

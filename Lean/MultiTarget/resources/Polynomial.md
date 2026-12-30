@@ -41,6 +41,10 @@ Let $t=Q+q_D$. The [source interface](MonitorGame.lean) requires one script for 
 
 [`script_preservation`](MonitorPoly.lean) proves polynomial time and space for every seed and draw when the component lengths, input and register widths, query budgets, rates, setup costs and amplification window are polynomial. [`both_modes`](QuantumPreservation.lean) covers one pass and the smallest positive $L$ with $L^2\ge 2t$. [`wires_preservation`](PrepScript.lean) bounds the packed register from the history depth and the sizes of its component labels.
 
+## Uniform oracle circuits at fixed profile
+
+[The uniform version](Uniform.md) replaces the abstract prices by a finite instruction set and a machine model for both generators. [`familyCCA`](UniformExecution.lean) fixes the source and reversible presentation for all input sizes. It uses the least power of two satisfying the amplification inequality. [`generatedCCA`](UniformGame.lean) puts the output of the source machine and the bit-sampled test of the monitor machine in the same game bound. A proof of [local agreement](UniformBridge.lean) is required for every size and public setup.
+
 ## Scope
 
-A strategy of type `Table p → Parallel.Strategy ...` can choose an arbitrary initial state after inspecting the whole table. It can also assign unrelated gates to exponentially many histories. Query counts alone cannot pay for either operation. The theorems apply to sources with the stated programs, local correctness proofs and uniform prices. They leave the construction of those source programs and a gate-level justification of the prices to the implementer. They give no hardware timings, finite-precision analysis or cost for the separate selector.
+A strategy of type `Table p → Parallel.Strategy ...` can choose an arbitrary initial state after inspecting the whole table. It can also assign unrelated gates to exponentially many histories. Query counts alone cannot pay for either operation. The abstract cost theorems require justification of the prices. The uniform version derives the prices for the emitted instructions. In both cases the implementer must supply the reversible presentation and prove its agreement with the source. Neither result gives hardware timings, finite-precision analysis or a cost for the separate selector.
