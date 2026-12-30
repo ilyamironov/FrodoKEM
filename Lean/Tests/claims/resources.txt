@@ -1,0 +1,69 @@
+# The charged algorithms must occur in the conclusions.
+claim Frodo.Security.Figure5Matching.Resources.cca_joint_resources Frodo.Security.Figure5Matching.Resources.profileScript Frodo.Security.Figure5Matching.Resources.Safe Frodo.Security.Figure5Matching.Resources.erase
+claim Frodo.Security.Figure5Matching.Resources.profile_resources Frodo.Security.Figure5Matching.profileTest Frodo.Security.Figure5Matching.Resources.profileScript
+claim Frodo.Security.SeedOnly.Wire.publicCCA_resources Frodo.Security.SeedOnly.Wire.pricedJointCPA Frodo.Security.QuantumPuncture.Rewind.Meter.Accounted Frodo.Security.SeedOnly.Wire.publicTest
+claim Frodo.Security.SeedOnly.Wire.pricedJointCPA_eq Frodo.Security.SeedOnly.Wire.publicJointCPA Frodo.Security.SeedOnly.Wire.pricedJointCPA
+claim Frodo.Security.QuantumPuncture.Rewind.Meter.erase_clock Frodo.Security.QuantumPuncture.Rewind.Meter.clock Frodo.Security.QuantumPuncture.Rewind.Public.readout
+
+# Arithmetic, finite enumerations and linear equivalences from the release policy.
+review CauSeq.lim Classical.choose
+review Classical.propDecidable Classical.choice
+review Equiv.ofBijective Function.surjInv
+review Equiv.ofBijective._proof_1 Function.surjInv
+review Equiv.ofInjective Function.invFun
+review FloorRing.ofBounded Classical.choose
+review Function.extend Classical.choose
+review Function.leftInverse_invFun Function.invFun
+review Function.leftInverse_surjInv Function.surjInv
+review LinearEquiv.ofInjective Classical.choose
+review LinearEquiv.ofInjective._proof_2 Classical.choose
+review NNReal.instConditionallyCompleteLinearOrderBot Classical.choice
+review NNReal.instConditionallyCompleteLinearOrderBot._proof_6 Classical.choice
+review NNReal.instConditionallyCompleteLinearOrderBot._proof_7 Classical.choice
+review Nonneg.conditionallyCompleteLinearOrder._aux_1 Exists.choose
+review Nonneg.conditionallyCompleteLinearOrder._aux_3 Exists.choose
+review OrderInfSet.choose Exists.choose
+review OrderInfSet.choose._proof_1 Exists.choose
+review OrderSupSet.choose Exists.choose
+review OrderSupSet.choose._proof_1 Exists.choose
+review Quot.out Classical.choose
+review Real.instSupSet Classical.choose
+review Real.pi Classical.choose
+review Set.Finite.fintype Nonempty.some
+review WellFounded.min Classical.choose
+review _private.Mathlib.Algebra.Order.Floor.Defs.0.FloorRing.ofBounded._proof_5 Classical.choose
+review tsum Exists.choose
+
+# Public defaults, expansion and owner rules from the original experiments.
+review Frodo.Security.Figure5Expansion.primitives Classical.choose
+review Frodo.Security.Figure5Matching.defaultD Classical.choice
+review Frodo.Security.Figure5Matching.defaultR Classical.choice
+review Frodo.Security.Figure5Matching.keyAt Classical.choice
+review Frodo.Security.Figure5Matching.owner Exists.choose
+review Frodo.Security.Figure5Matching.reply Classical.choose
+review Frodo.Security.GHS5.publicOwner Exists.choose
+
+# Preserve the original choice on a tie. The cost includes lookup and advice.
+review Frodo.Security.Figure5Matching.Resources.Instance.pick Classical.choose
+
+# nativePlan uses the same dummy witness and digest inverse as tester.
+# Both are public. Charge controller preparation, inverse and lookup costs.
+review Frodo.Security.SeedOnly.Wire.cfg Classical.arbitrary
+review Frodo.Security.SeedOnly.Wire.nativePlan Classical.arbitrary
+review Frodo.Security.SeedOnly.Wire.nativePlan Function.invFun
+review Frodo.Security.SeedOnly.Wire.nativePlan._proof_6 Classical.arbitrary
+review Frodo.Security.SeedOnly.Wire.tester Classical.arbitrary
+review Frodo.Security.SeedOnly.Wire.tester Function.invFun
+review Frodo.Security.SeedOnly.Wire.tester._proof_5 Classical.arbitrary
+review Frodo.Security.SeedOnly.Wire.trialWeight Classical.arbitrary
+review Frodo.Security.SeedOnly.Wire.trialWeight Function.invFun
+
+# Dummy registers and the extension of the preparation isometry.
+# See Meter.replace_preparation and the explicit advice model in Dense.md.
+review Frodo.Security.QuantumPuncture.Rewind.Branch.compile Classical.arbitrary
+review Frodo.Security.QuantumPuncture.Rewind.Branch.compile._proof_2 Classical.arbitrary
+review Frodo.Security.QuantumPuncture.Rewind.Control.Script.toCompiled Exists.choose
+review Frodo.Security.QuantumPuncture.Rewind.Control.Script.toCompiled._proof_3 Exists.choose
+review Frodo.Security.QuantumPuncture.Rewind.Control.Script.toCompiled._proof_5 Exists.choose
+review Frodo.Security.QuantumPuncture.Rewind.Control.compile Classical.arbitrary
+review Frodo.Security.QuantumPuncture.Rewind.Control.compile._proof_1 Classical.arbitrary

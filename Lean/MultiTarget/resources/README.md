@@ -1,0 +1,91 @@
+# What does the CPA distinguisher cost?
+
+The reductions compare a chosen-ciphertext attack on the KEM with a particular chosen-plaintext test of the encryption scheme. To apply a resource-limited CPA guarantee, check that it covers **that test**, including access to the public setup. The cost varies with the source program even at fixed query counts.
+
+| Test in the [paper](../FrodoKEM-CCA-CPA-theorems.pdf) | Lean theorem | What ties the cost to the game? |
+| --- | --- | --- |
+| Classical, §3 | [cca_joint_resources](ClassicalGame.lean) | The same program occurs under `Safe` and, after erasing charges, in the joint CPA advantage. [profile_resources](ClassicalProfile.lean) proves equality with `profileTest`. |
+| Quantum, §4, both modes | [publicCCA_resources](QuantumJoint.lean) | The CPA term runs [priced](QuantumWire.lean). Its response is a distribution over answers with bounded work and storage counters. [priced_eq](QuantumWire.lean) recovers the original adversary. [pricedBranch_eq](QuantumJoint.lean) holds for each setup and each bit. |
+
+These results account for the CPA term of the reductions. They exclude the selector, the separate one-shift distinguisher and the challenger’s own work. Table 4 still reports the same CCA losses.
+
+## Check the results
+
+From the repository root, run the following with the [pinned dependencies](../../BUILD.md).
+
+```sh
+sh Lean/MultiTarget/check.sh --resources
+python3 -B Lean/MultiTarget/resources/count.py --profile 976 --users '2^32' --cap '2^64' --coefficients
+```
+
+The first command builds the imported packages, compiles the [resource modules](modules.txt) and their local dependencies from source, prints the [axiom reports](../ResourcesAudit.lean), checks [statement and choice sites](../../Tests/claims/resources.txt) and replays the local batch in the kernel. It also runs [six independent tests](test_count.py) of the calculator. The second command only needs Python. Use `--all` for all 27 rows. The calculator evaluates the formulas independently of Lean. It assigns no hardware prices.
+
+## Example from Table 4
+
+For FrodoKEM-976 with $u=2^{32}$ users and $c=2^{64}$ slots per user, put $N=uc=2^{96}$. The classical test makes at most $N$ CPA requests and $2^{128}$ public re-encryption attempts. See the [classical work and storage coefficients](Classical.md).
+
+The quantum source has $Q=3\cdot 2^{64}$ active transform queries and at most $d=2^{64}$ attempted decapsulations. Set $t=Q+d$. Here are the worst-path counts, including inverse passes. [Counts.lean](Counts.lean) checks the integer arithmetic and the expansion of the time bound.
+
+| Mode | CPA ciphertexts | Monitor passes | Probe visits | Candidate comparisons before cleanup |
+| --- | ---: | ---: | ---: | ---: |
+| One pass | $2^{96}$ | 1 | $2^{67}$ | $\le 2^{164}$ |
+| Amplified | $2^{96}$ | 24,296,003,999 | $24{,}296{,}003{,}999\cdot 2^{67}$ | $\le 24{,}296{,}003{,}999\cdot 2^{164}$ |
+
+Both modes use the same number of ciphertexts. Amplification draws an iteration index and reuses the ciphertexts throughout. The shared expansion table alone occupies $500{,}736\cdot2^{384}$ bits in the literal representation. This is one reason a claim about a practical time budget requires an implementation argument.
+
+## Quantum work
+
+The two budgets $Q,d$ bound the probe count. [Height.lean](Height.lean) exhibits programs with $Q=d=0$ that require arbitrarily many deferred records in this compiler. The default budget $b$ is the maximum observation depth of the source across all public setups, tables and key lists. A caller may supply any proved bound on observations. The classical result similarly computes a default budget on all source requests.
+
+Choose one work unit. Give every entry in [Front and Rates](QuantumTime.lean) a uniform upper price in that unit, including the inverse and controlled versions where applicable. For one pass put $L=1$. For amplification $L$ is the number of possible draws. Define $p=2L-1$. Let $P,D,M,S,C$ be the alphabets of public keys, digests, messages, salts and ciphertext bodies. The one-time charge $F$ has the following coefficients.
+
+| Operation | Multiplicity |
+| --- | ---: |
+| Receive public input, build controller, finish and measure | 1 each |
+| Draw fallbacks | $u$ |
+| Sample digest, prekey and final-hash entries | $\lvert P\rvert$, $\lvert D\rvert\lvert M\rvert\lvert S\rvert$, $\lvert C\rvert\lvert S\rvert\lvert M\rvert$ |
+| Draw messages | $2N$ |
+| Issue a left-or-right call, sample salt, pad and session key | $N$ each |
+| Draw the iteration index | 1 in amplified mode, 0 otherwise |
+
+Include setup access, the public digest inverse, compilation, initial label and any advice processing in the corresponding first-row prices. The left-or-right price includes sending both messages and receiving the body. The challenger encrypts. [Storage.tapes_uniform](Storage.lean) connects uniform bits to the joint private tape law for the standard widths.
+
+Write $k$ for twice the greatest multiplicity of a salt in the slots. It is at most $2N$ even if every salt coincides. Define $V(k)$ as the following price per visit.
+
+$$
+V(k)=\mathrm{probePrepare}+\mathrm{reference}
+ +2(\mathrm{generate}+k\,\mathrm{compare})+\mathrm{flag}.
+$$
+
+Charge local gates, controlled branches, coherent table lookups, addressing, candidate generation, comparison with the retained message vector and the flag update. The factor two pays for cleaning the match scratch. [comparisons_le](QuantumTime.lean) bounds the logical list lengths on arbitrary basis inputs. A coherent implementation must support the worst branch. The mean occupancy used in the advantage estimate does not give such a guarantee.
+
+The total work charged on every draw is at most
+
+$$
+F+p\big(\mathrm{prepare}+2tV(2N)+\mathrm{decision}\big)
+ +(L-1)\big(\mathrm{hit}+\mathrm{initial}\big).
+$$
+
+Here `prepare` includes all pre-probe processing, `decision` includes the final layer and the last two terms price the reflections. [Clock.lean](Clock.lean) records the costs of the actual iteration draw and the actual controller. The bound follows from [the executed trace](../../FrodoSecurity/SecurityProofs/Quantum/RewindWork.lean) for that draw. Replacing a preparation by another that produces the same input vector preserves the success probability by [replace_preparation](QuantumTime.lean).
+
+## Quantum storage and the cost model
+
+For a finite nonempty alphabet $A$, let $w(A)=\lceil\log_2 |A|\rceil$. Use $X$ for the sampled setup, $T$ for the space of expansion tables, $R$ for encryption seeds, $Z$ for the source workspace including lanes, and $\ell$ for the standard message width. Set $a=|D||M||S|$ and $h=b+2d$. The [storage calculation](Storage.lean) uses the following banks.
+
+| Bank | Bits or logical qubits |
+| --- | --- |
+| Public inputs | $w(X\times T\times P^u\times C^N)$ |
+| Independent private tapes | $\ell(u+6N+\lvert P\rvert+a+\lvert C\rvert\lvert S\rvert\lvert M\rvert)$ |
+| Iteration draw | $\lceil\log_2 L\rceil$ |
+| Reusable coherent register | $\lceil\log_2\Delta\rceil$ |
+| Other live storage | `aux` |
+
+The dimension bound is
+
+$$
+\Delta=(2t+2)|M||Z|(|R|+1)^a (|Z|+a+1+|M|)^h.
+$$
+
+The factors include the flag, a full optional-seed database and the retained records. The [height proof](Height.lean) allows two additional records per attempted decapsulation. [RunCost](QuantumWire.lean) fixes both budgets before sampling the public setup. Include program, advice, indexing, scratch, control, output and any padding for separate physical encodings in `aux`. These are bit widths for a specified layout. They do not estimate a process's resident memory.
+
+**What requires separate evidence?** The Lean proofs establish operation counts and logical storage under the stated pricing conventions. A price of zero simply omits that resource. To use a gate-limited CPA hypothesis, supply implementations meeting the prices, or analyze a circuit directly. [Dense.md](Dense.md) gives a finite, very large circuit bound using nonuniform exact-real advice and charges for synthesis. Its decomposition is a written proof. A uniform compiler, an efficient sparse or lazy representation of the tables, and finite-precision error estimates remain open.

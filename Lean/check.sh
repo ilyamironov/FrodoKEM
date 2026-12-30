@@ -27,7 +27,7 @@ if test "$cache" = yes; then
     set -f
     if test "$scope" = all; then
       # Include the lattice, classical and Figure 5 imports outside GHS25.
-      deps=$(find . ../VCVioCore ../FactoredFrodo ../MultiTarget/lean -name .lake -prune -o -name '*.lean' \
+      deps=$(find . ../VCVioCore ../FactoredFrodo ../MultiTarget/lean ../MultiTarget/resources -name .lake -prune -o -name '*.lean' \
         -exec sed -nE 's/^(public |meta )*import +((Mathlib|Batteries)\.[A-Za-z0-9_.]+).*/\2/p' {} + | LC_ALL=C sort -u)
     else
       deps=$(LC_ALL=C sort -u ../GHS25/mathlib-modules.txt ../GHS25/selector-mathlib.txt)

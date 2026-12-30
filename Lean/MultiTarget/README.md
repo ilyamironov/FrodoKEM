@@ -2,7 +2,7 @@
 
 The [paper](FrodoKEM-CCA-CPA-theorems.pdf) bounds the chosen-ciphertext advantage against salted FrodoKEM with implicit rejection. It uses the notation of [FrodoKEM, Tables 1–3](https://doi.org/10.62056/ayivom2hd). The [LaTeX source](FrodoKEM-CCA-CPA-theorems.tex) is self-contained. The [proof notes](PublicOracles.md) give additional derivations. The [one-shift proof guide](one_shift/README.md) covers Section 5 and Appendix A. The [CSV](FrodoKEM-bounds.csv) lists the query counts, failure inputs and additive loss for each comparison.
 
-**How to read a result.** The paper uses twice the absolute win bias, at most $1$. Table 4 reports $x$ such that the additive loss is at most $2^{-x}$. The rest of the bound is $\lambda$ times the advantage of the particular multi-target FrodoPKE test. For a [worked example and the limits of the resource accounting](../VERIFICATION.md#what-would-make-the-bound-useful), see the review guide.
+**How to read a result.** The paper uses twice the absolute win bias, at most $1$. Table 4 reports $x$ such that the additive loss is at most $2^{-x}$. The rest of the bound is $\lambda$ times the advantage of the particular multi-target FrodoPKE test. See the [worked example](../VERIFICATION.md#what-would-make-the-bound-useful) and [CPA time and storage bounds](resources/README.md). The latter account for the actual tests in the joint experiments, including full tables, local computation and inverse passes. Primitive costs must be justified for the target implementation.
 
 ## Formal verification
 
@@ -76,7 +76,9 @@ Use Lean and Mathlib 4.36.0 and Git. Run the check from `Lean/MultiTarget` in a 
 sh check.sh
 ```
 
-[check.sh](check.sh) builds the imports in [dependencies.txt](dependencies.txt). In the resulting Lake environment, [verify.py](verify.py) compiles [the release modules](modules.txt) in a temporary directory, runs [Audit.lean](Audit.lean) and replays the batch in the Lean kernel. The replay covers the release modules. Their imports are built separately. The release run used local source archives at the pinned dependency revisions and cached Mathlib objects. The repository uses the pinned Git manifest in [FrodoSecurity](../FrodoSecurity/lake-manifest.json).
+For the [CPA resource proofs](resources/README.md) alone, use `sh check.sh --resources`. This selects the [resource modules](resources/modules.txt) and their local import closure. Run `python3 -B resources/count.py --all` for all Table 4 cases without Lean.
+
+The full [check.sh](check.sh) builds the imports in [dependencies.txt](dependencies.txt). In the resulting Lake environment, [verify.py](verify.py) compiles both [the release modules](modules.txt) and [the resource modules](resources/modules.txt) in a temporary directory, runs [Audit.lean](Audit.lean) and [ResourcesAudit.lean](ResourcesAudit.lean) and replays the batch in the Lean kernel. The replay covers the release modules. Lake builds the external imports separately. The release run used local source archives at the pinned dependency revisions and cached Mathlib objects. The repository uses the pinned Git manifest in [FrodoSecurity](../FrodoSecurity/lake-manifest.json).
 
 [verification.txt](verification.txt) is the historical transcript for the original 109-module release at `45931d9`. The current sources also include the public 640 corollaries, the classical uniform-matrix proof, and the classical cell certificates. The [release policies](../Tests/claims/) check the selected statement shapes and choice sites before replay. Replay checks transitive axiom dependencies of **all** safe release declarations, not just the printed reports. `check.sh` also checks both comparison tables.
 

@@ -34,6 +34,8 @@ Run these commands from the checkout root as needed.
 | Command | Coverage |
 | --- | --- |
 | `sh Lean/MultiTarget/check-arithmetic.sh --cache` | Print the classical cell definition and quantum scalar hypotheses, then replay the four arithmetic modules without building the game libraries |
+| `sh Lean/MultiTarget/check.sh --resources` | Compile, audit and replay [CPA resource proofs](MultiTarget/resources/README.md) and local imports, and test the calculator |
+| `python3 -B Lean/MultiTarget/resources/count.py --all` | Report calls, comparisons, work counts and dense tape widths for Table 4 |
 | `sh Lean/MultiTarget/check.sh` | Compile and replay the [multi-target CCA bounds](MultiTarget/FrodoKEM-CCA-CPA-theorems.pdf), audit their statements and axioms, and check the tables |
 | `sh Lean/ExplicitRejection/check.sh --cache` | Build FO, audit the named compilers and replay the standalone library |
 | `python3 -B Lean/Tests/replay_regression.py` | Compile positive and negative audit fixtures with Lean alone |

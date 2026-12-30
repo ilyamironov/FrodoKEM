@@ -2,6 +2,8 @@
 
 This note connects the [paper](FrodoKEM-CCA-CPA-theorems.pdf) to the Lean statements listed in the [proof guide](README.md#formal-verification). Equations (2) and (3) in these notes are (5) and (6) in the current paper. The earlier frequency test and the one-shift test in (9) are different distinguishers. The current computational column uses the [one-shift argument and Appendix A inputs](one_shift/README.md). In the transfer argument below, the independent-noise maximum denoted by $\delta(u)$ is $B_{\mathrm{fresh}}$ in (7) of the current paper.
 
+The [resource analysis](resources/README.md) prices the induced CPA tests in these two reductions. It covers both orders of a classical overlap and both quantum modes. The price of implementing the shared oracle is separate from the query count.
+
 ## Which randomness is shared?
 
 A single public random oracle $T$ expands noise seeds for every user. In the salted construction the first byte is 0x5F in key generation and 0x96 in encryption. Call these restrictions $T_{\rm key}$ and $T_{\rm enc}$. They are independent. Repeated queries at the same address, including queries made by different users, have identical answers. The matrix setup is independent of this oracle.

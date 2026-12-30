@@ -1,3 +1,7 @@
+SecurityProofs.Figure5.DecodeRow
+SecurityProofs.Figure5.ExpansionAtomTable
+SecurityProofs.Figure5.ResidualCCA
+SecurityProofs.Figure5.WeightIdeal
 SecurityProofs.Figure5.IdealExpansionCCA
 SecurityProofs.Figure5.MixtureSecurity
 SecurityProofs.GHSFrodo.Amplification
