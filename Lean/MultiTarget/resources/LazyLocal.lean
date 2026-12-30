@@ -18,26 +18,77 @@ theorem scan_length [DecidableEq C] (parse : D → S → Bits → Option M) (enc
     (dg : D) (ct : C × S) (q : Log R) :
     (scan parse enc dg ct q).length ≤ q.length := List.length_filterMap_le ..
 
-theorem answer_table [DecidableEq C] {PK : Type} (w : Wire PK C M S D K K)
+/-- Track one optional address and the inspected positions of the
+lexicographic comparison. A rejected input causes no comparison. -/
+def compareHit (best : Option Bits) (row : M → Bits) (hit : Option M) : Option Bits × ℕ :=
+  match hit, best with
+  | none, _ => (best,0)
+  | some m, none => (some (row m),0)
+  | some m, some old =>
+    let x := row m
+    let r := earlier x old
+    (some (if r.1 then x else old),r.2)
+
+theorem compareHit_correct (best : Option Bits) (row : M → Bits) (hit : Option M)
+    (width : ℕ) (size : ∀ m, (row m).length ≤ width) :
+    (compareHit best row hit).1 = updateBest row best hit ∧
+    (compareHit best row hit).2 ≤ width+1 := by
+  cases hit with
+  | none => exact ⟨rfl,Nat.zero_le _⟩
+  | some m =>
+    cases best with
+    | none => exact ⟨rfl,Nat.zero_le _⟩
+    | some old => exact ⟨rfl,(earlier_spec (row m) old).2.trans (Nat.succ_le_succ (size m))⟩
+
+/-- The second and third projections count inspected positions and
+charged work respectively. Retain the result of each comparison. -/
+def timedRows (p : Prices) (check : X → Option M) (row : M → Bits) :
+    List X → Option Bits → Option Bits × ℕ × ℕ
+  | [], best => (best,0,p.makeRow)
+  | x :: xs, best =>
+    let r := compareHit best row (check x)
+    let rest := timedRows p check row xs r.1
+    (rest.1,r.2 + rest.2.1,p.perCandidate + rest.2.2)
+
+theorem timedRows_correct (p : Prices) (check : X → Option M) (row : M → Bits)
+    (xs : List X) (best : Option Bits) (width : ℕ) (size : ∀ m, (row m).length ≤ width) :
+    let z := timedRows p check row xs best
+    z.1 = xs.foldl (fun current x => updateBest row current (check x)) best ∧
+    z.2.1 ≤ xs.length * (width+1) ∧ z.2.2 = p.decTime xs.length := by
+  induction xs generalizing best with
+  | nil => simp [timedRows,Prices.decTime]
+  | cons x xs ih =>
+    have charge := compareHit_correct best row (check x) width size
+    obtain ⟨out,len,work⟩ := ih (compareHit best row (check x)).1
+    simp only [timedRows,List.foldl_cons,List.length_cons,Nat.succ_mul]
+    refine ⟨out.trans (by rw [charge.1]),?_,?_⟩
+    · have := charge.2
+      omega
+    · rw [work,Prices.decTime,Prices.decTime,Nat.succ_mul]
+      omega
+
+/-- Exact cost of the scan charged by the controller, even if distinct
+messages re-encrypt to the same ciphertext. -/
+theorem answer_cost [DecidableEq C] {PK : Type} (p : Prices) (w : Wire PK C M S D K K)
     (parse : D → S → Bits → Option M) (enc : M → R → C) (dg : D) (ct : C × S)
-    (q : Log R) (a : ℕ) (bound : q.length ≤ a) :
-    answer w parse enc dg ct q =
-      (tieTable (fun i : Fin a => (scan parse enc dg ct q)[i.val]?)).map
-        (fun m => Figure5Public.addr w m ct.2 dg) := by
-  let z := scan parse enc dg ct q
-  have same : (fun m => m ∈ z) = (fun m => ∃ i : Fin a, z[i.val]? = some m) := by
-    funext m
-    apply propext
-    rw [List.mem_iff_getElem?]
-    constructor
-    · rintro ⟨k,hk⟩
-      have lt := (List.getElem?_eq_some_iff.mp hk).choose
-      exact ⟨⟨k,lt.trans_le ((scan_length parse enc dg ct q).trans bound)⟩,hk⟩
-    · rintro ⟨i,hi⟩
-      exact ⟨i.val,hi⟩
-  rw [answer,same]
-  unfold chooseRow tieTable
-  split <;> rfl
+    (q : Log R) (width : ℕ) (size : ∀ m, (Figure5Public.addr w m ct.2 dg).length ≤ width) :
+    let z := timedRows p (matchOne parse enc dg ct) (fun m => Figure5Public.addr w m ct.2 dg) q none
+    z.1 = answer w parse enc dg ct q ∧ z.2.1 ≤ q.length * (width+1) ∧
+      z.2.2 = p.decTime q.length :=
+  timedRows_correct p _ _ q none width size
+
+open Figure5Profile in
+theorem profile_answer_cost (p : Frodo.KEM.Profile) (prices : Prices)
+    (enc : Field p → Seed p → Body p) (dg : Field p) (ct : Body p × Salt p) (q : Log (Seed p)) :
+    let z := timedRows prices (matchOne (parseRow p) enc dg ct)
+      (fun m => Figure5Public.addr (wire p) m ct.2 dg) q none
+    z.1 = answer (wire p) (parseRow p) enc dg ct q ∧
+    z.2.1 ≤ q.length * (8*(2*p.secBytes + p.saltBytes)+1) ∧ z.2.2 = prices.decTime q.length := by
+  apply answer_cost
+  intro m
+  change (Figure5Wire.field dg ++ Figure5Wire.field m ++ Figure5Wire.field ct.2).length ≤ _
+  simp only [List.length_append, Figure5Wire.field_length]
+  omega
 
 def issues : (ℕ ⊕ HashIndex) ⊕ (Unit ⊕ Unit) → ℕ
   | .inr (.inl ()) => 1

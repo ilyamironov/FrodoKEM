@@ -93,13 +93,9 @@ omit [DecidableEq S] in
 theorem respond_eq (v : Instance Draw u M C S R) (ok : v.Lawful)
     (s : List Key) (i : Fin u) (ct : C × S) :
     v.respond s i ct = reply v.row v.enc v.coins s.toFinset i ct := by
-  have eq : (fun m => m ∈ v.candidates s i ct) =
-      (fun m => v.row i m ct.2 ∈ s.toFinset ∧
-        ct.1 = v.enc i m (v.coins (v.row i m ct.2))) := by
-    funext m
-    exact propext (by rw [List.mem_toFinset, v.candidates_iff ok])
-  rw [Instance.respond,eq]
-  rfl
+  rw [v.respond_min, reply_eq_min _ _ _ _ _ _ (v.candidates s i ct)]
+  intro m
+  rw [List.mem_toFinset, v.candidates_iff ok]
 
 omit [DecidableEq S] in
 theorem erase_meter (v : Instance Draw u M C S R) (ok : v.Lawful)

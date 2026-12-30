@@ -48,7 +48,6 @@ review Frodo.Security.Figure5Matching.defaultR Classical.choice
 review Frodo.Security.Figure5Matching.fixedRows Classical.choice
 review Frodo.Security.Figure5Matching.keyAt Classical.choice
 review Frodo.Security.Figure5Matching.owner Exists.choose
-review Frodo.Security.Figure5Matching.reply Classical.choose
 review Frodo.Security.Lemma4Tight.findOwner Exists.choose
 review Frodo.Security.ROMExt.complete Classical.choice
 review Frodo.Security.SHAKEMatrix.oracle Exists.choose

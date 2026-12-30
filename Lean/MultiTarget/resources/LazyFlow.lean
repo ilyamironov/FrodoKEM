@@ -14,18 +14,25 @@ abbrev Cell (D R SS K : Type) := D × R × SS × K
 abbrev Log (R : Type) := List (Bits × R)
 variable {PK SK C M S D R K SS X : Type} {u cap : ℕ}
 
+def matchOne [DecidableEq C] (parse : D → S → Bits → Option M) (enc : M → R → C)
+    (dg : D) (ct : C × S) (e : Bits × R) : Option M := do
+  let m ← parse dg ct.2 e.1
+  if ct.1 = enc m e.2 then some m else none
+
+/-- The candidate list is used to specify the re-encryption test. -/
 def scan [DecidableEq C] (parse : D → S → Bits → Option M) (enc : M → R → C)
     (dg : D) (ct : C × S) (q : Log R) : List M :=
-  q.filterMap fun e => do
-    let m ← parse dg ct.2 e.1
-    if ct.1 = enc m e.2 then some m else none
+  q.filterMap (matchOne parse enc dg ct)
 
-def chooseRow (row : M → Bits) (hit : M → Prop) : Option Bits :=
-  if h : ∃ m, hit m then some (row (Classical.choose h)) else none
-
+/-- The implementation keeps only the least matching address so far. -/
 def answer [DecidableEq C] (w : Wire PK C M S D K K) (parse : D → S → Bits → Option M)
     (enc : M → R → C) (dg : D) (ct : C × S) (q : Log R) : Option Bits :=
-  chooseRow (fun m => addr w m ct.2 dg) fun m => m ∈ scan parse enc dg ct q
+  selectRows (matchOne parse enc dg ct) (fun m => addr w m ct.2 dg) q
+
+theorem answer_min [DecidableEq C] (w : Wire PK C M S D K K) (parse : D → S → Bits → Option M)
+    (enc : M → R → C) (dg : D) (ct : C × S) (q : Log R) :
+    answer w parse enc dg ct q = ((scan parse enc dg ct q).map (fun m => addr w m ct.2 dg)).min? :=
+  selectRows_min _ _ _
 
 theorem answer_eq [DecidableEq C] (w : Wire PK C M S D K K)
     (parse : D → S → Bits → Option M)
@@ -44,6 +51,7 @@ theorem answer_eq [DecidableEq C] (w : Wire PK C M S D K K)
     rw [scan,List.mem_filterMap,List.mem_toFinset,List.mem_map]
     constructor
     · rintro ⟨e,he,got⟩
+      unfold matchOne at got
       cases hm : parse d ct.2 e.1 with
       | none => simp [hm] at got
       | some y =>
@@ -56,10 +64,10 @@ theorem answer_eq [DecidableEq C] (w : Wire PK C M S D K K)
     · rintro ⟨⟨e,he,same⟩,test⟩
       have hm : parse d ct.2 e.1 = some m := (ok _ _ _ _).mpr same
       have hit : ct.1 = enc i m e.2 := by rw [valid e he,same]; exact test
-      exact ⟨e,he,by simp [hm,hit]⟩
-  unfold answer
-  rw [eq]
-  rfl
+      exact ⟨e,he,by simp [matchOne,hm,hit]⟩
+  rw [answer_min]
+  exact (reply_eq_min row enc coins _ i ct (scan parse (enc i) d ct q)
+    (fun m => Iff.of_eq (congrFun eq m))).symm
 
 variable [DecidableEq C] [DecidableEq S] [Fintype M] [Nonempty M]
   [Fintype S] [Nonempty S] [Fintype SS] [Nonempty SS]

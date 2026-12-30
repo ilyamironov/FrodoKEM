@@ -22,10 +22,10 @@ theorem time_coefficients (p : Prices) (b : Limits) :
     let a := b.steps
     p.time b = p.sourceTime + p.setupTime + (1+a) * p.dispatch +
       b.cover * p.tapeCellTime + b.users * p.fallbackTime +
-      a * p.draw + n * p.challengeDraw + (n+d) * p.makeRow + n * p.leftRight +
-      n * (n+2*g) * p.compareRow + (a+d+g+d*g) * p.lookup +
+      a * p.draw + n * p.challengeDraw + (n+d+d*g) * p.makeRow + n * p.leftRight +
+      (n * (n+2*g) + d*g) * p.compareRow + (a+d+g+d*g) * p.lookup +
       (a+n+g+d*g) * p.append + d*g * p.parse + d*g * p.encrypt +
-      (d*b.cap+d*g) * p.compareCipher + d * p.tie := by
+      (d*b.cap+d*g) * p.compareCipher := by
   dsimp only [Prices.time, Prices.fixed, Prices.controlTime, Prices.controller, Prices.replay,
     Prices.remaining, Prices.issueTime, Prices.readTime, Prices.decTime, Prices.perCandidate]
   ring
@@ -147,35 +147,6 @@ theorem cover_floor (p : Profile) (std : p.variant = .standard) (u cap : ℕ)
         saltBits, ← pow_add, ← pow_add]
   congr 1
   omega
-
-/-- A finite nonuniform implementation of the exact choice in reply.
-The index consists of g optional messages, padded on the right. -/
-def tieTable {g : ℕ} {M : Type} (z : Fin g → Option M) : Option M :=
-  if h : ∃ m, ∃ i, z i = some m then some (Classical.choose h) else none
-
-theorem tieTable_size (M : Type) [Fintype M] (g : ℕ) :
-    Fintype.card (Fin g → Option M) = (Fintype.card M + 1)^g := by
-  simp
-
-theorem tieTable_correct {D : Type → Type} {M S R C : Type} [DecidableEq C] {u g : ℕ}
-    (v : Instance D u M C S R) (s : List Key) (bound : s.length ≤ g) (j : Fin u) (ct : C × S) :
-    v.respond s j ct =
-      (tieTable (fun i : Fin g => (v.candidates s j ct)[i.val]?)).map
-        (fun m => v.row j m ct.2) := by
-  have same : (fun m => m ∈ v.candidates s j ct) =
-      (fun m => ∃ i : Fin g, (v.candidates s j ct)[i.val]? = some m) := by
-    funext m
-    apply propext
-    rw [List.mem_iff_getElem?]
-    constructor
-    · rintro ⟨k, hk⟩
-      have lt := (List.getElem?_eq_some_iff.mp hk).choose
-      exact ⟨⟨k,lt.trans_le ((v.candidates_length s j ct).trans bound)⟩,hk⟩
-    · rintro ⟨i,hi⟩
-      exact ⟨i.val,hi⟩
-  rw [Instance.respond,same]
-  unfold Instance.pick tieTable
-  split <;> rfl
 
 end
 end Frodo.Security.Figure5Matching.Resources

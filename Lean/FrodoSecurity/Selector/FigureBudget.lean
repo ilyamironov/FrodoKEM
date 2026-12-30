@@ -31,21 +31,19 @@ private theorem agree_insert (coins : Bits → R) (seen : Finset Bits) (cache : 
   rw [Function.update_of_ne same]
   exact ok y ((Finset.mem_insert.mp hy).resolve_left (fun e => same (congrArg coins e)))
 
-/-- Equality of the entire matching predicate preserves even the choice
-of witness made when there is more than one match. -/
+/-- The two caches yield the same set of matching rows and the same minimum. -/
 private theorem reply_cache (row : Row u M S) (encrypt : Fin u → M → R → V → C)
     (coins : Bits → R) (seen : Finset Bits) (cache : R → V)
     (T : I ⊕ R → V) (ok : agrees coins seen cache T) (j : Fin u) (ct : C × S) :
     reply row (fun i m r => encrypt i m r (cache r)) coins seen j ct =
     reply row (fun i m r => encrypt i m r (T (.inr r))) coins seen j ct := by
-  let pick := fun p : M → Prop =>
-    if h : ∃ m, p m then some (row j (Classical.choose h) ct.2) else none
+  let pick := fun s : Finset Bits => if h : s.Nonempty then some (s.min' h) else none
   apply congrArg pick
-  funext m
-  apply propext
-  by_cases listed : row j m ct.2 ∈ seen
-  · simp only [ok _ listed]
-  · simp [listed]
+  ext x
+  rw [Finset.mem_filter,Finset.mem_filter]
+  by_cases hx : x ∈ seen
+  · simp only [ok _ hx]
+  · simp [hx]
 
 variable [DecidableEq C] [DecidableEq S] [Fintype M] [Nonempty M]
   [Fintype R] [Nonempty R] [Fintype S] [Nonempty S] [Fintype SS] [Nonempty SS]

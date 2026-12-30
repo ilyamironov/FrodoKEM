@@ -106,10 +106,10 @@ def classical(users, cap, reads, decaps):
     attempts = checked(reads) * checked(decaps)
     fixed = dict(
         sourceTime=1, setupTime=1, dispatch=1, fallbackTime=users,
-        challengeDraw=slots, makeRow=slots+decaps, leftRight=slots,
-        compareRow=slots*(slots + 2*reads), lookup=reads+attempts+decaps,
+        challengeDraw=slots, makeRow=slots+decaps+attempts, leftRight=slots,
+        compareRow=slots*(slots + 2*reads)+attempts, lookup=reads+attempts+decaps,
         append=slots+reads+attempts, parse=attempts, encrypt=attempts,
-        compareCipher=attempts+decaps*cap, tie=decaps,
+        compareCipher=attempts+decaps*cap,
         sourceSpace=1, setupSpace=1, scratch=1, fallbackSpace=users,
         cipherSpace=slots, rowSpace=slots+reads, messageSpace=reads)
     step = dict(dispatch=1, lookup=1, append=1, draw=1)

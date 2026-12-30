@@ -215,8 +215,7 @@ theorem restrict_quota (b : Finset Bits) (out : Bits → O) (a : Tree O u M C)
     exact ih _ _ (h _)
 
 /-- When all logged encryptions passing the parser decrypt correctly,
-the first match already equals the exact reference choice. This lemma
-does not assume the property for arbitrary logs. -/
+the first match already gives the least matching address. -/
 theorem first_on_clean [DecidableEq C] (w : Wire PK C M S D K K)
     (parse : D → S → Bits → Option M) (enc : M → R → C) (dec : C → M)
     (dg : D) (ct : C × S) (q : Log R)
@@ -227,6 +226,7 @@ theorem first_on_clean [DecidableEq C] (w : Wire PK C M S D K K)
     intro m hm
     rw [scan,List.mem_filterMap] at hm
     obtain ⟨e,he,test⟩ := hm
+    unfold matchOne at test
     cases eq : parse dg ct.2 e.1 with
     | none => simp [eq] at test
     | some z =>
@@ -234,18 +234,17 @@ theorem first_on_clean [DecidableEq C] (w : Wire PK C M S D K K)
       · have same : z = m := by simpa [eq,hit] using test
         exact (congrArg dec hit).trans ((clean e he z eq).trans same)
       · simp [eq,hit] at test
-  unfold answer chooseRow
+  rw [answer_min]
   generalize scan parse enc dg ct q = l at *
   cases l with
-  | nil => simp
+  | nil => rfl
   | cons z zs =>
-    split
-    next h =>
-      have eq : Classical.choose h = z :=
-        (single _ (Classical.choose_spec h)).symm.trans (single _ List.mem_cons_self)
-      rw [eq]
-      rfl
-    next h => exact False.elim (h ⟨z,List.mem_cons_self⟩)
+    apply List.min?_eq_some_iff.mpr
+    refine ⟨List.mem_map.mpr ⟨z,List.mem_cons_self,rfl⟩,?_⟩
+    intro y hy
+    obtain ⟨m,hm,rfl⟩ := List.mem_map.mp hy
+    have h : m = z := (single _ hm).symm.trans (single _ List.mem_cons_self)
+    rw [h]
 
 variable [DecidableEq C] [DecidableEq S] [Fintype M] [Nonempty M]
   [Fintype S] [Nonempty S] [Fintype SS] [Nonempty SS]

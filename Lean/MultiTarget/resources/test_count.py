@@ -91,10 +91,10 @@ class CountTests(unittest.TestCase):
             totals.update(["lookup", "append"])
             totals["compareRow"] += 6
         for _ in range(5):
-            totals.update(["tie", "makeRow", "lookup"])
+            totals.update(["makeRow", "lookup"])
             totals["compareCipher"] += 3
             for _ in range(4):
-                totals.update("parse lookup encrypt compareCipher append".split())
+                totals.update("parse lookup encrypt compareCipher append makeRow compareRow".split())
         self.assertEqual(fixed, totals)
         self.assertEqual(step, Counter("dispatch lookup append draw".split()))
         self.assertEqual(address, {"tapeCellTime": 1, "tapeCellSpace": 1})

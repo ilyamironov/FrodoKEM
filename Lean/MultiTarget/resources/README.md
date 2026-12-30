@@ -7,7 +7,8 @@ The reductions compare a chosen-ciphertext attack on the KEM with a particular c
 | [Shared expansion](Shared.md) | [Shared.experiment](SharedStream.lean), [Shared.joint_eq](SharedGame.lean) | One program for all shared tables. Direct calls and re-encryptions use the same tagged oracle. |
 | [Classical lazy sampling](Lazy.md) | [cca_joint_lazy](LazyJoint.lean), [cca_joint_guarded](LazyGuard.lean) | The cache starts empty. Each variant has a distributional equality and its own condition on the finite address set. |
 | [Quantum sparse storage](Sparse.md) | [controller_prefix](SparseController.lean), [support_embedding](SparseWidth.lean) | Every reachable label during a one-pass execution has at most twice the combined probe budget in occupied seed cells. |
-| [Finite private randomness](Polynomial.md) | [publicCCA_cost](OracleCost.lean) | Given one correct monitor, the same seeded circuit appears in the bound and the resource calculation for every iteration draw. |
+| [Preparation](Prep.md) and [branch selection](Dispatch.md) | [packed_compatible](PrepScript.lean), [Schedule.correct](DispatchScript.lean) | The source program prepares the input. A common instruction stream selects gates coherently from the recorded history. |
+| [Compiled monitor](MonitorWork.md) and [finite private randomness](Polynomial.md) | [compiledCCA](MonitorCost.lean), [script_preservation](MonitorPoly.lean) | The joint bound and the time and space estimates use the same seeded program for every iteration draw. |
 | Classical dense reference, §3 | [cca_joint_resources](ClassicalGame.lean) | The same program occurs under `Safe` and, after erasing charges, in the joint CPA advantage. [profile_resources](ClassicalProfile.lean) proves equality with `profileTest`. |
 | Quantum dense reference, §4, both modes | [publicCCA_resources](QuantumJoint.lean) | The CPA term runs [priced](QuantumWire.lean). Its response is a distribution over answers with bounded work and storage counters. [priced_eq](QuantumWire.lean) recovers the original adversary. [pricedBranch_eq](QuantumJoint.lean) holds for each setup and each bit. |
 
@@ -15,7 +16,7 @@ These results account for the CPA term of the reductions. They exclude the selec
 
 ## Polynomial preservation
 
-[Polynomial.md](Polynomial.md) states the time and space theorems, the charged operations and the implementation premises. The classical test needs a priced rule for ties. The quantum test needs a bounded circuit agreeing with the unamplified reference on every input. The proofs cover the seed database, the other private hash functions and shared oracle access. They leave the source-specific circuit construction and primitive prices to the implementation.
+[Polynomial.md](Polynomial.md) states the time and space theorems, the charged operations and the implementation premises. The classical simulator keeps the least matching address in a single scan. The quantum compiler derives one-pass correctness and the pass budget from component programs. An implementation must still exhibit those programs for its source, verify their local action and justify the primitive prices.
 
 ## Check the results
 

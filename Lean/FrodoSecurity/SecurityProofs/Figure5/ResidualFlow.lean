@@ -36,12 +36,38 @@ def Quota : Flow u C S R → (Fin u → ℕ) → Prop
 abbrev Row (u : ℕ) (M S : Type) := Fin u → M → S → Bits
 abbrev Enc (u : ℕ) (M R C : Type) := Fin u → M → R → C
 
-/-- Public re-encryption of a previously queried input. -/
+/-- Among previously queried addresses whose public re-encryption matches,
+return the lexicographically least. This fixes the answer even on histories
+containing a decryption failure. -/
 def reply (row : Row u M S) (enc : Enc u M R C) (coins : Bits → R)
     (seen : Finset Bits) (i : Fin u) (ct : C × S) : Option Bits :=
-  if h : ∃ m, row i m ct.2 ∈ seen ∧ ct.1 = enc i m (coins (row i m ct.2)) then
-    some (row i (Classical.choose h) ct.2)
-  else none
+  let hits := seen.filter fun x => ∃ m, row i m ct.2 = x ∧ ct.1 = enc i m (coins x)
+  if h : hits.Nonempty then some (hits.min' h) else none
+
+/-- An implementation can fold over the matching messages in log order.
+Repeated entries and the order of enumeration have no effect. -/
+theorem reply_eq_min (row : Row u M S) (enc : Enc u M R C) (coins : Bits → R)
+    (seen : Finset Bits) (i : Fin u) (ct : C × S) (l : List M)
+    (h : ∀ m, m ∈ l ↔ row i m ct.2 ∈ seen ∧ ct.1 = enc i m (coins (row i m ct.2))) :
+    reply row enc coins seen i ct = (l.map (fun m => row i m ct.2)).min? := by
+  let hits := seen.filter fun x => ∃ m, row i m ct.2 = x ∧ ct.1 = enc i m (coins x)
+  have mem (x : Bits) : x ∈ hits ↔ x ∈ l.map (fun m => row i m ct.2) := by
+    rw [List.mem_map, Finset.mem_filter]
+    constructor
+    · rintro ⟨hs,m,rfl,he⟩
+      exact ⟨m, (h m).mpr ⟨hs,he⟩, rfl⟩
+    · rintro ⟨m,hm,rfl⟩
+      obtain ⟨hs,he⟩ := (h m).mp hm
+      exact ⟨hs,m,rfl,he⟩
+  change (if e : hits.Nonempty then some (hits.min' e) else none) = _
+  split
+  next e =>
+    exact (List.min?_eq_some_iff.mpr ⟨(mem _).mp (hits.min'_mem e),
+      fun y hy => hits.min'_le y ((mem y).mpr hy)⟩).symm
+  next e =>
+    cases l with
+    | nil => rfl
+    | cons m ms => exact False.elim (e ⟨row i m ct.2, (mem _).mpr (by simp)⟩)
 
 def frozen (b : Finset Bits) (known : Bits → R) (s : Finset Bits) (t : b → R) (x : Bits) :=
   if x ∈ s then known x else extend b known t x

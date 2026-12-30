@@ -1,3 +1,7 @@
+import DispatchCost
+import DispatchWork
+import PrepScript
+import MonitorCost
 import OracleCost
 import LazyGuard
 import SharedStream
@@ -19,8 +23,10 @@ open Frodo.Security.SeedOnly.Wire
 #print axioms time_coefficients
 #print axioms space_coefficients
 #print axioms sourceSteps_bound
-#print axioms tieTable_size
-#print axioms tieTable_correct
+#print axioms Frodo.Security.Figure5Matching.reply_eq_min
+#print axioms earlier_spec
+#print axioms selectRows_min
+#print axioms Instance.respond_min
 #print axioms replay_fee
 #print axioms observationBudget_bound
 #print axioms Meter.coefficients
@@ -48,7 +54,10 @@ open Frodo.Security
 #print axioms Lazy.program_quota
 #print axioms Lazy.guarded_shared
 #print axioms Lazy.first_on_clean
-#print axioms Lazy.answer_table
+#print axioms Lazy.answer_min
+#print axioms Lazy.answer_eq
+#print axioms Lazy.answer_cost
+#print axioms Lazy.profile_answer_cost
 #print axioms Lazy.cca_joint_lazy
 #print axioms Lazy.cca_joint_guarded
 
@@ -96,3 +105,41 @@ open Frodo.Security
 #print axioms Simulation.trace_preservation
 #print axioms Simulation.lazy_access
 #print axioms Simulation.classical_oracle_preservation
+
+open SeedOnly
+
+#print axioms Assembly.Layout.norm
+#print axioms Assembly.checked
+#print axioms Assembly.same_find
+#print axioms Assembly.circuit_run
+#print axioms Assembly.Script.run
+#print axioms Assembly.Compatible.correct
+#print axioms PrivateCoins.Program.reserve_run
+#print axioms PrivateCoins.Program.leaves_eq
+#print axioms PrivateCoins.Dispatch.compile_run
+#print axioms PrivateCoins.Dispatch.compile_charge
+#print axioms PrivateCoins.Dispatch.copy_apply
+#print axioms PrivateCoins.Dispatch.copy_twice
+#print axioms PrivateCoins.Dispatch.copy_cost
+#print axioms PrivateCoins.Dispatch.polynomial
+#print axioms PrivateCoins.Dispatch.copy_polynomial
+#print axioms PrivateCoins.Dispatch.Schedule.compatible
+#print axioms PrivateCoins.Dispatch.Schedule.correct
+#print axioms PrivateCoins.Dispatch.Schedule.bounded
+#print axioms Prep.prefix_prepared
+#print axioms Prep.controller_readout
+#print axioms Prep.packed_controller
+#print axioms Prep.packed_compatible
+#print axioms Prep.script_cost
+#print axioms Prep.script_small
+#print axioms Prep.wires_bits
+#print axioms Prep.wires_preservation
+#print axioms Prep.script_bound
+#print axioms Assembly.Script.compile_cost
+#print axioms Assembly.Script.compile_le
+#print axioms Assembly.joint_bits
+#print axioms Assembly.Script.bounded
+#print axioms Assembly.budget_regular
+#print axioms Assembly.script_preservation
+#print axioms Assembly.assembled
+#print axioms Assembly.compiledCCA

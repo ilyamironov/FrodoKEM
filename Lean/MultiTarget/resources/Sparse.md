@@ -93,8 +93,4 @@ including calls made during uncomputation.
 These bounds concern the seed database. The calling circuit still pays for
 the other oracle interfaces, input and history registers, control logic,
 state preparation and local gates. A bound on occupied cells alone says
-nothing about the cost of selecting among branches. For amplification,
-[`Shared.Monitor.readout`](SharedReadout.lean) requires agreement of the
-one-pass win probability for the chosen circuit. The amplified experiment
-uses that circuit and its inverse. The prefix theorem by itself gives no
-cost bound for running an arbitrary dense preparation unitary backwards.
+nothing about the cost of selecting among branches. The [compiled monitor](MonitorGame.lean) uses the controller's prefix bound to justify its reverse sweep. [Source preparation](Prep.md) and [history-controlled programs](Dispatch.md) have separate cost bounds. [`compiledCCA`](MonitorCost.lean) accounts for the resulting monitor and its inverse in both readout modes under the [component assumptions](Polynomial.md).

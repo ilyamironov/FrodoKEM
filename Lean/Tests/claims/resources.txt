@@ -18,6 +18,18 @@ claim Frodo.Security.SeedOnly.PrivateCoins.Program.same Frodo.Security.SeedOnly.
 claim Frodo.Security.SeedOnly.Wire.shortJoint_eq Frodo.Security.SeedOnly.Wire.publicJointCPA Frodo.Security.SeedOnly.Wire.shortJoint
 claim Frodo.Security.SeedOnly.Wire.publicCCA_cost Frodo.Security.SeedOnly.Wire.shortJoint Frodo.Security.SeedOnly.Wire.monitorTime Frodo.Security.SeedOnly.Wire.monitorSpace Frodo.Security.Simulation.Budget.time Frodo.Security.Simulation.Budget.space
 
+# The reference rule, local compiler semantics, and the costed public test.
+claim Frodo.Security.Figure5Matching.reply_eq_min Frodo.Security.Figure5Matching.reply List.min?
+claim Frodo.Security.Figure5Matching.Resources.Lazy.answer_eq Frodo.Security.Figure5Matching.Resources.Lazy.answer Frodo.Security.Figure5Matching.reply
+claim Frodo.Security.Figure5Matching.Resources.Lazy.profile_answer_cost Frodo.Security.Figure5Matching.Resources.Lazy.timedRows Frodo.Security.Figure5Matching.Resources.Lazy.answer Frodo.Security.Figure5Matching.Resources.Prices.decTime
+claim Frodo.Security.SeedOnly.Prep.packed_controller Frodo.Security.SeedOnly.Prep.prepare Frodo.Security.SeedOnly.Transport.controller Frodo.Security.SeedOnly.Assembly.packedLayout
+claim Frodo.Security.SeedOnly.PrivateCoins.Dispatch.compile_run Frodo.Security.SeedOnly.PrivateCoins.Dispatch.compile Frodo.Security.SeedOnly.PrivateCoins.Dispatch.atBits
+claim Frodo.Security.SeedOnly.PrivateCoins.Dispatch.Schedule.correct Frodo.Security.SeedOnly.PrivateCoins.Dispatch.Schedule.emit Frodo.Security.SeedOnly.Assembly.Script.compile Frodo.Security.QuantumPuncture.Rewind.Public.readout
+claim Frodo.Security.SeedOnly.Assembly.Compatible.correct Frodo.Security.SeedOnly.Assembly.Script.compile Frodo.Security.QuantumPuncture.Rewind.Public.readout
+claim Frodo.Security.SeedOnly.Assembly.assembled Frodo.Security.Shared.Implements Frodo.Security.SeedOnly.Assembly.emit
+claim Frodo.Security.SeedOnly.Assembly.Script.bounded Frodo.Security.SeedOnly.Wire.BoundedMonitor Frodo.Security.SeedOnly.Assembly.budget Frodo.Security.SeedOnly.Assembly.Script.compile
+claim Frodo.Security.SeedOnly.Assembly.compiledCCA Frodo.Security.SeedOnly.Assembly.emit Frodo.Security.SeedOnly.Assembly.budget Frodo.Security.SeedOnly.Wire.shortJoint Frodo.Security.SeedOnly.Wire.monitorTime Frodo.Security.SeedOnly.Wire.monitorSpace Frodo.Security.Simulation.Budget.time Frodo.Security.Simulation.Budget.space
+
 # Arithmetic, finite enumerations and linear equivalences from the release policy.
 review CauSeq.lim Classical.choose
 review Classical.propDecidable Classical.choice
@@ -53,14 +65,14 @@ review Frodo.Security.Figure5Matching.defaultD Classical.choice
 review Frodo.Security.Figure5Matching.defaultR Classical.choice
 review Frodo.Security.Figure5Matching.keyAt Classical.choice
 review Frodo.Security.Figure5Matching.owner Exists.choose
-review Frodo.Security.Figure5Matching.reply Classical.choose
 review Frodo.Security.GHS5.publicOwner Exists.choose
 
-# Preserve the original choice on a tie. The cost includes lookup and advice.
-review Frodo.Security.Figure5Matching.Resources.Instance.pick Classical.choose
-
 # nativePlan uses the same dummy witness and digest inverse as tester.
-# Both are public. Charge controller preparation, inverse and lookup costs.
+# Parts uses the same reference data to state per-gate obligations.
+# Neither the dummy setup nor the inverse is an input to Script.compile.
+review Frodo.Security.SeedOnly.Assembly.Parts Classical.arbitrary
+review Frodo.Security.SeedOnly.Assembly.Parts Function.invFun
+review Frodo.Security.SeedOnly.Assembly.Parts._proof_6 Classical.arbitrary
 review Frodo.Security.SeedOnly.Wire.cfg Classical.arbitrary
 review Frodo.Security.SeedOnly.Wire.nativePlan Classical.arbitrary
 review Frodo.Security.SeedOnly.Wire.nativePlan Function.invFun
@@ -70,6 +82,12 @@ review Frodo.Security.SeedOnly.Wire.tester Function.invFun
 review Frodo.Security.SeedOnly.Wire.tester._proof_5 Classical.arbitrary
 review Frodo.Security.SeedOnly.Wire.trialWeight Classical.arbitrary
 review Frodo.Security.SeedOnly.Wire.trialWeight Function.invFun
+
+# Prep.first and Prep.initial use the fixed blank reply and history labels
+# of Branch.compile. Charge their encoding and initialization in setup.
+review Frodo.Security.SeedOnly.Prep.first Classical.arbitrary
+review Frodo.Security.SeedOnly.Prep.first._proof_1 Classical.arbitrary
+review Frodo.Security.SeedOnly.Prep.initial Classical.arbitrary
 
 # Dummy registers and the extension of the preparation isometry.
 # See Meter.replace_preparation and the explicit advice model in Dense.md.
@@ -98,7 +116,3 @@ review Module.Free.chooseBasis Exists.choose
 review Module.Free.chooseBasis Nonempty.some
 review Module.Free.chooseBasis._proof_1 Exists.choose
 review Polynomial.factor Classical.choose
-
-# Exact tie semantics of the reference reply, charged as Prices.tie.
-# Lazy.first_on_clean handles the unique-message case.
-review Frodo.Security.Figure5Matching.Resources.Lazy.chooseRow Classical.choose

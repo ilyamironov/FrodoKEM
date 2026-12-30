@@ -68,54 +68,45 @@ variable (base : Ietf.Primitives) (pk : Pub p)
 
 local notation "Log" => Lazy.Log (Seed p)
 
-/-- Read the row for each stored seed, whether or not parsing succeeds.
-A local step covers parsing, re-encryption, comparison and list update. -/
-def scan : Log → Program p (List (Field p))
-  | [] => .done []
-  | (x,r)::xs => .ask (.inr r) fun v => .step
-      (bind (fun rest => .done
-        (match parse dg ct.2 x with
-         | none => rest
-         | some m => if ct.1 = encryptBuffer p base pk m r (buffer v) then m::rest else rest))
-        (scan xs))
+/-- One tagged read per entry, even on a failed parse. Each step
+compares at most one address with the retained minimum. -/
+def scan : Log → Option Bits → Program p (Option Bits)
+  | [], best => .done best
+  | (x,r)::xs, best => .ask (.inr r) fun v => .step
+      (scan xs (updateBest (fun m => Figure5Public.addr (wire p) m ct.2 dg) best
+        (Lazy.matchOne parse (fun m seed => encryptBuffer p base pk m seed (buffer v))
+          dg ct (x,r))))
 
-theorem scan_bound (xs : Log) : Within (scan base pk parse dg ct xs) xs.length xs.length := by
-  induction xs with
+theorem scan_bound (xs : Log) (best : Option Bits) :
+    Within (scan base pk parse dg ct xs best) xs.length xs.length := by
+  induction xs generalizing best with
   | nil => exact .done _
   | cons h xs ih =>
     rcases h with ⟨x,r⟩
     apply Within.ask
     intro v
-    apply Within.step
-    exact bind_bound (r := 0) (s := 0) ih (fun _ => .done _)
+    exact .step (ih _)
 
-theorem scan_eq (T : Table p) (xs : Log) :
-    run T (scan base pk parse dg ct xs) =
-      Lazy.scan parse ((pke p (primitives p base T)).encrypt pk) dg ct xs := by
-  induction xs with
+theorem scan_eq (T : Table p) (xs : Log) (best : Option Bits) :
+    run T (scan base pk parse dg ct xs best) =
+      xs.foldl (fun acc y => updateBest (fun m => Figure5Public.addr (wire p) m ct.2 dg) acc
+        (Lazy.matchOne parse ((pke p (primitives p base T)).encrypt pk) dg ct y)) best := by
+  induction xs generalizing best with
   | nil => rfl
   | cons h xs ih =>
     rcases h with ⟨x,r⟩
     have enc (m : Field p) :
         encryptBuffer p base pk m r (buffer (read T (.inr r))) =
           (pke p (primitives p base T)).encrypt pk m r := encryption_eq base pk m r T
-    rw [scan, run, run, run_bind, ih, run]
-    unfold Lazy.scan
-    rw [List.filterMap_cons]
-    cases parse dg ct.2 x with
-    | none => simp
-    | some m =>
-      by_cases hit : ct.1 = (pke p (primitives p base T)).encrypt pk m r <;>
-        simp [enc, hit]
+    rw [scan,run,run,ih,List.foldl_cons]
+    simp only [Lazy.matchOne,enc]
 
 def answer (xs : Log) : Program p (Option Bits) :=
-  bind (fun found => .step (.done
-    (Lazy.chooseRow (fun m => Figure5Public.addr (wire p) m ct.2 dg)
-      (fun m => m ∈ found)))) (scan base pk parse dg ct xs)
+  bind (fun best => .step (.done best)) (scan base pk parse dg ct xs none)
 
 theorem answer_bound (xs : Log) :
     Within (answer base pk parse dg ct xs) xs.length (xs.length + 1) :=
-  bind_bound (r:=0) (s:=1) (scan_bound _ _ _ _ _ _) (fun _ => .step (.done _))
+  bind_bound (r:=0) (s:=1) (scan_bound _ _ _ _ _ _ _) (fun _ => .step (.done _))
 
 theorem answer_eq (T : Table p) (xs : Log) :
     run T (answer base pk parse dg ct xs) =

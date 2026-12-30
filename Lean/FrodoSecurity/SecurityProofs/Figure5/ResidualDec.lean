@@ -89,19 +89,22 @@ private theorem listed (row : Row u M S) (enc : Enc u M R C) (dec : Fin u → C 
     reply row enc (frozen b known seen t) seen i ct =
       if x ∈ seen ∧ ct.1 = enc i m (known x) then some x else none := by
   intro m x
-  unfold reply
-  split
-  next h =>
-    obtain ⟨hs,he⟩ := Classical.choose_spec h
-    rw [frozen,ite_eq_left hs] at he
-    have eq : m = Classical.choose h := (congrArg (dec i) he).trans (hc _ _ _ hs)
-    have hx : x = row i (Classical.choose h) ct.2 := by rw [show x = row i m ct.2 from rfl,eq]
-    rw [hx,eq,ite_eq_left ⟨hs,he⟩]
-  next h =>
-    split
-    next e =>
-      exact False.elim (h ⟨m,e.1, by rw [frozen,ite_eq_left e.1]; exact e.2⟩)
-    · rfl
+  have hit (y : M) :
+      row i y ct.2 ∈ seen ∧ ct.1 = enc i y (frozen b known seen t (row i y ct.2)) ↔
+        y = m ∧ x ∈ seen ∧ ct.1 = enc i m (known x) := by
+    constructor
+    · rintro ⟨hs,he⟩
+      rw [frozen,ite_eq_left hs] at he
+      have eq : m = y := (congrArg (dec i) he).trans (hc _ _ _ hs)
+      subst y
+      exact ⟨rfl,hs,he⟩
+    · rintro ⟨rfl,hs,he⟩
+      exact ⟨hs,by rw [frozen,ite_eq_left hs]; exact he⟩
+  by_cases ok : x ∈ seen ∧ ct.1 = enc i m (known x)
+  · rw [ite_eq_left ok,reply_eq_min _ _ _ _ _ _ [m] (fun y => by rw [hit]; simp [ok])]
+    rfl
+  · rw [ite_eq_right ok,reply_eq_min _ _ _ _ _ _ [] (fun y => by rw [hit]; simp [ok])]
+    rfl
 
 open private DeferredSampling.resample from SecurityProofs.Shared.DeferredSampling
 

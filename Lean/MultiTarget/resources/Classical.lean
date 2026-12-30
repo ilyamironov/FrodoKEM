@@ -1,11 +1,12 @@
 import Std
+import Mathlib.Data.Bool.Basic
+import Mathlib.Data.List.Lex
 
 /-!
 # Classical Figure 5 simulation
 
 The streaming test keeps two logs. Duplicate reads can stay in the read
-log. The implementation of a reply scans only that log, then uses the
-original tie function. ClassicalBridge proves erasure to the CPA test.
+log. One scan retains the least address that passes re-encryption. ClassicalBridge proves erasure to the CPA test.
 -/
 namespace Frodo.Security.Figure5Matching.Resources
 
@@ -36,7 +37,6 @@ structure Prices where
   append : Nat
   parse : Nat
   encrypt : Nat
-  tie : Nat
   leftRight : Nat
   rowSpace : Nat
   cipherSpace : Nat
@@ -79,11 +79,13 @@ def readTime (h : Nat) := h * p.compareRow + p.lookup + p.append
 def issueTime (h s : Nat) :=
   p.challengeDraw + p.makeRow + (h+s) * p.compareRow + p.append + p.leftRight
 
-def perCandidate := p.parse + p.lookup + p.encrypt + p.compareCipher + p.append
+/-- An iteration tests the ciphertext, encodes a matching address and
+compares it to the running minimum. The update is charged as an append. -/
+def perCandidate :=
+  p.parse + p.lookup + p.encrypt + p.compareCipher + p.append + p.makeRow + p.compareRow
 
-/-- The tie price covers the extensional witness selection specified by
-reply on at most reads matching messages. It need not choose the first. -/
-def decTime (s : Nat) := s * p.perCandidate + p.tie + p.makeRow
+/-- The final row charge covers returning the selected address. -/
+def decTime (s : Nat) := s * p.perCandidate + p.makeRow
 
 def logs (h s : Nat) := (h+s) * p.rowSpace + s * p.messageSpace
 
@@ -152,6 +154,69 @@ structure Instance (D : Type → Type) (u : Nat) (M C S R : Type) where
   messages : D M
   salts : D S
 
+/-- Lexicographic comparison and the number of inspected positions.
+The terminal length check counts as one inspection. -/
+def earlier : Key → Key → Bool × Nat
+  | [], [] => (false,1)
+  | [], _::_ => (true,1)
+  | _::_, [] => (false,1)
+  | x::xs, y::ys =>
+    if x = y then
+      let z := earlier xs ys
+      (z.1,z.2+1)
+    else (decide (x < y),1)
+
+theorem earlier_spec (x y : Key) :
+    ((earlier x y).1 = true ↔ x < y) ∧ (earlier x y).2 ≤ x.length+1 := by
+  induction x generalizing y with
+  | nil => cases y <;> simp [earlier, List.nil_lt_cons]
+  | cons a xs ih =>
+    cases y with
+    | nil => simp [earlier, List.not_lt_nil]
+    | cons b ys =>
+      by_cases h : a = b
+      · subst b
+        simp [earlier,(ih ys).1,(ih ys).2]
+      · simp [earlier,List.cons_lt_cons_iff,h]
+
+/-- A scan uses one optional address as its accumulator. -/
+def keep (best : Option Key) (x : Key) : Option Key :=
+  match best with
+  | none => some x
+  | some y => some (if (earlier x y).1 then x else y)
+
+theorem keep_some (x y : Key) : keep (some y) x = some (min y x) := by
+  simp only [keep,(earlier_spec x y).1]
+  split
+  next h => rw [min_eq_right (le_of_lt h)]
+  next h => rw [min_eq_left (le_of_not_gt h)]
+
+def updateBest (row : M → Key) (best : Option Key) (hit : Option M) : Option Key :=
+  match hit with
+  | none => best
+  | some m => keep best (row m)
+
+def selectRows (check : X → Option M) (row : M → Key) (xs : List X) : Option Key :=
+  xs.foldl (fun best x => updateBest row best (check x)) none
+
+private theorem keep_min (xs : List Key) : xs.foldl keep none = xs.min? := by
+  have aux (ys : List Key) (x : Key) :
+      ys.foldl keep (some x) = some (ys.foldl min x) := by
+    induction ys generalizing x with
+    | nil => rfl
+    | cons _ _ ih => rw [List.foldl_cons,keep_some,List.foldl_cons,ih]
+  cases xs with
+  | nil => rfl
+  | cons x xs => exact aux xs x
+
+theorem selectRows_min (check : X → Option M) (row : M → Key) (xs : List X) :
+    selectRows check row xs = ((xs.filterMap check).map row).min? := by
+  rw [←keep_min,List.foldl_map,List.foldl_filterMap]
+  unfold selectRows
+  congr 1
+  funext best x
+  cases h : check x <;> rfl
+
 namespace Instance
 variable (v : Instance D u M C S R)
 
@@ -188,13 +253,12 @@ theorem candidates_iff (ok : v.Lawful) (seen : List Key) (i : Fin u) (ct : C × 
   · rintro ⟨hr,he⟩
     exact ⟨_,hr,by simp [checkOne, (ok i ct.2 _ m).mpr rfl, he]⟩
 
-open scoped Classical
+def respond (seen : List Key) (i : Fin u) (ct : C × S) : Option Key :=
+  selectRows (v.checkOne i ct) (fun m => v.row i m ct.2) seen
 
-noncomputable def pick (i : Fin u) (s : S) (hit : M → Prop) : Option Key :=
-  if h : ∃ m, hit m then some (v.row i (Classical.choose h) s) else none
-
-noncomputable def respond (seen : List Key) (i : Fin u) (ct : C × S) : Option Key :=
-  v.pick i ct.2 fun m => m ∈ v.candidates seen i ct
+theorem respond_min (seen : List Key) (i : Fin u) (ct : C × S) :
+    v.respond seen i ct = ((v.candidates seen i ct).map (fun m => v.row i m ct.2)).min? :=
+  selectRows_min _ _ _
 
 end Instance
 
