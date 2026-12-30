@@ -49,18 +49,37 @@ def randomKeys (cfg : Config p u c) (j : GHS5.Slot u c) := (cfg.tape j.1 j.2).2.
 
 variable [NeZero u] (pr : Ietf.Primitives) (cfg : Config p u c)
 
+/-- Choose the first matching user in public order, with zero as the
+default off the image. This rule is shared by both the tester and the
+selector even when different public keys have the same digest. -/
+def digestOwner (p : Profile) (f : Fin u → Field p) (d : Field p) : Fin u :=
+  (List.finRange u).foldr (fun i old => if f i = d then i else old) 0
+
+theorem digestOwner_unique (f : Fin u → Field p) (h : Function.Injective f)
+    (i : Fin u) : digestOwner p f (f i) = i := by
+  have aux (xs : List (Fin u)) (hx : i ∈ xs) :
+      xs.foldr (fun j old => if f j = f i then j else old) (0 : Fin u) = i := by
+    induction xs with
+    | nil => simp at hx
+    | cons j xs ih =>
+      by_cases e : j = i
+      · simp [e]
+      · rw [List.foldr_cons,ite_eq_right (mt (@h j i) e)]
+        exact ih ((List.mem_cons.mp hx).resolve_left (Ne.symm e))
+  exact aux _ (by simp)
+
 def registered : STU.Base (Field p) (Figure5ChallengeFirstNoF.Secret p)
     (Body p) (Field p) (Seed p) where
   keygen := do
     let keys ← (pke p pr).keygen
     return (cfg.g keys.1,keys.2)
-  encrypt x := (pke p pr).encrypt (cfg.keys (Function.invFun (digest cfg) x)).1
+  encrypt x := (pke p pr).encrypt (cfg.keys (digestOwner p (digest cfg) x)).1
   decrypt sk ct := some ((pke p pr).decrypt sk ct)
 
 theorem registered_enc (inj : Function.Injective (digest cfg)) (i : Fin u) :
     (registered pr cfg).enc (digest cfg i) = (pke p pr).encrypt (cfg.keys i).1 := by
-  change (pke p pr).encrypt (cfg.keys (Function.invFun (digest cfg) (digest cfg i))).1 = _
-  rw [Function.leftInverse_invFun inj i]
+  change (pke p pr).encrypt (cfg.keys (digestOwner p (digest cfg) (digest cfg i))).1 = _
+  rw [digestOwner_unique _ inj i]
 
 theorem reply_dec (inj : Function.Injective (digest cfg)) (G₂ : G₂ p)
     (i : Fin u) (ct : Figure5MeasuredCCA.Cipher p) :

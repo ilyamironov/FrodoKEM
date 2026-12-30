@@ -96,12 +96,10 @@ review _private.SecurityProofs.Classical.Figure5.FreshGenAES.0.Frodo.Security.Fi
 # picks a state preparation; prepare_exists fixes its action on the start state.
 review Frodo.Security.SeedOnly.Wire.cfg Classical.arbitrary
 review Frodo.Security.SeedOnly.Wire.tester Classical.arbitrary
-review Frodo.Security.SeedOnly.Wire.tester Function.invFun
 review Frodo.Security.SeedOnly.Wire.trialWeight Classical.arbitrary
-review Frodo.Security.SeedOnly.Wire.trialWeight Function.invFun
 review Frodo.Security.QuantumPuncture.Rewind.Branch.compile Classical.arbitrary
 review Frodo.Security.QuantumPuncture.Rewind.Control.compile Classical.arbitrary
-review Frodo.Security.SeedOnly.Wire.tester._proof_5 Classical.arbitrary
+review Frodo.Security.SeedOnly.Wire.tester._proof_4 Classical.arbitrary
 review Frodo.Security.QuantumPuncture.Rewind.Branch.compile._proof_2 Classical.arbitrary
 review Frodo.Security.QuantumPuncture.Rewind.Control.Script.toCompiled Exists.choose
 review Frodo.Security.QuantumPuncture.Rewind.Control.compile._proof_1 Classical.arbitrary

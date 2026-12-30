@@ -110,22 +110,17 @@ review Frodo.Security.GHS5.publicOwner Exists.choose
 # Parts uses the same reference data to state per-gate obligations.
 # Neither the dummy setup nor the inverse is an input to Script.compile.
 review Frodo.Security.SeedOnly.Assembly.Parts Classical.arbitrary
-review Frodo.Security.SeedOnly.Assembly.Parts Function.invFun
-review Frodo.Security.SeedOnly.Assembly.Parts._proof_6 Classical.arbitrary
+review Frodo.Security.SeedOnly.Assembly.Parts._proof_5 Classical.arbitrary
 # Refines refers to the same dense plan in its local column tests.
 # The generated stream has neither an inverse-map nor a choice opcode.
 review Frodo.Security.SeedOnly.UniformGate.Refines Classical.arbitrary
-review Frodo.Security.SeedOnly.UniformGate.Refines Function.invFun
-review Frodo.Security.SeedOnly.UniformGate.Refines._proof_6 Classical.arbitrary
+review Frodo.Security.SeedOnly.UniformGate.Refines._proof_5 Classical.arbitrary
 review Frodo.Security.SeedOnly.Wire.cfg Classical.arbitrary
 review Frodo.Security.SeedOnly.Wire.nativePlan Classical.arbitrary
-review Frodo.Security.SeedOnly.Wire.nativePlan Function.invFun
-review Frodo.Security.SeedOnly.Wire.nativePlan._proof_6 Classical.arbitrary
+review Frodo.Security.SeedOnly.Wire.nativePlan._proof_5 Classical.arbitrary
 review Frodo.Security.SeedOnly.Wire.tester Classical.arbitrary
-review Frodo.Security.SeedOnly.Wire.tester Function.invFun
-review Frodo.Security.SeedOnly.Wire.tester._proof_5 Classical.arbitrary
+review Frodo.Security.SeedOnly.Wire.tester._proof_4 Classical.arbitrary
 review Frodo.Security.SeedOnly.Wire.trialWeight Classical.arbitrary
-review Frodo.Security.SeedOnly.Wire.trialWeight Function.invFun
 
 # Prep.first and Prep.initial use the fixed blank reply and history labels
 # of Branch.compile. Charge their encoding and initialization in setup.
@@ -180,3 +175,27 @@ claim Frodo.Security.Figure5Matching.Resources.Indexed.fair_eq Frodo.Security.Fi
 claim Frodo.Security.Figure5Matching.Resources.Indexed.shared_eq Frodo.Security.Figure5Matching.Resources.Indexed.test Frodo.Security.Figure5Matching.Resources.Lazy.test
 claim Frodo.Security.Figure5Matching.Resources.Indexed.cca_joint_indexed Frodo.Security.Figure5Matching.Resources.Indexed.test Frodo.Security.Figure5Matching.Resources.Indexed.measure Frodo.Security.Figure5Matching.Resources.Indexed.pricedTime Frodo.Security.Figure5Matching.Resources.Indexed.pricedSpace Frodo.Security.Figure5Matching.Resources.Indexed.experiment
 claim Frodo.Security.Figure5Matching.Resources.Indexed.standard_prices Frodo.Security.Figure5Matching.Resources.Indexed.tariff
+claim Frodo.Security.SeedOnly.UniformGate.Assembler.parse_emit Frodo.Security.SeedOnly.UniformGate.Assembler.emit Frodo.Security.SeedOnly.UniformGate.Assembler.script
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Compact.next_ok Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Compact.next Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Compact.ops Frodo.Security.SeedOnly.UniformGate.Source.updateState
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Compact.generated_step Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Compact.update Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Compact.code Frodo.Security.SeedOnly.UniformGate.Source.updateState
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Compact.stream_bound Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Compact.code Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.layers
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.execute_eq Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.execute Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.compile Frodo.Security.SeedOnly.UniformGate.Source.run
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.generated Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.program Frodo.Security.SeedOnly.UniformGate.Source.Family.strategy
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.generated_size Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.size Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.layers Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.perLayer
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.branch_eq Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.branch
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.compiledCCA Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.advantage Frodo.Security.SeedOnly.UniformGate.Source.Family.fromMachine
+claim Frodo.Security.SeedOnly.UniformGate.BySetup.cca Frodo.Security.SeedOnly.UniformGate.BySetup.advantage Frodo.Security.SeedOnly.Wire.publicLoss Frodo.Security.SeedOnly.UniformGate.Source.Family.fromMachine
+claim Frodo.Security.SeedOnly.UniformGate.Arithmetic.Schedule.adder_basis Frodo.Security.SeedOnly.UniformGate.Arithmetic.Schedule.adder
+claim Frodo.Security.SeedOnly.UniformGate.Arithmetic.Schedule.multiplier_basis Frodo.Security.SeedOnly.UniformGate.Arithmetic.Schedule.multiplier
+claim Frodo.Security.SeedOnly.UniformGate.Arithmetic.matrix_clean Frodo.Security.SeedOnly.UniformGate.Arithmetic.matrixCircuit Frodo.Security.SeedOnly.UniformGate.Arithmetic.xorBody
+claim Frodo.Security.SeedOnly.UniformGate.Arithmetic.noiseRun_clean Frodo.Security.SeedOnly.UniformGate.Arithmetic.noiseRun
+claim Frodo.Security.SeedOnly.UniformGate.Arithmetic.genCost Frodo.Security.SeedOnly.UniformGate.Arithmetic.genGates Frodo.Security.SeedOnly.UniformGate.Arithmetic.genCalls
+claim Frodo.Security.SeedOnly.UniformGate.Arithmetic.encrypt_clean Frodo.Security.SeedOnly.UniformGate.Arithmetic.encrypt Frodo.Security.SeedOnly.UniformGate.Arithmetic.xorBody
+claim Frodo.Security.SeedOnly.UniformGate.Arithmetic.checked Frodo.Security.SeedOnly.UniformGate.Arithmetic.encryptWork Frodo.Security.SeedOnly.UniformGate.Arithmetic.encryptScratch Frodo.Security.SeedOnly.UniformGate.Arithmetic.encrypt
+claim Frodo.Security.SeedOnly.UniformGate.Arithmetic.oracle_apply Frodo.Security.SeedOnly.UniformGate.Arithmetic.oracle
+claim Frodo.Security.SeedOnly.UniformGate.Arithmetic.no_leak Frodo.Security.SeedOnly.UniformGate.Arithmetic.oracle
+claim Frodo.Security.SeedOnly.UniformGate.Owner.search_eq Frodo.Security.SeedOnly.UniformGate.Owner.search
+claim Frodo.Security.SeedOnly.UniformGate.Arithmetic.QSelected.first Frodo.Security.SeedOnly.UniformGate.Arithmetic.QSelected.run Frodo.Security.SeedOnly.UniformGate.Arithmetic.QSelected.view Frodo.Security.SeedOnly.UniformGate.Arithmetic.QSelected.gates
+claim Frodo.Security.SeedOnly.UniformGate.Arithmetic.QSelected.amplitudes Frodo.Security.SeedOnly.UniformGate.Arithmetic.QSelected.gate
+claim Frodo.Security.SeedOnly.UniformGate.Arithmetic.Blocks.addTokens_le Frodo.Security.SeedOnly.UniformGate.Arithmetic.Blocks.addTokens
+claim Frodo.Security.SeedOnly.UniformGate.Arithmetic.Blocks.mulTokens_le Frodo.Security.SeedOnly.UniformGate.Arithmetic.Blocks.mulTokens

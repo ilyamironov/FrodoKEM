@@ -2,7 +2,7 @@
 
 [§4](../FrodoKEM-CCA-CPA-theorems.pdf) bounds the KEM advantage using the advantage of two particular CPA tests. [`familyCCA`](UniformExecution.lean) gives a family version with polynomial time and space bounds for both tests. It fixes the Frodo profile. Input length, number of users, challenges per user, query counts and workspace can grow.
 
-**The main condition is a second generator.** Given a measured source, supply one generator for its reversible monitor and prove [`Corresponds`](UniformCCA.lean) at every input length. The result does not yet construct that generator for every uniform source. In particular the existence of a short source circuit alone does not discharge the condition.
+[Adaptive compilation](Adaptive.md) produces a typed controller from the measured source and proves both CPA branch laws. The [physical family theorem](UniformExecution.lean) still requires a generator for a reversible monitor and a proof of [`Corresponds`](UniformCCA.lean). Their targets differ. The typed program uses the reference controller, while the physical monitor runs a parsed stream of gates and oracle calls.
 
 ## What to verify
 
@@ -36,12 +36,15 @@ Beyond startup, the bound is at most $K+(B+2L)K$ time and $K$ additional bits or
 
 ## Which parts of the translation are automatic?
 
-* [Straight-line blocks](UniformTranslateDecode.lean) of work gates and shared expansion calls have a [wire layout and a basis proof](UniformTranslate.lean). The decoder rejects unsupported commands. It cannot handle a complete interactive session.
-* [`drive_eq`](UniformControl.lean) separates each source operation from the controller update for its reply. The [reversible transition](UniformTransition.lean) uses one Toffoli per state and possible current reply. [`Family.replay`](UniformHistory.lean) reconstructs the same source program using the observed prefix. In that module, `trace_clean` computes the final controller state from a supplied path, XORs it into the destination and clears intermediate banks. It assumes the replies have already been encoded. The number of states is $(w+1)^3 u$ times a profile-dependent constant for $w+1$ source work bits and $u$ users.
-* [`RowCheck.checked`](UniformRow.lean) compares one ciphertext body with encryption under a supplied public key, message and tagged seed. It queries the shared expansion twice and clears the answer register. At fixed profile and fixed public primitives it can use a [literal bank](UniformRowTable.lean) enumerating the graph of the encryption function. Its size can be exponential in the profile widths. The literal bank is independent of the expansion table.
-* [`RowCheck.first`](UniformExtract.lean) uses the comparator in a fixed-length scan. It checks both presence bits, the digest and salt, and returns the address chosen by the reference controller. The price includes padding and uncomputation. See the [scan formula](Sparse.md#frodo-body-comparison).
+| Component | Lean result |
+| --- | --- |
+| Full adaptive semantics | [`generated`](QAdaptive.lean) translates every source instruction. [`compiledCCA`](QGame.lean) uses the resulting program at all amplification depths. |
+| Tokens | [`parse_emit`](QAssembler.lean) round-trips an execution-order listing with arbitrary probe boundaries. [Straight-line translation](UniformTranslateDecode.lean) covers work gates and shared expansion calls. |
+| Control | [`generated_step`](QCursorTape.lean) checks parsed gate blocks on the current cursor and encoded reply. The [bit layout](QCompact.lean) avoids enumerating replies and latches. |
+| FrodoPKE | [Parsed scalar gates](QArithmeticBlocks.lean) implement word operations. [Reversible encryption](QCost.lean) composes register operations with metered public generator calls. [Coherent comparison](QOracle.lean) uses two shared lookups. |
+| Sparse extraction | [`QSelected.first`](QSelected.lean) resolves the digest owner, fetches the key and returns the reference address. [`amplitudes`](QSelectionGate.lean) covers arbitrary superpositions. The [literal implementation](Sparse.md#frodo-body-comparison) is retained as a separate reference. |
 
-The controller and scan are separate building blocks. For example, a compiler for an adaptive decapsulation must also construct the request from recorded data, find the public key associated with the digest, check the refusal rule, connect the sparse scan to the response, and verify the resulting reversible program against the reference controller. No theorem here composes those operations into a schedule for every measured source.
+[Setup dependence](QSetup.lean) matters if the generator varies. [`BySetup.cca`](QPublic.lean) permits distinct monitor schedules for a finite public descriptor, with a matching proof for each. See the [remaining layout and generation obligations](Adaptive.md#what-can-be-compiled-from-the-measured-source).
 
 ## Reproduction
 

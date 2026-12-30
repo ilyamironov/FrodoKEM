@@ -306,7 +306,7 @@ theorem trialSlot_realized (base : Ietf.Primitives)
       trialSlot base (A (unpack p (Sum.elim T D))) c b (unpack p (Sum.elim T D))
         pk g fb k f v m s j i) q := by
   let e := unpack p (Sum.elim D D)
-  let enc := fun x => (pke p (primitives p base e)).encrypt (pk (Function.invFun (g ∘ pk) x))
+  let enc := fun x => (pke p (primitives p base e)).encrypt (pk (digestOwner p (g ∘ pk) x))
   let a := fun T : Seed p → Buffers p =>
     emit g (Parallel.compile ((A (unpack p (Sum.elim T D))).play pk))
       (Hist.empty : Figure5MeasuredMulti.History p u c)

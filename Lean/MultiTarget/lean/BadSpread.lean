@@ -41,7 +41,7 @@ theorem registered_spread (T : Figure5Expansion.Table p) (ok : ¬ Figure5Expansi
   apply spread_injective
   intro m
   exact Figure5ExpansionAtom.good_injective p base T ok
-    (a.keys (Function.invFun (digest a) d)).1 m
+    (a.keys (digestOwner p (digest a) d)).1 m
 
 variable [Fintype (Setup p u)]
 

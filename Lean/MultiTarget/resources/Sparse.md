@@ -97,6 +97,8 @@ nothing about the cost of selecting among branches. The [compiled monitor](Monit
 
 ## Frodo body comparison
 
+The [arithmetic implementation](Adaptive.md#coherent-equality-and-first-match) computes encryption from live operands and the supplied expansion row. It includes the first matching key on digest collisions. The formulas below describe the earlier literal implementation only.
+
 For the [uniform gate set](Uniform.md), [`RowCheck.first`](UniformExtract.lean) specializes the extraction rule above. Supply the target digest, body, salt and a key whose encryption agrees with the reference encryption at that digest. The implementation runs the same comparison on every slot, including padding. It XORs the selected address into an arbitrary destination and restores the two temporary bits per slot.
 
 Let $h$ be the width of the [comparison input](UniformRow.lean), $r$ the length of its literal list, and $d=2+8(\mathrm{secBytes}+\mathrm{saltBytes})$ the width of the two flags, digest and salt together. The substitution for the row price is

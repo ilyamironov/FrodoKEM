@@ -37,7 +37,7 @@ def tester (v : J → Rich p) : Signed.Test J Msg (Salt p) Coins (Body p) :=
   let g := (v (0,0)).2.2.1
   let fb := fun i => (v (i,0)).2.2.2
   let dig := g ∘ pubs
-  let enc := fun x => (pke p (primitives p base T)).encrypt (pubs (Function.invFun dig x))
+  let enc := fun x => (pke p (primitives p base T)).encrypt (pubs (digestOwner p dig x))
   let t := A.play pubs
   let start : History p u c := Hist.empty
   let witness := cfg (u:=u) base c (Classical.arbitrary _,T,g)

@@ -28,7 +28,7 @@ local notation "J" => GHS5.Slot u c
 def trialWeight (k : Derive p → Field p) (f : F p) (v m : J → Field p)
     (s : J → Salt p) (i : Fin u) : ℝ :=
   let dig := g ∘ pk
-  let enc := fun x => (pke p (primitives p base T)).encrypt (pk (Function.invFun dig x))
+  let enc := fun x => (pke p (primitives p base T)).encrypt (pk (digestOwner p dig x))
   queryWeight ⟨k,f,fb⟩ dig s m v b enc (Classical.arbitrary _)
     (emit g (Parallel.compile (A.play pk)) (Hist.empty : History p u c)) (A.initial pk) Q i
 

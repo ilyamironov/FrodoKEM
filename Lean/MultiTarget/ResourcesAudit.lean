@@ -1,3 +1,8 @@
+import QPublic
+import QArithmeticBlocks
+import QCursorTape
+import QSelectionGate
+import QCost
 import IndexJoint
 import UniformExecution
 import UniformExtract
@@ -321,3 +326,73 @@ open SeedOnly
 #print axioms Indexed.fair_eq
 #print axioms Indexed.shared_eq
 #print axioms Indexed.cca_joint_indexed
+
+#print axioms UniformGate.Assembler.parse_emit
+#print axioms UniformGate.Assembler.emit_le
+#print axioms UniformGate.Assembler.emit_poly
+#print axioms UniformGate.StepCircuit.physical_basis
+#print axioms UniformGate.StepCircuit.physical_twice
+#print axioms UniformGate.Source.Adaptive.Compact.mux_ok
+#print axioms UniformGate.Source.Adaptive.Compact.next_ok
+#print axioms UniformGate.Source.Adaptive.Compact.block_length
+#print axioms UniformGate.Source.Adaptive.Compact.basis
+#print axioms UniformGate.Source.Adaptive.Compact.uncompute
+#print axioms UniformGate.Source.Adaptive.Compact.generated_step
+#print axioms UniformGate.Source.Adaptive.Compact.stream_bound
+#print axioms UniformGate.Source.Adaptive.execute_eq
+#print axioms UniformGate.Source.Adaptive.generated
+#print axioms UniformGate.Source.Adaptive.generated_size
+#print axioms UniformGate.Source.Adaptive.size_poly
+#print axioms UniformGate.Source.Adaptive.test_eq
+#print axioms UniformGate.Source.Adaptive.branch_eq
+#print axioms UniformGate.Source.Adaptive.compiledCCA
+#print axioms UniformGate.Corresponds.gen_iff
+#print axioms UniformGate.Corresponds.aes_iff
+#print axioms UniformGate.Corresponds.shake_iff
+#print axioms UniformGate.Corresponds.win
+#print axioms UniformGate.no_common_schedule
+#print axioms UniformGate.BySetup.win_eq
+#print axioms UniformGate.BySetup.cca
+#print axioms UniformGate.Arithmetic.addXor_eq
+#print axioms UniformGate.Arithmetic.mulXor_eq
+#print axioms UniformGate.Arithmetic.addGates_eq
+#print axioms UniformGate.Arithmetic.mulGates_eq
+#print axioms UniformGate.Arithmetic.Schedule.adder_basis
+#print axioms UniformGate.Arithmetic.Schedule.multiplier_basis
+#print axioms UniformGate.Arithmetic.Schedule.adder_length
+#print axioms UniformGate.Arithmetic.Schedule.multiplier_length
+#print axioms UniformGate.Arithmetic.Blocks.tokens_basis
+#print axioms UniformGate.Arithmetic.Blocks.addTokens_basis
+#print axioms UniformGate.Arithmetic.Blocks.mulTokens_basis
+#print axioms UniformGate.Arithmetic.noiseRun_clean
+#print axioms UniformGate.Arithmetic.noiseRun_bound
+#print axioms UniformGate.Arithmetic.encodeRun_clean
+#print axioms UniformGate.Arithmetic.genXor_eq
+#print axioms UniformGate.Arithmetic.genCost
+#print axioms UniformGate.Arithmetic.matrix_clean
+#print axioms UniformGate.Arithmetic.matrix_cost
+#print axioms UniformGate.Arithmetic.matrix_space
+#print axioms UniformGate.Arithmetic.matrix_bound
+#print axioms UniformGate.Arithmetic.encrypt_clean
+#print axioms UniformGate.Arithmetic.restore
+#print axioms UniformGate.Arithmetic.checked
+#print axioms UniformGate.Arithmetic.profile_limits
+#print axioms UniformGate.Arithmetic.comparison_price
+#print axioms UniformGate.Arithmetic.compare_clean
+#print axioms UniformGate.Arithmetic.compareRow_eq
+#print axioms UniformGate.Arithmetic.oracle_apply
+#print axioms UniformGate.Arithmetic.calls
+#print axioms UniformGate.Arithmetic.no_leak
+#print axioms UniformGate.Owner.search_eq
+#print axioms UniformGate.Owner.route_eq
+#print axioms UniformGate.Owner.linear
+#print axioms UniformGate.Arithmetic.QExtract.first
+#print axioms UniformGate.Arithmetic.QExtract.first_inv
+#print axioms UniformGate.Arithmetic.QExtract.polynomial
+#print axioms UniformGate.Arithmetic.QSelected.first
+#print axioms UniformGate.Arithmetic.QSelected.space
+#print axioms UniformGate.Arithmetic.QSelected.polynomial
+#print axioms UniformGate.Arithmetic.QSelected.basis
+#print axioms UniformGate.Arithmetic.QSelected.amplitudes
+#print axioms UniformGate.Arithmetic.Blocks.addTokens_le
+#print axioms UniformGate.Arithmetic.Blocks.mulTokens_le
