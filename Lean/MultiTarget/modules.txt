@@ -108,6 +108,10 @@ ReleaseCoefficients
 ReleaseQuantum
 ReleaseClassical
 ReleasePhase
+OnePassSigned
+OnePassGames
+OnePassProfile
+OnePassJoint
 ClassicalTable
 ClassicalCompact
 ClassicalDLWE

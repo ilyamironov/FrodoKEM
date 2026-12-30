@@ -16,6 +16,7 @@ import Selector.SeedPrefix
 import ReleasePhase
 import ReleaseClassical
 import ReleaseQuantum
+import OnePassJoint
 import PublicEnd
 import EqualJoint
 import StandardDLWE
@@ -145,6 +146,17 @@ open Frodo.Security.SeedOnly
 #print axioms Wire.publicDifference_eq
 #print axioms Wire.publicCCA_signedSetup
 #print axioms Wire.publicCCA_joint
+#print axioms Signed.delta_once_sharp
+#print axioms Transport.simulator_once
+#print axioms Wire.onePass_signedSetup
+#print axioms Wire.onePassProfile
+#print axioms Wire.publicJointFail_eq_message
+#print axioms Wire.publicCCA_onePass_expanded
+#print axioms Wire.publicCCA_onePass_sharp
+#print axioms Wire.publicCCA_onePass
+#print axioms Wire.publicCCA_onePass32
+#check Wire.publicCCA_onePass
+#check Wire.publicCCA_onePass32
 #print axioms Wire.DirectReads.expansionXor
 #print axioms Wire.DirectReads.encryptionOnly
 #print axioms Wire.SourceCounted.of_tagged

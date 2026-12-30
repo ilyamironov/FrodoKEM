@@ -28,7 +28,7 @@ Both CPA procedures can implement the same rule at every $T$ because $T$ belongs
 
 ## From the full reductions to (2) and (3)
 
-The [classical reduction](../FrodoSecurity/SecurityProofs/Figure5/WeightCCA.lean) and [quantum reduction](lean/PublicJoint.lean) apply to the games in Section 2. Separate Lean lemmas check the [classical arithmetic](lean/ReleaseClassical.lean), the [sharper one-pass estimate](lean/ReleasePhase.lean) and the [quantum arithmetic](lean/ReleaseQuantum.lean). The argument below identifies their inputs. In particular, it explains where to apply the sharper monitor estimate in the quantum reduction. This substitution through the intermediate game comparisons is a written argument. The original game theorem still uses the original phase estimate.
+The [classical reduction](../FrodoSecurity/SecurityProofs/Figure5/WeightCCA.lean) and [joint quantum reduction](lean/PublicJoint.lean) apply to the games in Section 2. The [one-pass theorem](lean/OnePassJoint.lean) also incorporates the [sharper phase estimate](lean/ReleasePhase.lean) and the [compact arithmetic](lean/ReleaseQuantum.lean) in a single game inequality. The amplified bound continues to use the original estimate.
 
 ### Common estimates
 
@@ -104,7 +104,9 @@ $$
 \tfrac53 t\Delta+\tfrac{80}{3}t^2 k/M.
 $$
 
-The lemma [Trial.signed_once_sharp](lean/ReleasePhase.lean) proves the signed estimate before substituting $2k$ candidates per probe. Its right-hand side is $5/6$ times the one-pass expression in [Signed.once](lean/Signed.lean), including the signed CPA difference. It remains nonnegative even on separately charged setups. The lemma [signed_average_sharp](lean/ReleasePhase.lean) averages trials with the same bounds. To use this estimate in the game comparison, replace the one-pass inequality at each eligible trial, retaining the same charge for all other events. Average as in [SignedMean.lean](lean/SignedMean.lean) and [PublicSigned.lean](lean/PublicSigned.lean), using $\mathbb E k\le\tau$. Only after averaging do we take the absolute value of $\mathbb E\Delta$, which is the CPA advantage. We may then increase its multiplier from $5t/3$ to $2t$. Consequently the full expression above also holds with $G=(80/3)t^2$ for one pass. No other term changes. We keep the original estimate for amplification.
+[Signed.delta_once_sharp](lean/OnePassSigned.lean) applies [Trial.signed_once_sharp](lean/ReleasePhase.lean) to the compiled monitor and averages over messages, salts, encryption randomness and private coins, using $\mathbb E k\le\tau$. In [OnePassGames.lean](lean/OnePassGames.lean), `simulator_once` retains the issuance and collision costs. Even on a setup charged a unit loss, `onePass_nonneg` proves that the signed contribution plus the guessing term is nonnegative. This lets the CPA test run on the full setup distribution.
+
+[publicCCA_onePass_expanded](lean/OnePassJoint.lean) takes the absolute value of $\mathbb E\Delta$ after averaging over the public matrix setup. This gives $\lambda=5t/3$ and $G=(80/3)t^2$. [onePassProfile](lean/OnePassProfile.lean) converts the standard profiles to the scalar expression below, including the duplicate-key and exceptional probabilities. The compact theorem `publicCCA_onePass_sharp` retains $5t/3$. The paper's $2t$ follows by nonnegativity of the CPA advantage. [publicJointFail_eq_message](lean/OnePassJoint.lean) identifies the selector’s success with the fresh-encryption game for message zero.
 
 **Collecting the terms.** For (3) use $L=\max\{1,\lceil\sqrt{2t}\rceil\}$. The proposed loss for $N\le t^2$ is
 

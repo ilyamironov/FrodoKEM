@@ -19,6 +19,9 @@ claim Frodo.Security.MultiTarget640.publicTable4 Frodo.Security.SeedOnly.Wire.pu
 claim Frodo.Security.MultiTarget640.publicSelected Frodo.Security.SeedOnly.Wire.publicAdv
 claim Frodo.Security.MultiTarget640.publicJointSelected Frodo.Security.SeedOnly.Wire.publicJointCPA
 claim Frodo.Security.SeedOnly.Wire.publicCCA_joint Frodo.Security.SeedOnly.Wire.publicJointAdv Frodo.Security.SeedOnly.Wire.publicJointCPA
+claim Frodo.Security.SeedOnly.Wire.publicCCA_onePass_sharp Frodo.Security.SeedOnly.Wire.publicJointAdv Frodo.Security.SeedOnly.Wire.publicJointCPA Frodo.Security.SeedOnly.Wire.publicJointFail
+claim Frodo.Security.SeedOnly.Wire.publicCCA_onePass Frodo.Security.SeedOnly.Wire.publicJointAdv Frodo.Security.SeedOnly.Wire.publicJointCPA Frodo.Security.SeedOnly.Wire.publicJointFail
+claim Frodo.Security.SeedOnly.Wire.publicCCA_onePass32 Frodo.Security.SeedOnly.Wire.publicJointAdv Frodo.Security.SeedOnly.Wire.publicJointCPA Frodo.Security.SeedOnly.Wire.publicJointFail
 claim Frodo.Security.SeedOnly.Wire.publicMessage_nfDLWE
 claim Frodo.Security.SeedOnly.Wire.publicCCA_nfDLWE
 claim Frodo.Security.SeedOnly.Wire.publicChooser_nfDLWE
