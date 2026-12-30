@@ -4,10 +4,18 @@ The reductions compare a chosen-ciphertext attack on the KEM with a particular c
 
 | Test in the [paper](../FrodoKEM-CCA-CPA-theorems.pdf) | Lean theorem | What ties the cost to the game? |
 | --- | --- | --- |
-| Classical, §3 | [cca_joint_resources](ClassicalGame.lean) | The same program occurs under `Safe` and, after erasing charges, in the joint CPA advantage. [profile_resources](ClassicalProfile.lean) proves equality with `profileTest`. |
-| Quantum, §4, both modes | [publicCCA_resources](QuantumJoint.lean) | The CPA term runs [priced](QuantumWire.lean). Its response is a distribution over answers with bounded work and storage counters. [priced_eq](QuantumWire.lean) recovers the original adversary. [pricedBranch_eq](QuantumJoint.lean) holds for each setup and each bit. |
+| [Shared expansion](Shared.md) | [Shared.experiment](SharedStream.lean), [Shared.joint_eq](SharedGame.lean) | One program for all shared tables. Direct calls and re-encryptions use the same tagged oracle. |
+| [Classical lazy sampling](Lazy.md) | [cca_joint_lazy](LazyJoint.lean), [cca_joint_guarded](LazyGuard.lean) | The cache starts empty. Each variant has a distributional equality and its own condition on the finite address set. |
+| [Quantum sparse storage](Sparse.md) | [controller_prefix](SparseController.lean), [support_embedding](SparseWidth.lean) | Every reachable label during a one-pass execution has at most twice the combined probe budget in occupied seed cells. |
+| [Finite private randomness](Polynomial.md) | [publicCCA_cost](OracleCost.lean) | Given one correct monitor, the same seeded circuit appears in the bound and the resource calculation for every iteration draw. |
+| Classical dense reference, §3 | [cca_joint_resources](ClassicalGame.lean) | The same program occurs under `Safe` and, after erasing charges, in the joint CPA advantage. [profile_resources](ClassicalProfile.lean) proves equality with `profileTest`. |
+| Quantum dense reference, §4, both modes | [publicCCA_resources](QuantumJoint.lean) | The CPA term runs [priced](QuantumWire.lean). Its response is a distribution over answers with bounded work and storage counters. [priced_eq](QuantumWire.lean) recovers the original adversary. [pricedBranch_eq](QuantumJoint.lean) holds for each setup and each bit. |
 
 These results account for the CPA term of the reductions. They exclude the selector, the separate one-shift distinguisher and the challenger’s own work. Table 4 still reports the same CCA losses.
+
+## Polynomial preservation
+
+[Polynomial.md](Polynomial.md) states the time and space theorems, the charged operations and the implementation premises. The classical test needs a priced rule for ties. The quantum test needs a bounded circuit agreeing with the unamplified reference on every input. The proofs cover the seed database, the other private hash functions and shared oracle access. They leave the source-specific circuit construction and primitive prices to the implementation.
 
 ## Check the results
 
@@ -18,9 +26,9 @@ sh Lean/MultiTarget/check.sh --resources
 python3 -B Lean/MultiTarget/resources/count.py --profile 976 --users '2^32' --cap '2^64' --coefficients
 ```
 
-The first command builds the imported packages, compiles the [resource modules](modules.txt) and their local dependencies from source, prints the [axiom reports](../ResourcesAudit.lean), checks [statement and choice sites](../../Tests/claims/resources.txt) and replays the local batch in the kernel. It also runs [six independent tests](test_count.py) of the calculator. The second command only needs Python. Use `--all` for all 27 rows. The calculator evaluates the formulas independently of Lean. It assigns no hardware prices.
+The first command builds the imported packages, compiles the [resource modules](modules.txt) and their local dependencies from source, prints the [axiom reports](../ResourcesAudit.lean), checks [statement and choice sites](../../Tests/claims/resources.txt) and replays the local batch in the kernel. It also runs [six independent tests](test_count.py) of the calculator. The second command only needs Python. Use `--all` for all 27 rows. The calculator evaluates the dense reference formulas independently of Lean. It assigns no hardware prices.
 
-## Example from Table 4
+## Dense reference costs for Table 4
 
 For FrodoKEM-976 with $u=2^{32}$ users and $c=2^{64}$ slots per user, put $N=uc=2^{96}$. The classical test makes at most $N$ CPA requests and $2^{128}$ public re-encryption attempts. See the [classical work and storage coefficients](Classical.md).
 
@@ -88,4 +96,4 @@ $$
 
 The factors include the flag, a full optional-seed database and the retained records. The [height proof](Height.lean) allows two additional records per attempted decapsulation. [RunCost](QuantumWire.lean) fixes both budgets before sampling the public setup. Include program, advice, indexing, scratch, control, output and any padding for separate physical encodings in `aux`. These are bit widths for a specified layout. They do not estimate a process's resident memory.
 
-**What requires separate evidence?** The Lean proofs establish operation counts and logical storage under the stated pricing conventions. A price of zero simply omits that resource. To use a gate-limited CPA hypothesis, supply implementations meeting the prices, or analyze a circuit directly. [Dense.md](Dense.md) gives a finite, very large circuit bound using nonuniform exact-real advice and charges for synthesis. Its decomposition is a written proof. A uniform compiler, an efficient sparse or lazy representation of the tables, and finite-precision error estimates remain open.
+**What requires separate evidence?** The Lean proofs establish operation counts and logical storage under the stated pricing conventions. A price of zero simply omits that resource. To use a gate-limited CPA hypothesis, supply implementations meeting the prices, or analyze a circuit directly. [Dense.md](Dense.md) gives a finite, very large circuit bound using nonuniform exact-real advice and charges for synthesis. Its decomposition is a written proof. For a shared oracle with on-demand private storage, use the [separate bounds and assumptions](Polynomial.md). The proofs give no uniform compiler for arbitrary source strategies or finite-precision error estimates.

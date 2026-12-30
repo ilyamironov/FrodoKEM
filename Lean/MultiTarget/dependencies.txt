@@ -71,3 +71,12 @@ Selector.GaussianCCA
 Selector.GaussianGenerator
 Selector.DuplicateJoint
 Selector.SeedPrefix
+SecurityProofs.Quantum.Figure5.LimitedReversible
+SecurityProofs.Quantum.LimitedGates
+SecurityProofs.Quantum.RewindGateDegree
+SecurityProofs.Quantum.RewindReplace
+SecurityProofs.Quantum.SparsePort
+SecurityProofs.Quantum.SparseSlotCost
+SecurityProofs.AppendixC.SaltPostprocess
+Selector.ClassicalBudget
+Selector.FigureKeys

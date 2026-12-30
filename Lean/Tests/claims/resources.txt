@@ -5,6 +5,19 @@ claim Frodo.Security.SeedOnly.Wire.publicCCA_resources Frodo.Security.SeedOnly.W
 claim Frodo.Security.SeedOnly.Wire.pricedJointCPA_eq Frodo.Security.SeedOnly.Wire.publicJointCPA Frodo.Security.SeedOnly.Wire.pricedJointCPA
 claim Frodo.Security.QuantumPuncture.Rewind.Meter.erase_clock Frodo.Security.QuantumPuncture.Rewind.Meter.clock Frodo.Security.QuantumPuncture.Rewind.Public.readout
 
+# Shared T, classical deferred sampling and the bounded quantum implementation.
+claim Frodo.Security.Shared.Program.encryption_eq Frodo.Security.Shared.Program.run
+claim Frodo.Security.Figure5Matching.Resources.Lazy.shared_eq Frodo.Security.Figure5Matching.Resources.Lazy.test Frodo.Security.Figure5Matching.profileTest
+claim Frodo.Security.Figure5Matching.Resources.Lazy.run_mass Frodo.Security.Figure5Matching.Resources.Lazy.run Frodo.Security.Figure5Matching.Resources.Lazy.fixed
+claim Frodo.Security.Figure5Matching.Resources.Lazy.cca_joint_lazy Frodo.Security.Figure5Matching.Resources.Lazy.test Frodo.Security.Figure5Matching.Resources.Lazy.Checked Frodo.Security.Figure5Matching.Resources.Lazy.work
+claim Frodo.Security.Shared.joint_eq Frodo.Security.Shared.joint Frodo.Security.SeedOnly.Wire.publicJointCPA
+claim Frodo.Security.SeedOnly.SparseDB.query_exact Frodo.Security.QuantumPuncture.Rewind.Frame.gRead Frodo.Security.SeedOnly.SparseDB.readWork
+claim Frodo.Security.SeedOnly.SparseDB.extraction_exact Frodo.Security.SeedOnly.SparseDB.sweep Frodo.Security.SeedOnly.SparseDB.extractWork
+claim Frodo.Security.SeedOnly.SparseDB.controller_prefix Frodo.Security.SeedOnly.Transport.controller Frodo.Security.SeedOnly.SparseDB.Within
+claim Frodo.Security.SeedOnly.PrivateCoins.Program.same Frodo.Security.SeedOnly.PrivateCoins.eval Frodo.Security.Shared.Monitor.output
+claim Frodo.Security.SeedOnly.Wire.shortJoint_eq Frodo.Security.SeedOnly.Wire.publicJointCPA Frodo.Security.SeedOnly.Wire.shortJoint
+claim Frodo.Security.SeedOnly.Wire.publicCCA_cost Frodo.Security.SeedOnly.Wire.shortJoint Frodo.Security.SeedOnly.Wire.monitorTime Frodo.Security.SeedOnly.Wire.monitorSpace Frodo.Security.Simulation.Budget.time Frodo.Security.Simulation.Budget.space
+
 # Arithmetic, finite enumerations and linear equivalences from the release policy.
 review CauSeq.lim Classical.choose
 review Classical.propDecidable Classical.choice
@@ -67,3 +80,25 @@ review Frodo.Security.QuantumPuncture.Rewind.Control.Script.toCompiled._proof_3 
 review Frodo.Security.QuantumPuncture.Rewind.Control.Script.toCompiled._proof_5 Exists.choose
 review Frodo.Security.QuantumPuncture.Rewind.Control.compile Classical.arbitrary
 review Frodo.Security.QuantumPuncture.Rewind.Control.compile._proof_1 Classical.arbitrary
+
+# The fixed binary field and its coordinate basis. Coefficient sampling
+# uses uniform_coefficients. Basis construction or advice must be charged.
+review AdjoinRoot.instGroupWithZero Classical.choose
+review AdjoinRoot.instGroupWithZero._proof_1 Classical.choose
+review AdjoinRoot.instGroupWithZero._proof_2 Classical.choose
+review AdjoinRoot.instGroupWithZero._proof_3 Classical.choose
+review AdjoinRoot.instGroupWithZero._proof_4 Classical.choose
+review AdjoinRoot.instGroupWithZero._proof_6 Classical.choose
+review AdjoinRoot.instGroupWithZero._proof_7 Classical.choose
+review Fintype.ofFinite Nonempty.some
+review Ideal.quotientKerAlgEquivOfSurjective Classical.choose
+review Ideal.quotientKerAlgEquivOfSurjective._proof_2 Classical.choose
+review Module.Free.ChooseBasisIndex Exists.choose
+review Module.Free.chooseBasis Exists.choose
+review Module.Free.chooseBasis Nonempty.some
+review Module.Free.chooseBasis._proof_1 Exists.choose
+review Polynomial.factor Classical.choose
+
+# Exact tie semantics of the reference reply, charged as Prices.tie.
+# Lazy.first_on_clean handles the unique-message case.
+review Frodo.Security.Figure5Matching.Resources.Lazy.chooseRow Classical.choose
