@@ -4,7 +4,11 @@ A family of counts $f$ is [polynomially bounded](Polynomial.lean) if there are c
 
 The paper has three fixed Frodo profiles. The family statements allow counts and widths to vary. For example, issuing all $uc$ challenges takes polynomial time only if their number is polynomial in the chosen size parameter. A polynomial in $c$ can be exponential in the bit length of $c$.
 
-## Classical test
+## Indexed classical test
+
+[`polynomial`](IndexFamily.lean) covers the [time and storage bounds](Indexed.md) of [`cca_joint_indexed`](IndexJoint.lean). The source must bound its own computation, ordinary requests, tagged reads and public hash-input lengths. The proof charges trie operations and [FrodoPKE encryption](IndexEncryption.lean), with explicit surcharges for externally priced services. The indexed phase visits at most one digest group per public derivation query.
+
+## Classical scan
 
 Let $a$ bound ordinary source steps, $b$ bound source calls to the shared oracle and $x$ price one shared call. For a source satisfying [`Reads b a`](SharedClassical.lean), [`lazy_access`](OracleCost.lean) proves three bounds on the same computation.
 

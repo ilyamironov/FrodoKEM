@@ -1,3 +1,4 @@
+import IndexJoint
 import UniformExecution
 import UniformExtract
 import UniformTranslateDecode
@@ -257,3 +258,66 @@ open SeedOnly
 #print axioms UniformGate.RowCheck.first_poly
 #print axioms UniformGate.RowCheck.scan_space
 #print axioms UniformGate.RowCheck.scan_poly
+
+-- Indexed classical reduction and primitive costs
+#print axioms Indexed.Trie.fetch_eq
+#print axioms Indexed.Trie.insert_eq
+#print axioms Indexed.Trie.get_put
+#print axioms Indexed.Owners.bounds
+#print axioms Indexed.Owners.mult_le
+#print axioms Indexed.Owners.mult_unique
+#print axioms Indexed.split_ok
+#print axioms Indexed.split_decode
+#print axioms Indexed.split_cost
+#print axioms Indexed.user_cost
+#print axioms Indexed.digest_cost
+#print axioms Indexed.cipher_cost
+#print axioms Indexed.addr_cost
+#print axioms Indexed.pk_cost
+#print axioms Indexed.final_cost
+#print axioms Indexed.prefer_eq
+#print axioms Indexed.bucket_cost
+#print axioms Indexed.indexRow_get
+#print axioms Indexed.indexRow_cost
+#print axioms Indexed.Good.logged
+#print axioms Indexed.Good.issued
+#print axioms Indexed.fixed_program
+#print axioms Indexed.Plan.Fits.bound
+#print axioms Indexed.stream_fits
+#print axioms Indexed.single_bucket
+#print axioms Indexed.program_fits
+#print axioms Indexed.program_quota
+#print axioms Indexed.tally_quota
+#print axioms Indexed.profile_width
+#print axioms Indexed.run_eq
+#print axioms Indexed.run_checked
+#print axioms Indexed.metered_run
+#print axioms Indexed.erase_measure
+#print axioms Indexed.Draw.binary_cost
+#print axioms Indexed.Draw.sample_mass
+#print axioms Indexed.Draw.laws
+#print axioms Indexed.Draw.total_bound
+#print axioms Indexed.Draw.tally
+#print axioms Indexed.Draw.cache_game
+#print axioms Indexed.Encryption.checked
+#print axioms Indexed.Encryption.refines
+#print axioms Indexed.Encryption.metered_bound
+#print axioms Indexed.Encryption.metered_eq
+#print axioms Indexed.Encryption.quadratic
+#print axioms Indexed.Encryption.request_bytes
+#print axioms Indexed.Encryption.layout_widths
+#print axioms Indexed.Encryption.scalar_width
+#print axioms Indexed.target_eq
+#print axioms Indexed.program_access_g
+#print axioms Indexed.experiment_access
+#print axioms Indexed.report_bound
+#print axioms Indexed.experiment_bound
+#print axioms Indexed.priced_bound
+#print axioms Indexed.standard_prices
+#print axioms Indexed.time_poly
+#print axioms Indexed.space_poly
+#print axioms Indexed.polynomial
+#print axioms Indexed.measured_eq
+#print axioms Indexed.fair_eq
+#print axioms Indexed.shared_eq
+#print axioms Indexed.cca_joint_indexed

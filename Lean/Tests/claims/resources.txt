@@ -160,3 +160,23 @@ review Module.Free.chooseBasis Exists.choose
 review Module.Free.chooseBasis Nonempty.some
 review Module.Free.chooseBasis._proof_1 Exists.choose
 review Polynomial.factor Classical.choose
+
+# Indexed classical game, charges and primitive implementations
+claim Frodo.Security.Figure5Matching.Resources.Indexed.fixed_program Frodo.Security.Figure5Matching.Resources.Indexed.program Frodo.Security.Figure5Matching.Resources.Lazy.program Frodo.Security.Figure5Matching.Resources.Lazy.fixed
+claim Frodo.Security.Figure5Matching.Resources.Indexed.stream_fits Frodo.Security.Figure5Matching.Resources.Indexed.stream Frodo.Security.Figure5Matching.Resources.Indexed.Plan.Fits Frodo.Security.Figure5Matching.Resources.Indexed.Owners.build
+claim Frodo.Security.Figure5Matching.Resources.Indexed.single_bucket Frodo.Security.Figure5Matching.Resources.Indexed.Plan.Fits Frodo.Security.Figure5Matching.Resources.Indexed.stream
+claim Frodo.Security.Figure5Matching.Resources.Indexed.program_fits Frodo.Security.Figure5Matching.Resources.Indexed.program Frodo.Security.Figure5Matching.Resources.Indexed.Plan.Fits
+claim Frodo.Security.Figure5Matching.Resources.Indexed.program_quota Frodo.Security.Figure5Matching.Resources.Indexed.program Frodo.Security.Figure5Matching.Resources.Lazy.Quota
+claim Frodo.Security.Figure5Matching.Resources.Indexed.profile_width Frodo.Security.Figure5Matching.Resources.Indexed.keyWidth Frodo.Security.Figure5Matching.Resources.Indexed.cacheWidth Frodo.Security.Figure5Matching.Resources.Indexed.program
+claim Frodo.Security.Figure5Matching.Resources.Indexed.indexRow_cost Frodo.Security.Figure5Matching.Resources.Indexed.indexRow Frodo.Security.Figure5Matching.Resources.Indexed.Owners.mult
+claim Frodo.Security.Figure5Matching.Resources.Indexed.split_cost Frodo.Security.Figure5Matching.Resources.Indexed.parseMeasured Frodo.Security.Figure5Matching.Resources.Indexed.keys
+claim Frodo.Security.Figure5Matching.Resources.Indexed.Encryption.checked Frodo.Security.Figure5Matching.Resources.Indexed.Encryption.service Frodo.Security.Figure5Matching.Resources.Indexed.encTime Frodo.Security.Figure5Matching.Resources.Indexed.encSpace
+claim Frodo.Security.Figure5Matching.Resources.Indexed.Encryption.metered_eq Frodo.Security.Figure5Matching.Resources.Indexed.Encryption.metered Frodo.Security.Shared.Program.charge Frodo.Security.Figure5Matching.Resources.Indexed.encTime
+claim Frodo.Security.Figure5Matching.Resources.Indexed.Encryption.quadratic Frodo.Security.Figure5Matching.Resources.Indexed.encTime Frodo.Security.Figure5Matching.Resources.Indexed.encSpace
+claim Frodo.Security.Figure5Matching.Resources.Indexed.Draw.total_bound Frodo.Security.Figure5Matching.Resources.Indexed.Draw.total
+claim Frodo.Security.Figure5Matching.Resources.Indexed.erase_measure Frodo.Security.Figure5Matching.Resources.Indexed.measure Frodo.Security.Figure5Matching.Resources.Indexed.run
+claim Frodo.Security.Figure5Matching.Resources.Indexed.priced_bound Frodo.Security.Figure5Matching.Resources.Indexed.pricedTime Frodo.Security.Figure5Matching.Resources.Indexed.pricedSpace Frodo.Security.Figure5Matching.Resources.Indexed.Report.timeUsed Frodo.Security.Figure5Matching.Resources.Indexed.Report.spaceUsed
+claim Frodo.Security.Figure5Matching.Resources.Indexed.fair_eq Frodo.Security.Figure5Matching.Resources.Indexed.Draw.cacheRun Frodo.Security.Figure5Matching.Resources.Indexed.test
+claim Frodo.Security.Figure5Matching.Resources.Indexed.shared_eq Frodo.Security.Figure5Matching.Resources.Indexed.test Frodo.Security.Figure5Matching.Resources.Lazy.test
+claim Frodo.Security.Figure5Matching.Resources.Indexed.cca_joint_indexed Frodo.Security.Figure5Matching.Resources.Indexed.test Frodo.Security.Figure5Matching.Resources.Indexed.measure Frodo.Security.Figure5Matching.Resources.Indexed.pricedTime Frodo.Security.Figure5Matching.Resources.Indexed.pricedSpace Frodo.Security.Figure5Matching.Resources.Indexed.experiment
+claim Frodo.Security.Figure5Matching.Resources.Indexed.standard_prices Frodo.Security.Figure5Matching.Resources.Indexed.tariff

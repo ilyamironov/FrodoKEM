@@ -2,6 +2,8 @@
 
 [`cca_joint_lazy`](LazyJoint.lean) proves the Section 3 bound for a test that starts with an empty cache. A cache entry holds one bit-string address and the digest, encryption seed, final hash and prekey at that address. On the first request the test samples all four fields independently. Later requests at the same address reuse the entry, including across users. Each user also has an independent fallback word. The tagged Frodo expansion table used by encryption is a [separate shared oracle](Shared.lean).
 
+The [indexed version](Indexed.md) maintains the same answer as the scan. [`shared_eq`](IndexProfile.lean) equates the CPA outcome distributions and [`cca_joint_indexed`](IndexJoint.lean) uses the first premise below.
+
 ## Which game is covered?
 
 | Theorem | Finite set in the weighted failure premise | Access during the test |

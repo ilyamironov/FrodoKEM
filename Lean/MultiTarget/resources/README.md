@@ -5,6 +5,7 @@ The reductions compare a chosen-ciphertext attack on the KEM with a particular c
 | Test in the [paper](../FrodoKEM-CCA-CPA-theorems.pdf) | Lean theorem | What ties the cost to the game? |
 | --- | --- | --- |
 | [Shared expansion](Shared.md) | [Shared.experiment](SharedStream.lean), [Shared.joint_eq](SharedGame.lean) | One program for all shared tables. Direct calls and re-encryptions use the same tagged oracle. |
+| [Indexed classical test](Indexed.md) | [cca_joint_indexed](IndexJoint.lean), [polynomial](IndexFamily.lean) | The measured test has the lazy test's CPA distribution. It re-encrypts once per user in the queried digest group and performs no re-encryption on decapsulation. |
 | [Classical lazy sampling](Lazy.md) | [cca_joint_lazy](LazyJoint.lean), [cca_joint_guarded](LazyGuard.lean) | The cache starts empty. Each variant has a distributional equality and its own condition on the finite address set. |
 | [Quantum sparse storage](Sparse.md) | [controller_prefix](SparseController.lean), [support_embedding](SparseWidth.lean) | Every reachable label during a one-pass execution has at most twice the combined probe budget in occupied seed cells. |
 | [Preparation](Prep.md) and [branch selection](Dispatch.md) | [packed_compatible](PrepScript.lean), [Schedule.correct](DispatchScript.lean) | The source program prepares the input. A common instruction stream selects gates coherently from the recorded history. |
@@ -17,7 +18,7 @@ These results account for the CPA term of the reductions. They exclude the selec
 
 ## Polynomial preservation
 
-[Polynomial.md](Polynomial.md) states the time and space theorems, the charged operations and the implementation premises. The classical simulator keeps the least matching address in a single scan. The quantum compiler derives one-pass correctness and the pass budget from component programs. The abstract version takes primitive prices as inputs. The [uniform version](Uniform.md) derives costs from a fixed gate alphabet. It requires a generator for the reversible presentation and a proof that its parts implement the source. Constructing this generator from every allowed source remains open.
+[Polynomial.md](Polynomial.md) states the time and space theorems, the charged operations and the implementation premises. The [indexed test](Indexed.md) maintains the least matching address as public queries arrive. The [scan](Lazy.md) computes the same minimum on demand. The quantum compiler derives one-pass correctness and the pass budget from component programs. The abstract version takes primitive prices as inputs. The [uniform version](Uniform.md) derives costs from a fixed gate alphabet. It requires a generator for the reversible presentation and a proof that its parts implement the source. Constructing this generator from every allowed source remains open.
 
 ## Check the results
 

@@ -8,7 +8,9 @@ The challenger fixes one expansion oracle for the whole game. A request consists
 
 For fixed public parameters and keys, [`Reads b a`](SharedClassical.lean) requires one control tree for all expansion tables. Each path permits at most $b$ tagged lookups and $a$ ordinary operations. A request may depend on previous answers. An ordinary operation includes private draws, hash requests and attempts to challenge or decapsulate, including refusals. `Reads.raw` gives the existing `GHS.XBudget` judgment and `Reads.ordinary` gives the step premise used by the lazy implementation. With $b=0$, `Reads.independent` proves that the same source computation runs under every table.
 
-[`Shared.experiment`](SharedStream.lean) proves that the actual `Lazy.experiment` needs at most
+The [indexed test](Indexed.md) uses at most $b+g$ tagged reads for $g$ public derivation queries. [`experiment_access`](IndexJoint.lean) proves this for the tree used in the joint CPA game. Each group of users with a matching digest shares the encryption row for the query seed.
+
+For the scan, [`Shared.experiment`](SharedStream.lean) proves that the actual `Lazy.experiment` needs at most
 
 $$
 b+a^2
