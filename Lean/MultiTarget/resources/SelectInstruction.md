@@ -14,8 +14,9 @@ also implements `feed` and interleaves both operations with the expansion
 queries. The [address transposition](Present.md) implements `present`
 on the same register. The [digest pass](Collect.md) implements `collect`
 and composes it with both presentations and both private queries per user.
-The [monitor engine](BodyPrinters.md) still needs elementary `spread`
-and the enclosing selection printer.
+The [first-flag address write](Spread.md) implements `spread`. It
+completes the printed preparation and cleanup lists. The enclosing
+selection printer still needs the history write on the padded register.
 
 ## Inputs and behavior
 
@@ -156,7 +157,10 @@ bounds its printer and gates. [Collect.pass_verified](CollectComplete.lean)
 recovers the full digest pass from the packet, including the private query
 costs and seeded workspace. [Collect.scan_bridge](CollectScan.lean) proves
 that this pass composes with the sparse traversal in both directions.
-The remaining local operation is `spread`.
+[Spread.verified](SpreadVerified.lean) implements the last local
+operation. [Spread.reach](SpreadReach.lean) reaches the same marked
+state on every live input and proves cleanup, including a separate lemma
+for cleanup after the typed update.
 
 ## Rechecking
 

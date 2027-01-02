@@ -146,10 +146,11 @@ polynomial growth, including two complete passes.
 ## Remaining scope
 
 The reference [selection program](SelectInstruction.md) retains its
-typed specification. Of its five local operations, only `spread` still
-needs an elementary implementation. The combined flat selection printer,
-the history update with its full cleanup and the full adaptive
-[monitor](BodyPrinters.md) proof of `ExecutesBody` remain to be assembled.
+typed specification. The [first-flag address write](Spread.md) completes
+the five elementary implementations. Preparation and cleanup now have
+flat printers. The combined selection printer still needs the physical
+history update between them. The full adaptive [monitor](BodyPrinters.md)
+still needs its `ExecutesBody` proof.
 
 With pinned dependencies installed, recheck from the repository root
 using `sh Lean/MultiTarget/check.sh --resources`.

@@ -145,9 +145,10 @@ The reference [selection program](SelectInstruction.md) retains its
 typed macros. The new sparse traversal implements its seed transfers,
 expansion queries and markers as a printed physical list.
 [Collect.scan_bridge](CollectScan.lean) connects this list to the
-[digest pass](Collect.md) and verifies cleanup. Remaining work includes
-`spread`, the enclosing selection printer and `ExecutesBody` for the
-full adaptive [monitor](BodyPrinters.md).
+[digest pass](Collect.md) and verifies cleanup. The [first-flag address write](Spread.md)
+completes selection preparation. The enclosing printer still needs the
+history sweep, and the full adaptive [monitor](BodyPrinters.md) needs
+its `ExecutesBody` proof.
 
 Recheck from the repository root with the pinned dependencies using
 `sh Lean/MultiTarget/check.sh --resources`.

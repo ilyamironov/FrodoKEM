@@ -128,10 +128,10 @@ polynomial growth and has limited value as a practical cost estimate.
 ## Scope and rechecking
 
 The original [selection program](SelectInstruction.md) remains the macro
-specification. The new row and traversal use the padded register. A flat
-implementation of the entire selection stage still needs `spread` and
-the encompassing printer. The [digest pass](Collect.md) now composes
-with the [printed traversal](Feed.md). The full adaptive
+specification. The new row and traversal use the padded register. The [preparation printer](Spread.md) combines the
+[digest pass](Collect.md), [traversal](Feed.md) and first-flag address
+write. The full selection printer still needs the history sweep between
+preparation and cleanup. The full adaptive
 [monitor](BodyPrinters.md) still needs its `ExecutesBody` proof.
 
 Recheck with the pinned dependencies from the repository root using
