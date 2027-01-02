@@ -9,9 +9,10 @@ The compact format avoids that traversal by transferring address bits. Lean veri
 | Original token and binary schedules, all source opcodes | `Wide.Restricted.token_bounds`, `polynomial_bound` | No instruction implementation premise. The address bank grows exponentially with the profile. |
 | Compact schedule, all source opcodes | `Free.Compact.Machine.full_certificate` | A uniform `Engine` and a proof of `ExecutesBody`. |
 | Compact schedule, cursor, latch, challenge and T operations | `Free.Compact.Machine.Data.phase_verified`, `phase_branch` | Only the stated syntactic restriction on the source code, in addition to the common family assumptions. |
-| Compact `.select` stage | [`SelectScan.verified`](SelectInstruction.md) | All live inputs in both modes. The oracle fragments and history sweep are elementary. The full stage still needs four elementary operations and a combined flat printer. |
+| Compact `.select` stage | [`SelectScan.verified`](SelectInstruction.md) | All live inputs in both modes. The oracle fragments and history sweep are elementary. The full stage still needs three elementary operations and a combined flat printer. |
 | Single-slot marker | [`Mark.verified`](Mark.md) | All typed input columns in both modes under the marker encoding, with an elementary gate list, binary printer, cleanup and polynomial bounds. |
-| [Routed marker](MarkRouting.md) | `Mark.Route.verified`, `uniform`, `gather_correct` | Both modes on the padded common register. The scan uses the routed gates and lifted expansion queries. Seed transfer still uses a macro. |
+| [Routed marker](MarkRouting.md) | `Mark.Route.verified`, `uniform`, `gather_correct` | Both modes on the padded common register. The scan uses the routed gates and lifted expansion queries. The reference version retains the seed transfer macro. |
+| [Seed transfer and full sparse traversal](Feed.md) | `Mark.Route.Feed.verified`, `scan_verified`, `scan_uniform` | An interleaved list of elementary gates and expansion queries. Printing, cleanup, query counts, time and space are proved. |
 
 Names below are relative to `Frodo.Security.SeedOnly.UniformGate`. All inputs are the original adaptive `Source.Family` with the existing size generators, positive user and challenge counts, and a public packet that includes the registered public matrix cache.
 

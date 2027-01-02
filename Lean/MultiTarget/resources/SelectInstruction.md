@@ -9,9 +9,10 @@ action on all live inputs and their reversible cleanup, and gives exact query co
 The private and shared oracle fragments and the guarded history write are lists of
 `AddressWire.Instr`. Five local operations are explicit permutations on typed
 registers. The printer emits loop tags. The [routed marker](MarkRouting.md)
-implements `mark` on a zero extension of this register. The separate row
-and traversal proofs use its gate list. Four operations and a combined
-flat printer remain for the [monitor engine](BodyPrinters.md).
+implements `mark` on a zero extension of this register. The [printed traversal](Feed.md)
+also implements `feed` and interleaves both operations with the expansion
+queries. Three operations and the enclosing selection printer remain for
+the [monitor engine](BodyPrinters.md).
 
 ## Inputs and behavior
 
@@ -143,9 +144,11 @@ physical compilation obligation.
 [Route.budget](RouteInvoice.lean) bounds the routed marker, including
 its printer, both operand sweeps and the full padded register. The macro
 estimate above still uses the original local charge. [Route.gather_correct](RouteRow.lean)
-uses the elementary marker and lifted expansion queries. The seed transfer
-`feed` remains a macro, as do `present`, `collect` and `spread` elsewhere
-in the selection stage.
+uses the elementary marker and lifted expansion queries. [Feed.scan_verified](FeedComplete.lean)
+replaces the seed macro in the traversal and recovers its full instruction
+list from the public packet. [Feed.scan_budget](FeedScanBudget.lean)
+covers the resulting physical costs. The remaining selection operations
+are `present`, `collect` and `spread` outside that traversal.
 
 ## Rechecking
 

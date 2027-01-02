@@ -51,8 +51,9 @@ existing gate lists, preserving both semantics, length, charge and queries.
 `gather_correct` for the full sparse traversal in both modes. Each row
 performs the seed transfer, runs the lifted expansion query, executes
 the routed marker, then undoes the query and the transfer. The proof
-uses the actual expansion gate list. The seed transfer `feed` still uses
-a reversible macro.
+uses the actual expansion gate list. This version uses a reversible seed transfer macro.
+The [elementary seed transfer](Feed.md) replaces it in a separate flat
+traversal with a combined binary printer.
 
 ## Uniform generation
 
@@ -128,8 +129,8 @@ polynomial growth and has limited value as a practical cost estimate.
 
 The original [selection program](SelectInstruction.md) remains the macro
 specification. The new row and traversal use the padded register. A flat
-implementation of the entire selection stage still needs `feed`, `present`,
-`collect`, `spread` and a combined printer. The full adaptive
+implementation of the entire selection stage still needs `present`,
+`collect`, `spread` and their integration with the [printed traversal](Feed.md). The full adaptive
 [monitor](BodyPrinters.md) still needs its `ExecutesBody` proof.
 
 Recheck with the pinned dependencies from the repository root using
