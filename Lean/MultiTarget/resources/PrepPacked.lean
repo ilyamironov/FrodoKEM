@@ -78,7 +78,7 @@ abbrev Wires (M Z Y : Type) (B a b n : ℕ) :=
   Control.Space (M × Z × (TableBits (B+2) a b → Bool)) (Y ⊕ M) n
 
 def initial (M Y : Type) [Nonempty M] (B a b n : ℕ) (z : Z) : Wires M Z Y B a b n :=
-  start (Classical.arbitrary (Y ⊕ M)) (Classical.arbitrary M,z,fun _ => false) n
+  start (Sum.inr (Classical.arbitrary M) : Y ⊕ M) (Classical.arbitrary M,z,fun _ => false) n
 
 variable {B : ℕ}
   (src : Shared.Circuit p Z) (f : Program p (Wires M Z Y B a b n))
@@ -105,7 +105,7 @@ theorem packed_input (t : Branch.Tree (Z × DB X R) J M Y H msg) (fit : t.Fits n
   rw [branch_input]
   change ((f.lower h).run T)
     (prepared ((setup M (TableBits (B+2) a b → Bool) (Y ⊕ M) n src).run T)
-      (start (Classical.arbitrary (Y ⊕ M)) (Classical.arbitrary M,z,fun _ => false) n)) = _
+      (start (Sum.inr (Classical.arbitrary M) : Y ⊕ M) (Classical.arbitrary M,z,fun _ => false) n)) = _
   rw [prefix_prepared,init,← pack_blank cx e B]
   apply go
   apply live_mono _ (Nat.zero_le B)

@@ -7,12 +7,86 @@ import sys
 import unittest
 
 if __package__:
-    from . import count
+    from . import count, digest_cost, selector_cost
 else:
     import count
+    import digest_cost
+    import selector_cost
 
 
 class CountTests(unittest.TestCase):
+    def test_selector_profile640(self):
+        # Sweep.monitor640 is specialized independently in Lean.
+        for u, c in count.CASES:
+            for w, q in ((0, 0), (1, 1), (100, 1 << 64)):
+                result = selector_cost.costs(640, u, c, w, q, iterations=3)
+                h = 2*(4*q+2)*(4*q+1)**2
+                y = 894431 + 3*w + u + 4*q
+                cells = 1286455 + 7*w + 3*u + 157329*q + 2*u*c + h
+                unit = 156039*u*c + 17 + h*(156034*u*c + 3*(w+1)**3 + 22)
+                z = cells*(2*unit+1)
+                one_pass = 4*q*2*(156*(q+1)*z + 234*y + 1)
+                wires = 2*q*(408519+w) + y + (q+1)*(3*z+2+cells) + 9*y + 2
+                self.assertEqual(result["instruction_bits"], y)
+                self.assertEqual(result["selector_wires"], wires)
+                self.assertEqual(result["listing_charge_upper"], (1+4*q)*one_pass)
+                self.assertEqual(result["monitor_charge_upper"], (1+8*q)*one_pass)
+                self.assertEqual(result["amplified_charge_upper"], 7*(1+8*q)*one_pass)
+
+    def test_selector_height(self):
+        for profile in count.PROFILES:
+            a = selector_cost.costs(profile, 3, 5, 8, 7)
+            b = selector_cost.costs(profile, 3, 5, 8, 7, records=0)
+            self.assertEqual(a["monitor_charge_upper"], b["monitor_charge_upper"])
+            self.assertEqual(a["selector_wires"] - b["selector_wires"], a["record_bits"])
+            self.assertEqual(a["selector_oracle_calls"], 0)
+        for args in ((640, 0, 1, 0, 0), (640, 1, 0, 1, 1), (640, 1, 1, 1, 3, 7)):
+            with self.assertRaises(ValueError):
+                selector_cost.costs(*args)
+
+    def test_digest_printers_640(self):
+        # Compare the general counters to the proved coefficients of
+        # Rows.concrete and Batch.concrete_succ, including a large index.
+        for u in (1, 2, 32, 1 << 32):
+            n = u - 1
+            for w in (0, 29):
+                r = digest_cost.costs(640, u, scratch=w)
+                a = r["public_packet_bits"]
+                self.assertEqual(r["fixed_printer_states"],
+                                 7304892416*u*u + 278819260*u + 3261046)
+                self.assertEqual(r["compact_output_bits"], 76928*u + 272)
+                self.assertEqual(r["compact_printer_states"], 77204)
+                self.assertEqual(r["compact_printer_steps"], 76930*u + 275)
+                self.assertEqual(r["all_print_states"], 386559 + w)
+                self.assertEqual(r["all_print_steps"], 231330*n + 232166 + w)
+                self.assertEqual(r["all_print_space_bits"],
+                                 1850661*n + 2243957 + 9*w + 3*a)
+
+    def test_digest_loader_bounds(self):
+        # Evaluated independently against Lean's expressions for the
+        # primitive ceiling, tensor charge and total space bound.
+        a = digest_cost.costs(640, 1)
+        self.assertEqual(a["fixed_output_bits"], 7586818866)
+        self.assertEqual(a["private_calls"], 2)
+        self.assertEqual(a["seed_bits"], 313092)
+        self.assertEqual(a["primitive_upper"], 46037212666207712)
+        self.assertEqual(a["loader_time_upper"], 46516764922962588)
+        self.assertEqual(a["loader_space_upper_bits"], 23498158594706116)
+        for profile, (d, f) in count.PROFILES.items():
+            b = digest_cost.costs(profile, 3, 5, 19, 2, 3)
+            c = digest_cost.costs(profile, 3, 5, 19, 2, 3, cache=True)
+            self.assertEqual(b["digest_wires"], 3*f)
+            self.assertEqual(b["private_calls"], 30)
+            self.assertEqual(b["seed_bits"], 60*b["field_bits"])
+            self.assertEqual(c["loader_time_upper"], b["loader_time_upper"])
+            self.assertEqual(c["loader_space_upper_bits"] - b["loader_space_upper_bits"],
+                             9*profile**2*d)
+
+    def test_digest_parameters(self):
+        for args in ((640, 0), (640, 1, 0), (640, 1, 1, -1), (650, 3)):
+            with self.assertRaises(ValueError):
+                digest_cost.costs(*args)
+
     def test_published_rows(self):
         path = Path(__file__).resolve().parent.parent / "FrodoKEM-bounds.csv"
         with path.open(encoding="utf-8", newline="") as source:

@@ -102,6 +102,5 @@ review Frodo.Security.QuantumPuncture.Rewind.Control.compile Classical.arbitrary
 review Frodo.Security.SeedOnly.Wire.tester._proof_4 Classical.arbitrary
 review Frodo.Security.QuantumPuncture.Rewind.Branch.compile._proof_2 Classical.arbitrary
 review Frodo.Security.QuantumPuncture.Rewind.Control.Script.toCompiled Exists.choose
-review Frodo.Security.QuantumPuncture.Rewind.Control.compile._proof_1 Classical.arbitrary
 review Frodo.Security.QuantumPuncture.Rewind.Control.Script.toCompiled._proof_3 Exists.choose
 review Frodo.Security.QuantumPuncture.Rewind.Control.Script.toCompiled._proof_5 Exists.choose

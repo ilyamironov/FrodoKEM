@@ -22,7 +22,7 @@ variable {p : Profile} {I J M Y H : Type} [Fintype I] [Fintype M] [Nonempty M] [
 attribute [local instance 2000] Classical.typeDecidableEq
 
 def first (t : Branch.Tree I J M Y H msg) (fit : t.Fits n q k) :=
-  (Control.build (Classical.arbitrary (Y ⊕ M)) (t.lower (Classical.arbitrary M)) n q k
+  (Control.build (Sum.inr (Classical.arbitrary M) : Y ⊕ M) (t.lower (Classical.arbitrary M)) n q k
     (t.lower_fits _ fit)).first
 
 theorem script_input (s : Control.Script I J M H msg q k) (i : I) (ψ : State I) (unit : ‖ψ‖=1) :
@@ -33,7 +33,7 @@ theorem script_input (s : Control.Script I J M H msg q k) (i : I) (ψ : State I)
 theorem branch_input (t : Branch.Tree I J M Y H msg) (fit : t.Fits n q k)
     (ψ : State I) (unit : ‖ψ‖=1) :
     (Branch.compile t fit ψ unit).plan.input =
-      first t fit (Control.blank (Classical.arbitrary (Y ⊕ M)) (Branch.put (Classical.arbitrary M) ψ) n) := by
+      first t fit (Control.blank (Sum.inr (Classical.arbitrary M) : Y ⊕ M) (Branch.put (Classical.arbitrary M) ψ) n) := by
   unfold Branch.compile Control.compile
   exact script_input _ _ _ _
 
@@ -55,11 +55,11 @@ theorem branch_prepared (t : Branch.Tree (Z × DB X R) J M Y H msg) (fit : t.Fit
     (ψ : State Z) (unit : ‖emptyInit (X:=X) (Y:=R) ψ‖ = 1)
     (src : Shared.Circuit p Z) (T : Table p) (z : Z) (init : prepared (src.run T) z = ψ) :
     let G := (setup M (DB X R) (Y ⊕ M) n src).run T
-    let i := start (Classical.arbitrary (Y ⊕ M)) (Classical.arbitrary M,z,(fun _ => none : DB X R)) n
+    let i := start (Sum.inr (Classical.arbitrary M) : Y ⊕ M) (Classical.arbitrary M,z,(fun _ => none : DB X R)) n
     prepared (G.trans (first t fit)) i = (Branch.compile t fit (emptyInit ψ) unit).plan.input := by
   rw [branch_input]
   change first t fit (prepared ((setup M (DB X R) (Y ⊕ M) n src).run T)
-    (start (Classical.arbitrary (Y ⊕ M)) (Classical.arbitrary M,z,(fun _ => none : DB X R)) n)) = _
+    (start (Sum.inr (Classical.arbitrary M) : Y ⊕ M) (Classical.arbitrary M,z,(fun _ => none : DB X R)) n)) = _
   rw [prefix_prepared,init,bank_empty]
 
 attribute [-instance] Classical.typeDecidableEq
@@ -82,7 +82,7 @@ theorem controller_readout (pk : Fin u → D) (fb : Fin u → M) (enc : D → M 
     let fit := Transport.fits V paired [] cap le_rfl
     let plan := (Transport.controller pk fb enc pad a ψ unit paired cap s coins ct).plan
     let G := (setup M (DB Cells R) Hist (Transport.height a) src).run T
-    let i := start (Classical.arbitrary Hist) (Classical.arbitrary M,z,(fun _ => none : DB Cells R))
+    let i := start (Sum.inr (Classical.arbitrary M) : Hist) (Classical.arbitrary M,z,(fun _ => none : DB Cells R))
       (Transport.height a)
     Hybrid.win (Public.readout {plan with U := G.trans (first t fit), initial := i} m mode) =
       Hybrid.win (Public.readout plan m mode) := by

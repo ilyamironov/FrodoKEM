@@ -2,7 +2,9 @@
 
 [`Corresponds`](UniformCCA.lean) asks one generated schedule to implement the reference controller for every completion of its public input. The source and the controller can use shared oracle interfaces. The schedule has no input identifying the implementation of the public matrix generator.
 
-Two Lean theorems delimit this interface.
+The [matrix-aware interface](MatrixAccess.md) supplies the rows for the registered seeds. It admits an exact monitor for all opcodes with controlled one-qubit rotations. The [indexed compiler](Pulse.md) supplies a uniform finite-token schedule for every opcode on this interface.
+
+Two Lean theorems delimit the original interface.
 
 | Theorem | Quantifiers and conclusion |
 | --- | --- |
@@ -17,9 +19,13 @@ The [source](PhysWitness.lean) runs a transform query, requests decapsulation of
 2. The [two primitive records](PhysGen.lean) return constant bytes 0 and 1 respectively. The shared sampler row consists of bytes `0x50`. The test ciphertext uses the first generator. The second generator changes the first ciphertext coefficient for every message and seed.
 3. With the first generator a matching row has positive probability. With the second there is no match. The [reply table](PhysGenTable.lean) makes the selected bit one on a hit and zero on fallback. [`Witness.separation`](PhysWitnessFinal.lean) proves the strict inequality between these two reference decisions.
 
-These are test functions allowed by the type `Ietf.Primitives`. No claim about the behavior of actual AES or SHAKE follows. The contradiction concerns the universal quantifier over hidden setups. For a fixed public generator, or when schedules receive a [public descriptor](QPublic.lean), this pair gives no obstruction. The full physical implementation for those cases remains open.
+These are test functions allowed by the type `Ietf.Primitives`. No claim about the behavior of actual AES or SHAKE follows. The contradiction concerns the universal quantifier over hidden setups. For a fixed public generator, or when schedules receive a [public descriptor](QPublic.lean), this pair gives no obstruction. The [new regression](MatRegression.lean) checks the strict inequality on the compiled monitor using the row interface.
 
-## Which programs compile
+## Which programs compile to tokens
+
+[HeaderGate.corresponds](MatHeaderMonitor.lean) includes header reads and swaps. It handles requests beyond the challenge quota by recording the abort. Its [decoder](MatHeaderDecode.lean) accepts all opcodes except transforms, observations, decapsulations and latch submissions. The source and public dimensions are fixed. [header_corresponds](MatCorresponds.lean) lifts this schedule to the matrix interface.
+
+The earlier compiler has a smaller domain.
 
 [`Simple`](PhysHeight.lean) admits work gates, cursor updates, latch edits, shared expansion, challenge requests and loads from the latest reply. It excludes `transform`, `observe`, `decap`, `submit`, `read` and `swap`. In particular these programs cannot inspect or swap the oracle header. The number of challenge instructions must fit one user's quota. This sufficient condition counts requests across all users.
 
@@ -39,4 +45,4 @@ The [finite generator](PhysFinite.lean) skips the unary size prefix, reads the p
 
 ## Verification
 
-Run `sh Lean/MultiTarget/check.sh --resources` from the repository root. The [axiom report](../ResourcesAudit.lean) includes both `Corresponds` results. The [statement policy](../../Tests/claims/resources.txt) checks the concrete decision equality, CCA bound, token count and strict inequality. Checking these conclusions directly avoids treating the existential layout inside `Corresponds` as evidence of a specific algorithm.
+Run `sh Lean/MultiTarget/check.sh --resources` from the repository root. The [axiom report](../ResourcesAudit.lean) covers the original and matrix-aware interfaces. The [statement policy](../../Tests/claims/resources.txt) checks the concrete decision equality, CCA bound, token count and strict inequality. Checking these conclusions directly avoids treating the existential layout inside `Corresponds` as evidence of a specific algorithm.

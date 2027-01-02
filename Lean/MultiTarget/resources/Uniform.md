@@ -4,6 +4,8 @@
 
 [Adaptive compilation](Adaptive.md) produces a typed controller from the measured source and proves both CPA branch laws. The [physical family theorem](UniformExecution.lean) requires a generated reversible monitor satisfying [`Corresponds`](UniformCCA.lean). The [physical compiler](Physical.md) proves this property for a fragment with challenge requests. A [counterexample](PhysWitnessFinal.lean) rules out the universal claim when the matrix generator varies invisibly to the monitor.
 
+The [matrix extension](MatrixAccess.md) charges separately for loading public rows. [`MatrixOracle.familyCCA`](MatScheduleGame.lean) requires the corresponding finite-token schedule. The [full adaptive monitor](MatEnd.lean) uses exact controlled rotations. A separate [structural construction](Structural.md) gives exact finite-alphabet tapes and proves `MatrixOracle.Corresponds` at each size. A single polynomial generator works for fixed adaptive programs and dimensions, and for [specific growing workloads](RouteExample.lean). The [exhaustive event scan](RouteLower.lean) rules out extending that printer to every growing source with the same tapes. The [indexed compiler](Pulse.md) computes the event bits directly and supplies one uniform schedule per source family for all indices.
+
 ## What to verify
 
 1. [`Source.Family`](UniformSource.md) generates a one-lane measured oracle circuit from unary size and serialized public keys. The source can issue challenges, submit adaptive decapsulations and query both oracle interfaces. The gate set, initial state and measurement rule are fixed. A [path proof](UniformSourceFit.lean) bounds depth, active transform queries and attempted decapsulations separately by the generator clock $q$. Thus the combined probe budget used here is $t=2q$. This conservative choice can cost more than using the actual query counts.
@@ -13,7 +15,7 @@
 
 ## Accounting
 
-Let $g$ be the monitor generator's step bound, $v+1$ the number of work bits, $a$ the width of its two oracle ports and $m$ the binary extension-field width. Each transition emits at most one token. The [parser](UniformTape.lean) uses three cursors to address work wires. A token can also select a block, finish a probe, or specify a header comparison or transposition. The [pass bound](UniformCount.lean) is $P=10g+7$ leaves for the entire forward and reverse traversal including the added flags and decision.
+Let $g$ be the monitor generator's step bound, $v+1$ the number of work bits, $a$ the width of its two oracle ports and $m$ the binary extension-field width. Each transition emits at most one token. The [parser](UniformTape.lean) uses three cursors to address work wires. A token can also select a block, finish a probe, specify a header comparison or transposition, or address individual response bits through two masks. The slot reserves 23 tag bits. The [pass bound](UniformCount.lean) is $P=10g+7$ leaves for the entire forward and reverse traversal including the added flags and decision.
 
 For a single pass take $L=1$. For amplification [`counter_checked`](UniformWindow.lean) computes the least power of two $L$ with $L^2\ge 2t$. This permits an exact draw $j$ from $0$ through $L-1$ with $\log_2 L$ bits. [`window_le`](UniformWindow.lean) proves minimality among powers of two. The rounded window can change the amplification loss in §4. Use the actual $L$ in the inequality.
 

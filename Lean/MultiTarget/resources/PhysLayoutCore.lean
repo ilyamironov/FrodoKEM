@@ -38,6 +38,11 @@ abbrev Base (p : Profile) (w : ℕ) :=
   Field p × Source.Wires p w × DB (Derive p) (Seed p)
 abbrev Entry (p : Profile) (w : ℕ) :=
   (Source.Wires p w ⊕ Option (Derive p)) ⊕ Field p
+
+/-- Padding uses the reply constructor, so its payload depends only on
+the profile, even when the source workspace grows. -/
+abbrev emptyEntry (p : Profile) (w : ℕ) : Entry p w := .inr (Classical.arbitrary (Field p))
+
 abbrev Label (p : Profile) (w h : ℕ) := Control.Space (Base p w) (Entry p w) h
 
 def address (p : Profile) : Derive p ↪ Bits (addressWidth p) :=

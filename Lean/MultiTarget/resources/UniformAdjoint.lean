@@ -21,6 +21,8 @@ variable {p : Profile} {w : ℕ}
 
 def Op.dagger : Op p w → Op p w
   | .localGate g => .localGate g.dagger
+  | .tap j i => .tap j i
+  | .drive s j i => .drive s j i
   | .shared => .shared
   | .privateHash => .privateHash
 
@@ -28,12 +30,20 @@ theorem Op.dagger_cost (q : ℕ) (a : Op p w) :
     a.dagger.physical q = a.physical q := by
   cases a with
   | localGate g => exact (g.dagger_price _).1
-  | shared | privateHash => rfl
+  | shared | privateHash | tap | drive => rfl
 
 theorem Op.dagger_run (a : Op p w) (h : Tape p) (T : Table p) :
     Assembly.gate h T a.dagger.lower = (Assembly.gate h T a.lower).symm := by
   cases a with
   | localGate g => exact g.run_dagger
+  | tap j i =>
+    change ReplyPin.atWork j i = (ReplyPin.atWork j i).symm
+    simp only [ReplyPin.atWork,Local.toggleGate,LinearIsometryEquiv.piLpCongrLeft_symm]
+    rfl
+  | drive s j i =>
+    change ReplyPin.atPort s j i = (ReplyPin.atPort s j i).symm
+    simp only [ReplyPin.atPort,LinearIsometryEquiv.piLpCongrLeft_symm]
+    rfl
   | shared =>
     change (expand p w).run T = ((expand p w).run T).symm
     apply LinearIsometryEquiv.ext

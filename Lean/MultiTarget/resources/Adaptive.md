@@ -14,7 +14,7 @@ The proof has three levels.
 
 The [physical monitor](Physical.md) uses a common register layout. For a fixed source with work gates, shared expansion and bounded challenge requests, [`machine_corresponds`](PhysMonitor.lean) proves all basis equations for a single generated schedule. [`machineCCA`](PhysGame.lean) applies the CCA theorem to that schedule. The finite control can grow exponentially in the fixed input format.
 
-For the full source language, [`Witness.impossible`](PhysWitnessFinal.lean) rules out a single schedule across arbitrary hidden primitive implementations. A transform, a decapsulation and a reply load suffice. For a fixed generator, wiring the full adaptive controller, extraction and encryption into that layout remains open.
+For the full source language, [`Witness.impossible`](PhysWitnessFinal.lean) rules out a single schedule across arbitrary hidden primitive implementations. A transform, a decapsulation and a reply load suffice. The [matrix-aware compiler](MatrixAccess.md) reads each registered seed's rows and implements every source on one register using controlled rotations. [`monitor_refines`](MatEnd.lean) checks the controller, including extraction and re-encryption, for every completion. This construction enumerates both oracle tables and has no polynomial time bound. The finite token theorem requires additional gate synthesis and uniform generation.
 
 ### Cursor costs
 

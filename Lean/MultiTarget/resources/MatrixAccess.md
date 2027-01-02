@@ -1,0 +1,54 @@
+# Matrix access and adaptive monitors
+
+The challenger and the monitor use the same seed-indexed function $A$. A public key contains the seed. Giving the monitor a way to read $A$ at that seed suffices for re-encryption. The monitor gets the matrix rows through a separate setup port. The generator implementation and any setup identifier remain hidden. The source language and tagged expansion port are unchanged.
+
+## What is proved
+
+| Target | Source | Result |
+| --- | --- | --- |
+| [Exact controlled rotations](MatMachine.lean) | Every [measured family](UniformSource.lean), including adaptive transforms, observations and decapsulations | [`monitor_corresponds`](MatEnd.lean) establishes the initial state, probe columns and event tests on a common register for every completion of the oracles. [`monitor_advantage`](MatEnd.lean) identifies the absolute value of the average signed CPA difference in both modes. |
+| [Finite tape of exact rotations](MatPulseTape.lean) | Any fixed source and fixed dimensions | [`Printed.all_opcodes`](MatPrinted.lean) uses one transition table for all packets. Each symbol encodes an individual operation, a wire or a delimiter. The rotation set depends on the source and dimensions. |
+| [Finite token alphabet](UniformTape.lean) | Fixed public dimensions and any fixed source satisfying [`HeaderGate.Supported`](MatHeaderDecode.lean) | [`header_corresponds`](MatCorresponds.lean) proves `MatrixOracle.Corresponds` for a generated schedule. This fragment includes header reads, controlled swaps and challenge overflow. It excludes `transform`, `observe`, `decap` and `submit`. |
+| [Structural finite tape](RouteChecked.lean) | Full source at each size | [Joint.actual_queries](RouteCharged.lean) counts both oracle ports and public matrix setup for the machine output. [Joint.advantage](RouteGame.lean) identifies its CPA term. |
+| [Finite token alphabet](UniformTape.lean) | Full source via the older rotation construction | [`corresponds_of_synthesis`](MatCorresponds.lean) requires exact local gate lists for the fixed blocks used by the program and a uniform machine that emits the specified words. [`fixed_of_synthesis`](MatCorresponds.lean) supplies a finite printer for fixed dimensions and a fixed source. |
+
+The [structural compiler](Structural.md) supplies exact finite gates on a common layout for every adaptive source. [Joint.corresponds](RoutePoint.lean) proves the original schedule predicate using a printer specialized to each size. [Joint.Fixed.preservation](RouteFixed.lean) gives one printer and polynomial time and space for fixed dimensions and a fixed adaptive source. [Joint.Lower.cost_floor](RouteLimits.lean) shows why the same exhaustive construction fails on a growing family.
+
+The [indexed adaptive compiler](Pulse.md) provides a uniform finite-alphabet schedule using the same matrix interface. The dense construction has two limitations. The existing parser uses a fixed alphabet including Hadamard and $T$. The exact complex rotations above have no proved translation into that alphabet. An approximation would need a quantitative replacement for the equality in `Refines`. Independently, [the dense tape is too long](MatLength.lean) for polynomial-time generation on families with linearly growing work width or clock. Even a unit-cost encoding for every rotation would leave that problem in place.
+
+## Public matrix interface
+
+[Row access](MatRowPort.lean) XORs row $i$ of $A(s)$ into the answer register. It preserves the seed $s$, the row selector and the other wires, even for entangled inputs. The [bridge to the specification](MatRow.lean) identifies the decoded row function of a primitive record with the matrix used by FrodoPKE. [`raw_shake_law` and `raw_aes_law`](MatRowLaw.lean) give the induced laws for the ideal experiments. The SHAKE experiment uses independent random rows. The AES experiment retains the permutation law. These statements make no idealization claim for a fixed implementation.
+
+For $u$ users and an $n$-by-$n$ matrix with $d$ bits per coefficient, [`Port.fill`](MatRowAddress.lean) makes $un$ row calls and stores $un^2d$ bits. The address has 128 seed bits and a one-hot row selector. Each call writes and clears that address, for $2(128+n)+1$ operations including the call. Equal seeds give equal matrices. The implementation charges separately for repeated reads. [`routed_check`](MatRowOwner.lean) uses the digest owner selected by the reference code.
+
+A [schedule](MatSchedule.lean) may request the bank as part of its serialized public input. `Schedule.build_local` only requires agreement on the registered seeds. A schedule that skips the bank pays no matrix startup charge. [`of_uniform`](MatSchedule.lean) embeds previous schedules this way. The [cost model](MatScheduleCost.lean) charges the bank, address and extra input. [`familyCCA`](MatScheduleGame.lean) applies to schedules proved to correspond.
+
+The [original counterexample](PhysWitnessFinal.lean) still applies to the old interface. [`must_read`](MatRegression.lean) proves that a schedule for its two setups has to read the bank. [`measured_lt`](MatRegression.lean) checks the strict inequality on the compiled programs, with the public input and other oracle values fixed.
+
+## Following a run
+
+1. The [front end](MatAdaptive.lean) selects the public matrices and builds a controller for each possible contents of the expansion and private hash banks. The values of those banks are unavailable to the generator. The [bootstrap](MatFetchAll.lean) populates them through the two query ports. It queries a row, copies all its bits and queries again to restore the port.
+2. The [controller](MatProject.lean) uses the source clock $g$ for the depth, transform and decapsulation bounds, giving $2g$ probes. The layout reserves $4g+2$ sparse seed slots and history height $2g$. The [extra slots](MatBoundaryLayout.lean) allow the unitary extension to act correctly at the occupancy limit. [`project_ok`](MatBoundaryPlan.lean) proves the basis equations, including the prepared state.
+3. [`listing_ok`](MatJoin.lean) puts the banks, controller and tests on one register. [Membership tests](MatHeaderDetect.lean) write the event bit using comparisons against the listed labels. The monitor reverses each test before continuing. The [two-level decomposition](MatHeaderTwoLevel.lean) replaces each fixed unitary by rotations on pairs of basis labels.
+4. [`Pulse.implements`](MatHeaderPulse.lean) moves the selected labels into a controlled single-qubit operation and undoes the moves. [`script_ok`](MatMachine.lean) transfers all the basis equations to the larger register. [`monitorCCA`](MatEnd.lean) retains the original premise on the joint failure probability.
+
+[`Monitor.Corresponds`](MatSchedule.lean) quantifies the original `Refines` condition over the whole setup family. For the original token set, `MatrixOracle.Corresponds` applies that same condition to the parser output of a uniform schedule. [`Printed.corresponds`](MatPrinted.lean) proves the condition for the parsed rotation tape at each fixed size. The physical register type and program at a public input are common to all completions. The proof of `Refines` may choose a different embedding of the reference state for each completion. [`Printed.test_eq` and `Printed.source_test`](MatExecution.lean) give equality of tests after parsing, in both readout modes, without a layout premise. The printer stores the possible outputs in its finite control. There is no single bound here on the size of that control as the source family grows.
+
+[`random_setup`, `shake_setup` and `aes_setup`](MatSetup.lean) instantiate the monitor on the sampled table, ideal SHAKE rows and ideal AES permutations respectively.
+
+## Costs and limitations
+
+For a fixed profile let $b_T$ and $b_h$ be the encoded row widths and $N_T$ and $N_h$ the numbers of addresses of the expansion and private hash tables. [`monitor_queries`](MatEnd.lean) charges $2N_T$ expansion calls and $2N_h$ private calls per compiled pass. The answer bank still holds $N_T b_T + N_h b_h$ bits. See the [per-profile comparison](Pulse.md#concrete-costs). The [alternative assembly](MatGame.lean) reads each row once using a separate port at every address. Both store all answers. These tables are distinct from the sparse database for the extractable seed oracle.
+
+The [recursive decomposition](MatHeaderTwoLevel.lean) visits basis labels in a fixed order. Each step uses an [explicit complex Householder update](MatHeaderRotate.lean). On a pair of equal-norm vectors $x,y$, put $d=x-y$ and $a=\langle d,x\rangle$. The map sends $v$ to $v-a^{-1}\langle d,v\rangle d$, with the identity for $d=0$. Lean verifies preservation of inner products and the image of $x$. Computing and encoding exact complex entries remains outside the finite-gate proof.
+
+For $r$ work wires and $D$ basis labels including the header, `TwoLevel.split_length` gives exactly $D(D+1)/2$ instructions per fixed unitary. This includes the diagonal phase updates and steps whose action happens to be trivial. Each rotation uses at most $58r+48$ local operations, one controlled single-qubit operation and $r+5$ reusable ancillas. The [program cost](MatMachineCost.lean) includes two more identity instructions per rotation. The [listing bound](MatPhysicalSize.lean) also charges for exhaustive comparisons.
+
+[`amplified_work`](MatExecution.lean) charges one matrix fill, $2j+1$ passes and $2j$ reflections for $j$ amplification rounds on a fixed private tape. The charge counts a controlled rotation, local block, reflection or fixed-tape lookup at the given local price. It excludes producing the private tape and generating the program. [`register_poly`](MatExecution.lean) bounds the live data register including the address, cache, hit index, ports and scratch when the user count is polynomial and the Frodo profile is fixed. The constant includes both complete answer banks and can grow exponentially in their address lengths. The printer and its output are separate.
+
+**Why a different construction is needed.** [`Printed.tape_min`](MatLength.lean) proves the bootstrap alone forces at least $2^r$ symbols in the output. [`Printed.tape_not_poly`](MatLength.lean) proves that if the work width plus the generator clock is at least the family index at every size, this tape length has no polynomial bound. The lower bound concerns the dense compiler only. It leaves open a direct implementation that uses the structure of each operation.
+
+## Verification
+
+Run `sh Lean/MultiTarget/check.sh --resources` from the repository root. The [statement audit](../../Tests/claims/resources.txt) checks concrete test equalities and cost bounds. The [axiom report](../ResourcesAudit.lean) also checks the layout and polynomial statements, whose existential witnesses the statement checker excludes. Kernel replay covers all of these results.

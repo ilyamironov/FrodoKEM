@@ -19,14 +19,16 @@ def compile (t : Tree I J M Y H msg) {n q k : ℕ} (fit : t.Fits n q k)
     Control.Compiled (Control.Space (M × I) (Y ⊕ M) n) J M H msg q k :=
   letI : Nonempty I := inhabited_of_unit ψ unit
   let a := Classical.arbitrary M
-  Control.compile (t.lower a) (t.lower_fits a fit) (put a ψ) ((put_norm a ψ).trans unit)
+  Control.compile (t.lower a) (t.lower_fits a fit) (put a ψ) ((put_norm a ψ).trans unit) (.inr a)
 
 theorem compile_score (t : Tree I J M Y H msg) {n q k : ℕ} (fit : t.Fits n q k)
     (ψ : State I) (unit : ‖ψ‖=1) (h : H) :
     (compile t fit ψ unit).score h = t.score h ψ := by
   let _ : Nonempty I := inhabited_of_unit ψ unit
   unfold compile
-  exact (Control.compile_score ..).trans (t.lower_score _ h ψ)
+  let a := Classical.arbitrary M
+  exact (Control.compile_score (t.lower a) (t.lower_fits a fit) (put a ψ)
+    ((put_norm a ψ).trans unit) h (.inr a)).trans (t.lower_score a h ψ)
 
 end
 end Frodo.Security.QuantumPuncture.Rewind.Branch
