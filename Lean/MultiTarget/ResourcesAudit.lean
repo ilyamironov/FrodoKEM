@@ -1,3 +1,58 @@
+import JoinBody
+import JoinAction
+import JoinAssembly
+import JoinExtend
+import ReserveMap
+import ReserveBody
+import ReserveTick
+import ReserveStages
+import ReserveSchedule
+import JoinFrame
+import JointTape
+import JoinNormalize
+import JoinParse
+import JoinPrint
+import JoinFrameBinary
+import JoinFramePrint
+import JointProgram
+import JointBus
+import JointRaw
+import ReserveTrace
+import JointCompile
+import ReserveWord
+import ReservePrice
+import JointBoard
+import JointPrice
+import OpcodeLiveCore
+import OpcodeLiveFixed
+import OpcodeLiveTransport
+import OpcodeLiveColumn
+import OpcodeLiveBound
+import OpcodeLivePrefix
+import OpcodeLiveCells
+import OpcodeLiveCorrect
+import JointBody
+import JointBudget
+import ReserveQueries
+import ReserveShared
+import ReserveBasis
+import ReserveRefines
+import JointVerified
+import JoinFrameOutput
+import JoinFrameListParse
+import JoinFrameParse
+import JoinFrameRun
+import JoinFrameDecode
+import JointPass
+import JointRun
+import JoinFrameBudget
+import SlotCore
+import SlotScript
+import SlotVerified
+import SlotBudget
+import JoinFrameSlots
+import JoinFrameVerified
+import ReserveListing
 import FlatAtoms
 import FlatBudget
 import FlatCode
@@ -5425,3 +5480,181 @@ open SeedOnly
 #print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Flat.program_seeded
 #print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Flat.verified
 #print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Flat.parsed_correct
+
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Body.superposition
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.FixesSelect.guard
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.guard_of_moves
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.select_output
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.body_iff
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.ideal_iff
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.seeded_iff
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.ideal
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.seeded
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.extend_along
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.extend_outside
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.between_along
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.pull_sum
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.extend_sum
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.along_iff
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.pad_inj
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.recover
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.body_of_along
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.executes_iff
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.installed
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.remove
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.body_iff_columns
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.logical_iff
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.seeded_iff
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.blank
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.signal
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.surrounds
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.logical_surrounds
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.seeded_surrounds
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.dispatch_ok
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.cascade_eq
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.pass_ok
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Item.eval_append
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Item.eval_rev
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Item.calls_append
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Item.calls_rev
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.logical_self
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.seeded_self
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Item.normalize_length
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Item.calls_weave
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Item.weave_length
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Item.eval_weave
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.tags_length
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.header_length
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.erase_weave
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.read_frame
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.parse_emit
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.parse_normalize
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.clock_exact
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.print_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.printed
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.combine_time
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.measured
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Item.execute_logical
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Item.execute_seeded
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Item.weigh
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.changeWord_addr
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.changeWord_twice
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.stage_inj
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.transaction_ok
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Store.inj
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Store.shared_inj
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Store.secret_inj
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.logical_buses
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.seeded_buses
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.shared_ok
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.private_ok
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Store.shared_along
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Store.along
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Store.twice_append
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Store.twice_reverse
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Store.trace_sharedTape
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Store.trace_lower
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Store.size_sharedTape
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Store.size_lower
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.trace_shared
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.trace_private
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.trace_move
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.trace_reserve
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.prefix_trace
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.prefix_price
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.prefix_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.prefix_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.ordered
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.count
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.suffix_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.suffix_along
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.weave_along
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Item.fee_tags
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Item.fee_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Item.weigh_logical
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Item.weigh_seeded
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.OpcodeLive.same_column
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.OpcodeLive.sum_along
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.OpcodeLive.fixed
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.OpcodeLive.padded_action
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.OpcodeLive.within_along
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.OpcodeLive.cell_column
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.OpcodeLive.column
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.OpcodeLive.valid_word
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.OpcodeLive.bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.OpcodeLive.board_inj
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.OpcodeLive.insert_inj
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.OpcodeLive.inner
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.OpcodeLive.fixed_word
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.OpcodeLive.cells_of_prefix
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.OpcodeLive.faithful
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.OpcodeLive.Cells.apply
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.OpcodeLive.Cells.remainder
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.OpcodeLive.Cells.guard
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.OpcodeLive.prefix_correct
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.assembly
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.all_ideal
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.all_seeded
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.seeded_agrees
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.extra_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.calls
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.budget
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.uniform
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.installed_weight
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.selector_weight
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.pass_weight
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.detector_weight
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.calls
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.detector_shared
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.queries
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.phase_ok
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.basis
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.logical_basis
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.seeded_basis
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.columns
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.corresponds
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.parsed
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.checked
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.corresponds
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.seeded_basis
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.pass_queries
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.time_eq
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.print_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.printed
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.readMany_ok
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.block_bits
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.readPair_ok
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.readPhase_ok
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.readProbe_ok
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.readRows_ok
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.read_ok
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.run_phase
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.run_probe
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.run_panel
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.parsed
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.program_eq
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.middle_length
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.phase_size
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.bounded_parts
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.block_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.monitor_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.run_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.run_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.budget
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.uniform
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Slot.splice_correct
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Slot.substitute
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Slot.printed
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Slot.body
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Slot.verified
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Slot.uniform
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Slot.budget
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.Elementary.parse_ok
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.Elementary.emitted
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.Elementary.verified
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.build_eq
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.corresponds
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.seeded_basis
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.Frame.pass_queries
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.phase_eq
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Reserve.decoded_basis

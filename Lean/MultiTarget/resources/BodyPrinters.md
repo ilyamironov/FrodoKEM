@@ -2,13 +2,14 @@
 
 The full adaptive source language now has a generated monitor satisfying `MatrixOracle.Corresponds` for the original schedule. The schedule still visits the entire oracle domain. Its polynomial bound fixes the Frodo profile.
 
-The compact format avoids that traversal by transferring address bits. Lean verifies the five printers and their common layout for any uniformly printed instruction circuit. The proof that this circuit implements the selected instruction is complete for a sublanguage. It remains open for the full adaptive language.
+The compact format avoids that traversal by transferring address bits. Lean verifies the five printers and their common layout for any uniformly printed instruction circuit. An elementary circuit is available for a sublanguage. The [full adaptive assembly](AdaptiveAssembly.md) proves the body equations for unrestricted programs using a padded register and public local unitaries. Its printer emits the selection gates and suffix schedule. The combined printer also emits all five controller components. The unitaries still need their own elementary gate lists.
 
 | Scope | Main theorem | What is still required |
 | --- | --- | --- |
 | Original token and binary schedules, all source opcodes | `Wide.Restricted.token_bounds`, `polynomial_bound` | No instruction implementation premise. The address bank grows exponentially with the profile. |
 | Compact schedule, all source opcodes | `Free.Compact.Machine.full_certificate` | A uniform `Engine` and a proof of `ExecutesBody`. |
 | Compact schedule, cursor, latch, challenge and T operations | `Free.Compact.Machine.Data.phase_verified`, `phase_branch` | Only the stated syntactic restriction on the source code, in addition to the common family assumptions. |
+| [Mixed compact schedule, all source opcodes](AdaptiveAssembly.md) | `Mark.Route.Join.Frame.parsed`, `corresponds`, `seeded_basis`, `budget` | The 25 local unitaries have explicit definitions and separate cost parameters. The original `Engine` also requires narrower placement. |
 | [Flat `.select` stage](FlatSelect.md) | `Mark.Route.Flat.verified`, `uniform`, `ideal_agrees`, `compiled_agrees` | One parsed list implements the [reference selection program](SelectInstruction.md) on live columns and superpositions. Non-selection columns are unchanged. The cost includes printing, private setup, the controlled history sweep and cleanup. |
 | Single-slot marker | [`Mark.verified`](Mark.md) | All typed input columns in both modes under the marker encoding, with an elementary gate list, binary printer, cleanup and polynomial bounds. |
 | [Routed marker](MarkRouting.md) | `Mark.Route.verified`, `uniform`, `gather_correct` | Both modes on the padded common register. The scan uses the routed gates and lifted expansion queries. The reference version retains the seed transfer macro. |

@@ -146,9 +146,10 @@ polynomial t, with `Flat.standalone` specializing it to t = 4u.
 ## Scope and rechecking
 
 This completes the physical [selection stage](SelectInstruction.md).
-The full [monitor](BodyPrinters.md) still needs a common instruction
-circuit that handles the other adaptive opcodes, its uniform printer
-and the proof of `ExecutesBody` for the combined action.
+The [adaptive assembly](AdaptiveAssembly.md) composes this listing with
+the remaining opcodes on the same padded register. Completing the original
+[monitor](BodyPrinters.md) still requires printing the remaining local
+unitaries as elementary gates and meeting the original register width.
 
 With pinned dependencies installed, recheck from the repository root
 using `sh Lean/MultiTarget/check.sh --resources`.
