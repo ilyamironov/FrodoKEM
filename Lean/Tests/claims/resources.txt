@@ -1225,3 +1225,106 @@ claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Join.S
 # equal-sized finite complements. This is part of the abstract unitary,
 # with no claim of elementary synthesis or uniform generation.
 review Equiv.setDiffEquiv Nonempty.some
+
+# Physical selection and guarded assembly at original width. The active bodies
+# of seven suffix families remain parameters. Save.verified supplies saveReply.
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.ok Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.emit
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.length_le Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.emit Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.height
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.elementary Frodo.Security.SeedOnly.UniformGate.Free.Compact.MarkGate.Elementary
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.profile_depth Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.height
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.depth_bound Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.height Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.probe
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.summary_ok Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.tests Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.summary
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.summary_size Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.tests
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.fits Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.work
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.scratch_read Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.scratch
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.loaded_step Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.loaded
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.load_bound Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.load
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.mark_moves Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.mark
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.mark_elementary Frodo.Security.SeedOnly.UniformGate.Free.Compact.MarkGate.Elementary
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.core_moves Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.circuit
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.logical Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.code
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.seeded Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.code
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.restore Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.code
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.marker_explicit Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.markerBound Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.traversal
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.marker_length Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.markerBound Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.code
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.marker_charge Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.markerBound Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.code
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.marker_queries Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.code
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.CopyKey.logical Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.CopyKey.code
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.ShowKey.logical Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.ShowKey.code
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Seed.logical Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Seed.code
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.First.logical Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.First.code
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.CopyKey.pass_clean Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.CopyKey.pass
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Scan.gather_clean Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Scan.gather
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.bridge Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.prepare Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.unprepare
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.reach Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.prepare Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.unprepare
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Original.ideal_correct Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.selection Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.Correct
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Original.seeded_correct Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.selection Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.Correct
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Original.clean_ideal Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.selection Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.CleanPair
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Original.clean_seeded Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.selection Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.CleanPair
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.physical Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.selection Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.gates Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.runTime
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.queries Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.selection
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.seeded_counts Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.selection
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.budget Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.printer Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.selection Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.totalTime Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.totalSpace
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.verified Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.printer Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.selection Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.Correct Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.CleanPair
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.parsed_correct Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.selection
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Completion.executesBody Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.ExecutesBody Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.Completion.assemble
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.exact_code Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.assemble Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.selection Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.schedule
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.exact_charge Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.assemble Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.selection Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.schedule
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.executes_of_cells Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.ExecutesBody Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.assemble
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.cells_ideal Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.OpcodeLive.Cells
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.cells_seeded Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Route.OpcodeLive.Cells
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.idle Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Cell
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.cell_after Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Cell
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.cell_before Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Cell
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.cells_of_handles Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Cells
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.schedule_ideal Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Cells
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.schedule_seeded Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Cells
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.executesBody Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.ExecutesBody Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.assemble
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.verified_without_queryH Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Verified
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.majorant_covers Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.majorant
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.majorant_counters Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.majorant Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Counters
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.guard_moves Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.guard Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.enable
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.guard_elementary Frodo.Security.SeedOnly.UniformGate.Free.Compact.MarkGate.Elementary
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.parity_tag Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.parity Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.tags Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.kind
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.flag_read Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.flagged
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.tag_read Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.flagged
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.flag_pair Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.flagged Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.guard
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.guarded_charge Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.guarded Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.assemble
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.wrap_ok Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Verified
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.guarded_body Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.guarded Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.ExecutesBody
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.body_queries Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.assemble
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.body_cost Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.assemble
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.body_parse Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.assemble
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.guarded_queries Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.guarded
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.elementary Frodo.Security.SeedOnly.UniformGate.Free.Compact.MarkGate.Elementary
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.price Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.code
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.seeded Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.code
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.visible Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.update
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.record_update Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.update
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.active Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.code Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.update
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.inactive Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.code
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.column Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.code Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.update
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.entry Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Cell Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.code
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.off Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.code Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Fixed
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.logical Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Implements Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.code
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.verified Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Verified Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.engine
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.checked Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Verified Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.parts
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.executes Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.ExecutesBody Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.body
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.counts Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.body Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.raw
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.charge Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.body Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.raw Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.selection Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.code
+claim Frodo.Security.SeedOnly.UniformGate.Free.AdaptiveWidthCheck.borrowed_exact Frodo.Security.SeedOnly.UniformGate.Free.AdaptiveWidthCheck.borrowed
+claim Frodo.Security.SeedOnly.UniformGate.Free.AdaptiveWidthCheck.borrowed_fits Frodo.Security.SeedOnly.UniformGate.Free.AdaptiveWidthCheck.borrowed
+
+# Same fixed Field p filler as Flat.orderedCode. The format reader and its
+# loop proofs use this one existing constant, independent of all live inputs.
+review Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.writeScript Classical.arbitrary
+review _private.LowWritePrint.0.Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.directLoop Classical.arbitrary
+review _private.LowWritePrint.0.Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.directLoop._proof_3 Classical.arbitrary
+review _private.LowWritePrint.0.Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.directLoop._proof_4 Classical.arbitrary
+review _private.LowWritePrint.0.Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.directPrint Classical.arbitrary
+review _private.LowWritePrint.0.Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.directPrint._proof_2 Classical.arbitrary
+review _private.LowWritePrint.0.Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.directPrint._proof_3 Classical.arbitrary
+review _private.LowWritePrint.0.Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.directPrint._proof_4 Classical.arbitrary
+
+# The history proof uses the same fixed blank field as Physical.emptyEntry.
+review Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Mark.Low.Save.record_update Classical.arbitrary
