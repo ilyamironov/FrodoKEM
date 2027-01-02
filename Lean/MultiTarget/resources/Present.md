@@ -138,9 +138,10 @@ two presentations per user for one digest pass.
 ## Remaining scope
 
 The [reference selection program](SelectInstruction.md) still uses typed
-macros. The remaining elementary operations are `collect` and `spread`.
-The complete flat selection printer must compose them with these pieces,
-the [sparse traversal](Feed.md) and the history sweep. The full adaptive
+macros. The [digest pass](Collect.md) now implements `collect` and
+connects the two sides of each fetch. The complete flat selection printer
+must integrate this pass with the [sparse traversal](Feed.md), the history
+sweep and the remaining elementary operation `spread`. The full adaptive
 [monitor](BodyPrinters.md) still needs its `ExecutesBody` proof.
 
 With pinned dependencies installed, recheck from the repository root

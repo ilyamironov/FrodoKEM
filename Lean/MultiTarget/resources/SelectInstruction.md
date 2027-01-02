@@ -12,8 +12,10 @@ registers. The printer emits loop tags. The [routed marker](MarkRouting.md)
 implements `mark` on a zero extension of this register. The [printed traversal](Feed.md)
 also implements `feed` and interleaves both operations with the expansion
 queries. The [address transposition](Present.md) implements `present`
-on the same register. Two operations and the enclosing selection printer
-remain for the [monitor engine](BodyPrinters.md).
+on the same register. The [digest pass](Collect.md) implements `collect`
+and composes it with both presentations and both private queries per user.
+The [monitor engine](BodyPrinters.md) still needs elementary `spread`
+and the enclosing selection printer.
 
 ## Inputs and behavior
 
@@ -150,8 +152,11 @@ replaces the seed macro in the traversal and recovers its full instruction
 list from the public packet. [Feed.scan_budget](FeedScanBudget.lean)
 covers the resulting physical costs. [Present.verified](PresentVerified.lean)
 implements the address transposition and [Present.budget](PresentInvoice.lean)
-bounds its printer and gates. The remaining local operations are
-`collect` and `spread` outside that traversal.
+bounds its printer and gates. [Collect.pass_verified](CollectComplete.lean)
+recovers the full digest pass from the packet, including the private query
+costs and seeded workspace. [Collect.scan_bridge](CollectScan.lean) proves
+that this pass composes with the sparse traversal in both directions.
+The remaining local operation is `spread`.
 
 ## Rechecking
 

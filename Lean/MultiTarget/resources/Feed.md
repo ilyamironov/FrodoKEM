@@ -143,10 +143,11 @@ two complete traversals. The conservative arithmetic bound G in
 
 The reference [selection program](SelectInstruction.md) retains its
 typed macros. The new sparse traversal implements its seed transfers,
-expansion queries and markers as a printed physical list. Completing
-the enclosing selection stage still requires `collect`, `spread` and
-their integration with [presentation](Present.md) and the surrounding code. The full
-adaptive [monitor](BodyPrinters.md) still needs `ExecutesBody`.
+expansion queries and markers as a printed physical list.
+[Collect.scan_bridge](CollectScan.lean) connects this list to the
+[digest pass](Collect.md) and verifies cleanup. Remaining work includes
+`spread`, the enclosing selection printer and `ExecutesBody` for the
+full adaptive [monitor](BodyPrinters.md).
 
 Recheck from the repository root with the pinned dependencies using
 `sh Lean/MultiTarget/check.sh --resources`.

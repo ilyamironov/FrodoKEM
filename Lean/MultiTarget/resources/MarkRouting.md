@@ -129,9 +129,9 @@ polynomial growth and has limited value as a practical cost estimate.
 
 The original [selection program](SelectInstruction.md) remains the macro
 specification. The new row and traversal use the padded register. A flat
-implementation of the entire selection stage still needs `collect`,
-`spread` and their integration with [presentation](Present.md) and the
-[printed traversal](Feed.md). The full adaptive
+implementation of the entire selection stage still needs `spread` and
+the encompassing printer. The [digest pass](Collect.md) now composes
+with the [printed traversal](Feed.md). The full adaptive
 [monitor](BodyPrinters.md) still needs its `ExecutesBody` proof.
 
 Recheck with the pinned dependencies from the repository root using
