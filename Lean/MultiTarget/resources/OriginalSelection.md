@@ -1,6 +1,9 @@
 # Adaptive assembly at the original register width
 
-**Two operations are complete.** The same uniform gate printer implements
+The later [post-lane construction](LanePost.md) supplies one of the seven
+engines in this interface and reduces the remaining obligations to six.
+
+**Two operations are complete in this construction.** The same uniform gate printer implements
 `.select` and a second printer implements `.saveReply`. Both use
 `AddressWire.Instr` on `placeWidth a sz j + 1` work bits, with the existing
 header and buses. The composition theorem for the full language,
