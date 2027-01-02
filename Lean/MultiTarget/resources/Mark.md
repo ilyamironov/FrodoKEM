@@ -55,11 +55,12 @@ board is cleared. The inputs come from the decoded operand, packet, digest
 bank, sparse row and reply. The theorem requires no promise of consistent
 digests or replies. It specifies the operand layout at entry and exit.
 
-The [selection program](SelectInstruction.md) still calls the macro on
-`SelectScan.packed`. Connecting the two requires reversible routing of the
-inputs and flag and removal of that routing after execution. These operations
-are outside the marker's cost. The remaining macros are `present`, `collect`,
-`feed` and `spread`. The full selection printer still emits schedule tags.
+[Common-register routing](MarkRouting.md) now supplies those operands
+reversibly from the packed selection board and the serialized public packet.
+It writes the flag in place, clears the operand copies and proves both
+execution modes for one row and the full sparse traversal. The bounds
+below describe the standalone layout. The routing bounds include both
+sweeps and the entire padded register.
 
 ## Explicit bounds
 

@@ -8,10 +8,10 @@ action on all live inputs and their reversible cleanup, and gives exact query co
 **Scope.** This is a common-register circuit with reversible macro operations.
 The private and shared oracle fragments and the guarded history write are lists of
 `AddressWire.Instr`. Five local operations are explicit permutations on typed
-registers. The printer emits loop tags. The [elementary marker](Mark.md) now
-implements one of these operations on its own operand layout. Routing that
-layout into the selection program, implementing the other four operations
-and printing the full list remain open for the [monitor engine](BodyPrinters.md).
+registers. The printer emits loop tags. The [routed marker](MarkRouting.md)
+implements `mark` on a zero extension of this register. The separate row
+and traversal proofs use its gate list. Four operations and a combined
+flat printer remain for the [monitor engine](BodyPrinters.md).
 
 ## Inputs and behavior
 
@@ -140,9 +140,12 @@ printer for that listing, including the history sweep, and its proof against
 the macro implementation would discharge the remaining selection-specific
 physical compilation obligation.
 
-[Mark.budget](MarkVerified.lean) now gives an independent bound for the
-elementary marker, including its printer. The macro estimate above still
-counts `mark` at the local rate until the two layouts are connected.
+[Route.budget](RouteInvoice.lean) bounds the routed marker, including
+its printer, both operand sweeps and the full padded register. The macro
+estimate above still uses the original local charge. [Route.gather_correct](RouteRow.lean)
+uses the elementary marker and lifted expansion queries. The seed transfer
+`feed` remains a macro, as do `present`, `collect` and `spread` elsewhere
+in the selection stage.
 
 ## Rechecking
 
