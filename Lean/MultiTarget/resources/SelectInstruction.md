@@ -1,4 +1,4 @@
-# The compact `.select` instruction
+# Reference semantics of the compact `.select` instruction
 
 Start with [SelectInstruction.lean](SelectInstruction.lean). The main theorem is
 `Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.verified`.
@@ -15,8 +15,8 @@ queries. The [address transposition](Present.md) implements `present`
 on the same register. The [digest pass](Collect.md) implements `collect`
 and composes it with both presentations and both private queries per user.
 The [first-flag address write](Spread.md) implements `spread`. It
-completes the printed preparation and cleanup lists. The enclosing
-selection printer still needs the history write on the padded register.
+completes the printed preparation and cleanup lists. The [full physical printer](FlatSelect.md)
+joins them around the history write on the padded register.
 
 ## Inputs and behavior
 
@@ -140,10 +140,9 @@ choose t from its own total query budget.
 The lift acts as the identity off the encoded register image. The D² charge
 is a convention for the remaining local work. Lean does not prove that a
 flat implementation of each lift fits D² elementary gates. The budget also
-does not cover generation or parsing of a flat elementary listing. A uniform
-printer for that listing, including the history sweep, and its proof against
-the macro implementation would discharge the remaining selection-specific
-physical compilation obligation.
+does not cover generation or parsing of a flat elementary listing. The [flat selection theorem](FlatVerified.lean)
+uses the gates and printer cost of each actual block. Its [comparison
+theorems](FlatLiveCompare.lean) prove the same action on live inputs.
 
 [Route.budget](RouteInvoice.lean) bounds the routed marker, including
 its printer, both operand sweeps and the full padded register. The macro

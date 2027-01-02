@@ -149,9 +149,9 @@ choice of t, including a bound for running both directions.
 ## Remaining scope
 
 All five local operations of [selection](SelectInstruction.md) now have
-elementary implementations. To finish the flat selection stage, lift the
-guarded history write to the padded register, prove that it connects the
-two endpoints above, and print and cost the complete sequence. The
+elementary implementations. The [complete selection stage](FlatSelect.md)
+connects these two endpoints with a doubly controlled history sweep on
+the padded register. It includes a single printer and resource bounds. The
 full adaptive [monitor](BodyPrinters.md) still needs its `ExecutesBody`
 proof.
 

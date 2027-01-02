@@ -148,8 +148,8 @@ polynomial growth, including two complete passes.
 The reference [selection program](SelectInstruction.md) retains its
 typed specification. The [first-flag address write](Spread.md) completes
 the five elementary implementations. Preparation and cleanup now have
-flat printers. The combined selection printer still needs the physical
-history update between them. The full adaptive [monitor](BodyPrinters.md)
+flat printers. The [combined selection printer](FlatSelect.md) places
+the physical history update between them. The full adaptive [monitor](BodyPrinters.md)
 still needs its `ExecutesBody` proof.
 
 With pinned dependencies installed, recheck from the repository root
