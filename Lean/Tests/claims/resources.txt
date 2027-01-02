@@ -844,3 +844,21 @@ claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.phase_calls 
 claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.phase_branch Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.bitBranch Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.engine
 claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.phase_execution Frodo.Security.SeedOnly.UniformGate.AddressWire.fee Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.listing Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.engine
 claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.full_bounds Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.fullTime Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.fullSpace
+
+# Selection schedule, common-register program and physical record sweep.
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.verified Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.program Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.read Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.Correct Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.CleanPair
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.seeded_agrees Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.program Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.sumState
+claim Frodo.Security.SeedOnly.UniformGate.Free.SelectSchedule.printed Frodo.Security.SeedOnly.UniformGate.Free.SelectSchedule.printer Frodo.Security.SeedOnly.UniformGate.Free.SelectSchedule.schedule Frodo.Security.SeedOnly.UniformGate.Free.SelectSchedule.space
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.SelectWrite.cost Frodo.Security.SeedOnly.UniformGate.Free.Compact.SelectWrite.code Frodo.Security.SeedOnly.UniformGate.AddressWire.charge
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.from_printer Frodo.Security.SeedOnly.UniformGate.Free.SelectSchedule.printer Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.read Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.program
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.Price.ideal_price Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.program Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.Price.locals
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.Price.seeded_price Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.program Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.Price.locals
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.Price.repriced Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.Price.execution Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.program
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.Price.charged Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.Price.execution Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.Price.time
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.Price.concrete_charged Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.Price.execution Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.Price.concreteTime
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.Price.space_le Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.Price.space
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.invoice Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.totalTime Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.SelectScan.totalSpace
+
+# The fixed field element represents the empty history entry. It is the
+# same convention as BitSparse.frame and carries no packet or oracle data.
+review Frodo.Security.SeedOnly.UniformGate.Free.Compact.SelectWrite.code Classical.arbitrary
