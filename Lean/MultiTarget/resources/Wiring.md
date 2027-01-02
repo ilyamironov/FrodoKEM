@@ -1,6 +1,8 @@
 # Compact compiler with bitwise oracle addresses
 
-**Status.** The public adaptive reader is verified. Lean also verifies a physical detector for every probe and terminal decision, and a conditional compiler for a new binary gate format. The full compact physical theorem remains open.
+**Follow-up.** [Common-register assembly](BodyPrinters.md) now reduces the five body printers and phase proofs to one reusable instruction circuit.
+
+**Status of this stage.** The public adaptive reader is verified. Lean also verifies a physical detector for every probe and terminal decision, and a conditional compiler for a new binary gate format. The full compact physical theorem remains open.
 
 The names below abbreviate `Frodo.Security.SeedOnly.UniformGate`. The input is the original adaptive `Source.Family`, with uniform size generators and positive user and challenge counts. The zero-tick case is included. All existing source and target definitions are unchanged.
 

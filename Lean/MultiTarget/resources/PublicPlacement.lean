@@ -95,10 +95,12 @@ def aux (p : Profile) (u : ℕ) :=
 def addr (a : ℕ) : (Val a → Bool) ↪ Bits (1+a) :=
   wires ((Equiv.sumCongr (Equiv.ofUnique Unit (Fin 1)) (Equiv.refl (Fin a))).trans finSumFinEquiv)
 
+/-- Match the order of the selector destination in Packed.Tick.Sweep.board. -/
 def pins (p : Profile) (w u q : ℕ) : (Coherent.Pins.Code p w u q → Bool) ↪
     Bits (Pulse.Payload.width (Source.frameWidth p) (Source.latchWidth p) (addressWidth p)
       (8*p.secBytes) w u (4*q)) :=
-  wires (Fintype.equivFinOfCardEq (Pulse.Payload.pin_count p w u (4*q)))
+  wires ((Rank.enum (Pulse.Payload.Pin p w u (4*q))).symm.trans
+    (finCongr (Pulse.Payload.pin_count p w u (4*q))))
 
 def scan (p : Profile) (m : ℕ) :=
   pair (pair (publicAddr p) (raw (rowBits p))) (raw m)

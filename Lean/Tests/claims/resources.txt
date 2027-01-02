@@ -804,3 +804,43 @@ claim Frodo.Security.SeedOnly.UniformGate.AddressWire.Bridge.Raw.price Frodo.Sec
 claim Frodo.Security.SeedOnly.UniformGate.WideRead.Board.wired_calls Frodo.Security.SeedOnly.UniformGate.WideRead.Board.wired
 claim Frodo.Security.SeedOnly.UniformGate.WideRead.Board.wired_bits Frodo.Security.SeedOnly.UniformGate.AddressWire.Binary.encode Frodo.Security.SeedOnly.UniformGate.WideRead.Board.wired Frodo.Security.SeedOnly.UniformGate.AddressWire.Binary.lineCap
 claim Frodo.Security.SeedOnly.UniformGate.WideRead.Board.wired_bill Frodo.Security.SeedOnly.UniformGate.AddressWire.bill Frodo.Security.SeedOnly.UniformGate.WideRead.Board.wired Frodo.Security.SeedOnly.UniformGate.WideRead.Board.time
+
+# Common-register assembly and restricted dispatch.
+claim Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.primitive_cost Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.primitiveBound Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.binary
+claim Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.bit_count Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.binary Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.monitor
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.output_bits Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.listing Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.bitBound
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.tick_length Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.tick Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.overhead
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.fee_le Frodo.Security.SeedOnly.UniformGate.AddressWire.fee Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.listing
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.explicit_bounds Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.time Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.space
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.invoice Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.passInvoice Frodo.Security.SeedOnly.UniformGate.AddressWire.fee
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.private_reads Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.printers
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.primitive_bounds Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.code Frodo.Security.SeedOnly.UniformGate.AddressWire.bill
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.detector_bound Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.detectorBudget Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.detector
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Limits.both Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Limits.PaidRun Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Limits.directRate Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Limits.scanRate
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.placed_cost Frodo.Security.SeedOnly.UniformGate.AddressWire.charge Frodo.Security.SeedOnly.UniformGate.Free.Compact.scanFragment Frodo.Security.SeedOnly.UniformGate.Free.Compact.directFragment
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.exact_prints Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.scanMachine Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.directMachine
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.width_bound Frodo.Security.SeedOnly.UniformGate.Free.Compact.placeWidth
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.size_bound Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.size
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.encoded Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.code
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.calls Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.code
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Routing.lengths Frodo.Security.SeedOnly.UniformGate.Free.Compact.Routing.enter Frodo.Security.SeedOnly.UniformGate.Free.Compact.Routing.leave
+claim Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.explicit_bounds Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.radius Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.binary Frodo.Security.SeedOnly.UniformGate.MatrixOracle.BitContract.privateCount Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.runTime Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.allocated
+claim Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.physical_split
+claim Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.schedule_bounds Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.time Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.space Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.radius
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.exact_capacity Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.capacity Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.parsed
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.sampled Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.actual Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.ideal
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.seeded_output Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.actual
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.shared_trial Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.actual Frodo.Security.SeedOnly.UniformGate.AddressWire.compile
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.seeded_no_private Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.parsed Frodo.Security.SeedOnly.UniformGate.AddressWire.seeded
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.joint_clock Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.actual Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.capacity
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.padded_depth Frodo.Security.SeedOnly.UniformGate.AddressWire.depth
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.physical_branch Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.bitBranch
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.padded_branch Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.bitBranch Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.paddedCalls
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.execution Frodo.Security.SeedOnly.UniformGate.AddressWire.fee Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.capacity Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.listing
+claim Frodo.Security.SeedOnly.UniformGate.AddressWire.split_pass Frodo.Security.SeedOnly.UniformGate.AddressWire.passFee Frodo.Security.SeedOnly.UniformGate.AddressWire.interpret
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.engine_length Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.engine
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.engine_cost Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.engine Frodo.Security.SeedOnly.UniformGate.AddressWire.charge
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.phase_calls Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.parsed Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.engine
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.phase_branch Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.bitBranch Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.engine
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.phase_execution Frodo.Security.SeedOnly.UniformGate.AddressWire.fee Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.listing Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.engine
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.full_bounds Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.fullTime Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.fullSpace

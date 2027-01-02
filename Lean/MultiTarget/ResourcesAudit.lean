@@ -1,3 +1,85 @@
+import MonitorAgreement
+import MonitorAssemble
+import MonitorBoard
+import MonitorBoardAction
+import MonitorBoardBasis
+import MonitorBoardBudget
+import MonitorBoardCode
+import MonitorBoardColumn
+import MonitorBoardLayout
+import MonitorBoardPorts
+import MonitorBoardReady
+import MonitorBoardReply
+import MonitorBoardRouting
+import MonitorBoardSlot
+import MonitorBoardStartFrame
+import MonitorBoardStartup
+import MonitorBoardWidth
+import MonitorBudget
+import MonitorCertificate
+import MonitorCursor
+import MonitorDataPhase
+import MonitorDataPrint
+import MonitorDataSource
+import MonitorDataTick
+import MonitorDataVerified
+import MonitorDataWires
+import MonitorEnd
+import MonitorExecution
+import MonitorFive
+import MonitorFullCosts
+import MonitorGenerated
+import MonitorIdle
+import MonitorInvoice
+import MonitorKernel
+import MonitorKernelBridge
+import MonitorLayout
+import MonitorLegacy
+import MonitorLegacyBound
+import MonitorLegacyBoundPass
+import MonitorLegacyBoundSize
+import MonitorLegacyBoundToken
+import MonitorLegacyCost
+import MonitorLegacyCounter
+import MonitorLegacyRows
+import MonitorLegacyScan
+import MonitorLens
+import MonitorLive
+import MonitorOracle
+import MonitorOracleCharge
+import MonitorOracleCost
+import MonitorOracleFast
+import MonitorOracleFlip
+import MonitorOracleLimits
+import MonitorOracleMask
+import MonitorOraclePoly
+import MonitorOutput
+import MonitorPass
+import MonitorPhaseTest
+import MonitorPhysical
+import MonitorPins
+import MonitorPrice
+import MonitorPrintBudget
+import MonitorPrintCost
+import MonitorPrintDetector
+import MonitorPrintIndexed
+import MonitorPrintLift
+import MonitorPrintLoader
+import MonitorPrintPlace
+import MonitorQueries
+import MonitorRefines
+import MonitorRegister
+import MonitorSample
+import MonitorScale
+import MonitorShared
+import MonitorSharedBound
+import MonitorSplit
+import MonitorState
+import MonitorTrace
+import MonitorTraceBits
+import MonitorTraceMask
+import MonitorTraceRouting
+import MonitorWindow
 import AddressAssembly
 import AddressBinary
 import AddressBridge
@@ -3953,3 +4035,426 @@ open SeedOnly
 #print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Slim.polynomial
 #print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Slim.packets_eq
 #print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Slim.table_eq
+
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.trial_congr
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.output_congr
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.measured
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.agreement
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.ExecutesBody.agrees
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Factory.Image.count
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Factory.Image.get
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Factory.encode_sweep
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Factory.Stream.printed
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.low_val
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.high_val
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.high_last
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.injective
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.bit
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.outside
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.length
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.append
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.price
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.cost
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.weight
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.weights
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.calls
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.requests
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.logical_step
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.physical_step
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.logical
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.actual
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.compose
+#print axioms Frodo.Security.SeedOnly.UniformGate.WideRead.check_pull
+#print axioms Frodo.Security.SeedOnly.UniformGate.WideRead.Board.outcome_header
+#print axioms Frodo.Security.SeedOnly.UniformGate.WideRead.Board.read_moves
+#print axioms Frodo.Security.SeedOnly.UniformGate.WideRead.Board.logical_moves
+#print axioms Frodo.Security.SeedOnly.UniformGate.WideRead.Board.actual_moves
+#print axioms Frodo.Security.SeedOnly.UniformGate.WideRead.Board.agree
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.result
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.basis
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.seeded_basis
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.width_le
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.width_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.size_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.printed
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.resources
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.primitive_bounds
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.polynomial
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.length
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.encoded
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.calls
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.bill
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.charged
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.spectators
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.restored
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.output
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.moves
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.undo
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.actual_moves
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.actual_undo
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.agree
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.board_zero
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.read
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.signal
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.entry
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.selector_zero
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.history_wire
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.history
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.read_payload
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.read_pin
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.pins_frame
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.selector_clear
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.history_signals
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Select.enter
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Select.leave
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Select.perform
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Select.along
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Select.seeded
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Select.seeded_along
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.Moves.next
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.Moves.along
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.Moves.column
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.Moves.hit
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.Moves.unique
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Install.Moves.reverse
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Bridge.Raw.logical_row
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Bridge.Raw.logical_reply
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Bridge.Raw.tape_reply
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Bridge.Raw.actual_reply
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Select.frame
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Select.at_left
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Select.input
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Select.scratch
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Select.target
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Select.mounted_pin
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Select.add
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Select.empty_slot
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Select.involutive
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Select.moves
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.initial_off
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.initial_on
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.reset
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.init_moves
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.startup
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.seeded_startup
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.decomposition
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.fit
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.offset_eq
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.wires_val
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.polynomial
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.paid
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.explicit_bounds
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.overheads
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.certificate
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.control_pulse
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.control_replay
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.control_tick
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.control_body
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.control_executes
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.control_verified
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.one_at
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.one_column
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.stripe_cons
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.stripe_column
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.stripe_physical
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.stripe_length
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.stripe_encoded
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.engine_length
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.replay_phase
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.source_at
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.tick_at
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.engine_cost
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.data_body
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.data_seeded
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.executes
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.phase_verified
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.payload_before
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.target_before
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.data_end
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.data_location
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.unchanged
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.last_clean
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.data_read
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.target_read
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.ExecutesBody.correct
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.ExecutesBody.physical_basis
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.empty_family
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.verified
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.execution
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.full_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.full_modes
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.full_bounds
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.full_certificate
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.generated
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.idle_tick
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.idle_body
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.idle_executes
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.idle_verified
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.selector_cost
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.phase_cost
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.pass_cost
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.invoice
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.ticks_of_interpreter
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Kernel.correct
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Kernel.seeded
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Kernel.corresponds
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Kernel.basis
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.body_of_columns
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.body_iff_columns
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Kernel.executesBody
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Routing.fits
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Routing.init_length
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Routing.lengths
+#print axioms Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.generates
+#print axioms Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.same_output
+#print axioms Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.corresponds
+#print axioms Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.binary_corresponds
+#print axioms Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.preservation
+#print axioms Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.bit_limits
+#print axioms Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.fixed_limits
+#print axioms Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.radius_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.explicit_bounds
+#print axioms Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.polynomial_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.physical_split
+#print axioms Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.setup_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.pass_clock
+#print axioms Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.schedule_bounds
+#print axioms Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.token_bounds
+#print axioms Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.weighted
+#print axioms Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.primitive_cost
+#print axioms Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.primitive_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.bit_count
+#print axioms Frodo.Security.SeedOnly.UniformGate.Wide.Restricted.printer_floor
+#print axioms Frodo.Security.Simulation.UniformCircuit.Routine.Streaming.LengthMeter.sum_states
+#print axioms Frodo.Security.Simulation.UniformCircuit.Routine.Streaming.LengthMeter.presence_states
+#print axioms Frodo.Security.Simulation.UniformCircuit.Routine.Streaming.LengthMeter.table_bound
+#print axioms Frodo.Security.Simulation.UniformCircuit.Routine.Streaming.LengthMeter.table_poly
+#print axioms Frodo.Security.Simulation.UniformCircuit.Routine.Streaming.LengthMeter.presence_time
+#print axioms Frodo.Security.Simulation.UniformCircuit.Routine.Streaming.LengthMeter.term_mono
+#print axioms Frodo.Security.Simulation.UniformCircuit.Routine.Streaming.LengthMeter.time_bound
+#print axioms Frodo.Security.Simulation.UniformCircuit.Routine.Streaming.LengthMeter.replay_poly
+#print axioms Frodo.Security.Simulation.UniformCircuit.Routine.Streaming.LengthMeter.term_poly
+#print axioms Frodo.Security.Simulation.UniformCircuit.Routine.Streaming.LengthMeter.clock_poly
+#print axioms Frodo.Security.Simulation.UniformCircuit.Routine.Streaming.LengthMeter.time_poly
+#print axioms Frodo.Security.Simulation.UniformCircuit.Routine.Streaming.LengthMeter.subtract_table
+#print axioms Frodo.Security.Simulation.UniformCircuit.Routine.Streaming.LengthMeter.subtract_time
+#print axioms Frodo.Security.Simulation.UniformCircuit.Routine.Streaming.LengthMeter.suffix_table
+#print axioms Frodo.Security.Simulation.UniformCircuit.Routine.Streaming.LengthMeter.suffix_time
+#print axioms Frodo.Security.Simulation.UniformCircuit.Routine.Streaming.LengthMeter.subtract_poly
+#print axioms Frodo.Security.Simulation.UniformCircuit.Routine.Streaming.LengthMeter.suffix_table_poly
+#print axioms Frodo.Security.Simulation.UniformCircuit.Routine.Streaming.LengthMeter.suffix_time_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Focus.Guard.Restricted.stepValue
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Slim.opcode_states
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Slim.opcode_time
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Slim.count_states
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Slim.count_time
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Slim.remaining_states
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Slim.remaining_time
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Slim.opcode_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Slim.count_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Slim.remaining_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.focus_eq
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.instruction_eq
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.loaded_eq
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.pair
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.undo
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.columns_of_body
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.resize_src
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.resize_dst
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.last_val
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.scan_src
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.scan_dst
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.direct_src
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.direct_dst
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.scan_placed
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.direct_placed
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.trace_length
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.mask_length
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.mask_charge
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.reply_blank
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.weight_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.scan_exact
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.direct_exact
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.placed_cost
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.pin_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.scan_price
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.direct_price
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.budget_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.price_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.both_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.offsets
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.loc_val
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.encoded_cons
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.sweep_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.field_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.fast_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Print.Flip.data_eq
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Print.Flip.data_length
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.Print.Flip.cost
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Limits.parse_cost
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Limits.paid
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Limits.both
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Limits.polynomial
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Limits.both_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.split_selected
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.trace_cat
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.blank
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.trace_blank
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.padded
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.resize
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.left
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.tail
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.selector
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.auxiliary
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.scratch
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.address_blank
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.pins_blank
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.row_blank
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.board
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.layout
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.chunk_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.Start.mask_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.machine_costs
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.printed
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.exact_prints
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.space_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.machine_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.OracleKernel.fixed_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.source_equation
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.ideal_output
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.seeded_output
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.logical
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.physical
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Executes.series
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.sweep
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.phase
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.basis
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.phase_calls
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.phase_branch
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.Data.phase_execution
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.ceiling_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.within_ceiling
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.bit_equation
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.physical_at
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.physical_branch
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.within_padded
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.padded_branch
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.padded_depth
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.wire_val
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.encoded
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.bank_cons
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.bank_length
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.start_length
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.selector_length
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.tick_length
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.phase_length
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.tape
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.engine_size
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.instructions_le
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.output_bits
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.output_by_clock
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.fee_le
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.Estimate.clock_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.detector_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.detector_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.recordFee_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.record_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.emit_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.cost_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.emitCost_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.legacy_nil
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.legacy_cons
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.legacy_append
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.command_length
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.twice
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.bank_at
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.exchange_at
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.lookup_at
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.Digest.single_word
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.Digest.shifted
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.Digest.request_eq
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.Digest.samples_eq
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.Digest.row_eq
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.Digest.bank_eq
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.code_legacy
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.code_local
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.emitAt_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.MonitorPrint.emitAt_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.selector_free
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.tick_weight
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.phase_weight
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.private_reads
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.generated_basis
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.seeded_basis
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.columns
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.corresponds
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.zero
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.zero_corresponds
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.link_inj
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.placed_board
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Detector.label
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.exact_capacity
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.capacity_le
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.sampled
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.pass_calls
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.capacity_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.gates_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.evaluation_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.storage_bound
+#print axioms Frodo.Security.SeedOnly.UniformGate.WideRead.Board.wired_no_shared
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.decoded_shared
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.decoded_no_private
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.decoded_tape_independent
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.detector_no_shared
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.shared_reads
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.seeded_no_private
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.seeded_at_any_tape
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.shared_pass
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.shared_trial
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.engine_calls
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.joint_count
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.joint_clock
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.joint_clock_poly
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.split_bill
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.count_le
+#print axioms Frodo.Security.SeedOnly.UniformGate.AddressWire.split_pass
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.expansion
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.packed_single
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.copy_at
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.lane_at
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.bank_at
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.bank_compile
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.bank_physical
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.start_at
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.start_compile
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.start_physical
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.move_src
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.move_dst
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.move_frame
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.transfer_frame
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.transfer_pair
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.transfer_src
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.transfer_dst
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.transfer_twice
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.flips_inside
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.flips_outside
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Routing.ports_apply
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Routing.ports_reverse
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Routing.copy_at
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Routing.swap_at
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Routing.enter_at
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Routing.leave_at
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Routing.enter_physical
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Routing.leave_physical
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Routing.restored
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.LocalCost.append
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.LocalCost.no_queries
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.bank_cost
+#print axioms Frodo.Security.SeedOnly.UniformGate.PublicGen.Traces.start_cost
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Routing.init_cost
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Routing.enter_cost
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Routing.leave_cost
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Routing.charge
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.segments
+#print axioms Frodo.Security.SeedOnly.UniformGate.Free.Compact.Machine.position
