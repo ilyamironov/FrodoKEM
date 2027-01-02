@@ -144,8 +144,8 @@ two complete traversals. The conservative arithmetic bound G in
 The reference [selection program](SelectInstruction.md) retains its
 typed macros. The new sparse traversal implements its seed transfers,
 expansion queries and markers as a printed physical list. Completing
-the enclosing selection stage still requires `present`, `collect`,
-`spread` and their integration with the surrounding code. The full
+the enclosing selection stage still requires `collect`, `spread` and
+their integration with [presentation](Present.md) and the surrounding code. The full
 adaptive [monitor](BodyPrinters.md) still needs `ExecutesBody`.
 
 Recheck from the repository root with the pinned dependencies using

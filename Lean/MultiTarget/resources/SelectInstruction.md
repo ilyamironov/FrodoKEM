@@ -11,8 +11,9 @@ The private and shared oracle fragments and the guarded history write are lists 
 registers. The printer emits loop tags. The [routed marker](MarkRouting.md)
 implements `mark` on a zero extension of this register. The [printed traversal](Feed.md)
 also implements `feed` and interleaves both operations with the expansion
-queries. Three operations and the enclosing selection printer remain for
-the [monitor engine](BodyPrinters.md).
+queries. The [address transposition](Present.md) implements `present`
+on the same register. Two operations and the enclosing selection printer
+remain for the [monitor engine](BodyPrinters.md).
 
 ## Inputs and behavior
 
@@ -147,8 +148,10 @@ estimate above still uses the original local charge. [Route.gather_correct](Rout
 uses the elementary marker and lifted expansion queries. [Feed.scan_verified](FeedComplete.lean)
 replaces the seed macro in the traversal and recovers its full instruction
 list from the public packet. [Feed.scan_budget](FeedScanBudget.lean)
-covers the resulting physical costs. The remaining selection operations
-are `present`, `collect` and `spread` outside that traversal.
+covers the resulting physical costs. [Present.verified](PresentVerified.lean)
+implements the address transposition and [Present.budget](PresentInvoice.lean)
+bounds its printer and gates. The remaining local operations are
+`collect` and `spread` outside that traversal.
 
 ## Rechecking
 
