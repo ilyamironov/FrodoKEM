@@ -31,7 +31,7 @@ abbrev Wire (p : Profile) (W : Type) (n : ℕ) := Figure5MeasuredCCA.Work p (Par
 abbrev Basis (p : Profile) (W : Type) (n : ℕ) := Wire p W n × DB (Derive p) (Pair p)
 local notation "B" => Basis p W n
 local notation "V" => IssuanceState p (Parallel.Work p W n)
-local notation "L" => Wire p W n
+local notation "L" => Figure5MeasuredCCA.Work p (Parallel.Work p W n)
 local notation "Prog" => Parallel.Program p W n u
 local notation "trTree" => QuantumParallel.Shared.Transport.Tree B
 local notation "trScore" => QuantumParallel.Shared.Transport.score
@@ -104,8 +104,16 @@ open private Figure5MeasuredMulti.record_mono from SecurityProofs.Quantum.Figure
 open private Figure5QuantumCPA.mean_pure from SecurityProofs.Quantum.Figure5.QuantumRecovery
 open Figure5MeasuredCompiler (observe_change observe_frame)
 
+-- Use the same witnesses in the definition and the two transport lemmas.
+-- Comparing separately inferred terms here expands the whole register.
+private theorem pairNE (p : Profile) : Nonempty (Pair p) := inferInstance
+section
+attribute [local instance 2400] pairNE QuantumDecapInstrument.Aligned.enumDB
+
 def carry (C : MonitorSetup p u cap) (xs : List (Slot u cap)) (v : V) : V :=
   changeIso (X:=Derive p) (Y:=Pair p) (Z:=L) (frameIso (X:=Derive p) (Y:=Pair p) (Z:=L) (C.frames xs) v)
+
+end
 
 theorem carry_gate (C : MonitorSetup p u cap) (xs : List (Slot u cap)) (U : Unitary L) (v : V) :
     carry (W:=W) (n:=n) C xs (liftWork (X:=Derive p) (Y:=Pair p) (Z:=L) U v)=compute U (carry (W:=W) (n:=n) C xs v) := by
@@ -190,16 +198,17 @@ theorem stack_issue (a : X) (y : Y) (xs : List (X × Y)) (v : K) :
 
 end FreshFrame
 
+section
+attribute [local instance 2400] pairNE QuantumDecapInstrument.Aligned.enumDB
 
-set_option maxHeartbeats 0 in
 private theorem carry_accept (C : MonitorSetup p u cap) (xs : List (Slot u cap))
     (E : Finset (Parallel.Work p W n)) (v : V) :
     QROM.acceptMass (visibleMark (X:=Derive p) (Y:=Pair p) (fun w : L => w.2 ∈ E))
         (carry (W:=W) (n:=n) C xs v) =
       QROM.acceptMass (visibleMark (X:=Derive p) (Y:=Pair p) (fun w : L => w.2 ∈ E)) v := by
   have mass := accept_carry (X:=Derive p) (Y:=Pair p) (Z:=L) (fun w : L => w.2 ∈ E) (C.frames xs) v
-  simp only [carry,changeIso_apply,frameIso_apply,QROM.acceptMass] at mass ⊢
-  exact mass
+  unfold carry
+  with_reducible exact mass
 
 section Issue
 variable {U : Type} [Fintype U]
@@ -213,13 +222,16 @@ theorem frameOrd_stack (a : Derive p) (y : Pair p) (xs : List (Derive p × Pair 
   exact stack_issue (X:=Derive p) (Y:=Pair p) (Z:=LU) a y xs v
 end Issue
 
-set_option maxHeartbeats 0 in
 private theorem carry_issue (C : MonitorSetup p u cap) (i : Slot u cap) (xs : List (Slot u cap)) (v : V) :
     frameOrd (coreAddress C.cfg C.core i) (C.core i).2 (carry (W:=W) (n:=n) C xs v) =
       carry (W:=W) (n:=n) C (i::xs) v := by
   have eq := frameOrd_stack (p:=p) (U:=Parallel.Work p W n) (coreAddress C.cfg C.core i) (C.core i).2 (C.frames xs) v
-  simp only [carry,MonitorSetup.frames,List.map_cons,MonitorSetup.cell,changeIso_apply,frameIso_apply] at eq ⊢
-  exact eq
+  unfold carry
+  have e : C.frames (i::xs) = (coreAddress C.cfg C.core i,(C.core i).2)::C.frames xs := rfl
+  rw [e]
+  with_reducible exact eq
+
+end
 
 private theorem visibleEvent_eq (E : Finset (Parallel.Work p W n)) :
     (visibleEvent (p:=p) E : Finset B) =

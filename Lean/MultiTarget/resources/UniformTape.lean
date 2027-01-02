@@ -1,4 +1,4 @@
-import UniformLocal
+import BitPin
 import UniformPorts
 import UniformFlag
 
@@ -24,11 +24,15 @@ inductive Op (p : Profile) (w : ℕ)
   | localGate (g : Local (Header p) w)
   | shared
   | privateHash
+  | tap (j : ReplyPin p) (i : Fin w)
+  | drive (src : Option (ReplyPin p)) (dst : ReplyPin p) (i : Fin w)
 
 def Op.lower : Op p w → Program p (Register p w)
   | .localGate g => .block (.fixed g.run)
   | .shared => .block (expand p w)
   | .privateHash => hash p w
+  | .tap j i => .block (.fixed (ReplyPin.atWork j i))
+  | .drive s j i => .block (.fixed (ReplyPin.atPort s j i))
 
 def block : List (Op p w) → Program p (Register p w)
   | [] => .block (.fixed (LinearIsometryEquiv.refl ℂ _))
@@ -58,15 +62,15 @@ def initial (p : Profile) (w : ℕ) : Register p w :=
       fun _ => false)),fun _ => false)
 
 inductive Tag
-  | incA | incB | incC | reset | flip | cx | ccx | had | t | tdg | read | swap | expand | hash | boot | pre | test | post | tail | close
+  | incA | incB | incC | reset | flip | cx | ccx | had | t | tdg | read | swap | expand | hash | boot | pre | test | post | tail | close | tap | poke | shear
   deriving DecidableEq
 
 instance : Fintype Tag :=
-  ⟨{.incA, .incB, .incC, .reset, .flip, .cx, .ccx, .had, .t, .tdg, .read, .swap, .expand, .hash, .boot, .pre, .test, .post, .tail, .close},
+  ⟨{.incA, .incB, .incC, .reset, .flip, .cx, .ccx, .had, .t, .tdg, .read, .swap, .expand, .hash, .boot, .pre, .test, .post, .tail, .close, .tap, .poke, .shear},
     by intro x; cases x <;> simp⟩
 
 /-- The two header literals have fixed widths for the entire family.
-They are used only by the controlled read and transposition opcodes. -/
+They encode comparisons, transpositions and one-hot wire selectors. -/
 abbrev Token (p : Profile) := Tag × Header p × Header p
 
 structure Segment (p : Profile) (w : ℕ) where
@@ -110,7 +114,8 @@ def close (s : Reader p w) : Reader p w :=
   {s with pre:=[],test:=[],post:=[], probes:=⟨s.pre,s.test,s.post,s.i⟩ :: s.probes}
 
 /-- 0–3 move or reset wire cursors, 4–13 issue gates, 14–18
-select an output block and 19 completes the current oracle segment. -/
+select an output block and 19 completes the current oracle segment. The final three
+operations access individual response wires. -/
 def step (s : Reader p w) (x : Token p) : Reader p w :=
   match x.1 with
   | .incA => {s with i := s.i + 1}
@@ -133,6 +138,9 @@ def step (s : Reader p w) (x : Token p) : Reader p w :=
   | .post => {s with target := 3}
   | .tail => {s with target := 4}
   | .close => s.close
+  | .tap => s.add (.tap (ReplyPin.decode x.2.1) s.i)
+  | .poke => s.add (.drive none (ReplyPin.decode x.2.1) s.i)
+  | .shear => s.add (.drive (some (ReplyPin.decode x.2.1)) (ReplyPin.decode x.2.2) s.i)
 
 theorem add_count (s : Reader p w) (g) : (s.add g).count = s.count + 1 := by
   unfold add

@@ -136,7 +136,6 @@ review Frodo.Security.QuantumPuncture.Rewind.Control.Script.toCompiled Exists.ch
 review Frodo.Security.QuantumPuncture.Rewind.Control.Script.toCompiled._proof_3 Exists.choose
 review Frodo.Security.QuantumPuncture.Rewind.Control.Script.toCompiled._proof_5 Exists.choose
 review Frodo.Security.QuantumPuncture.Rewind.Control.compile Classical.arbitrary
-review Frodo.Security.QuantumPuncture.Rewind.Control.compile._proof_1 Classical.arbitrary
 
 # The fixed binary field and its coordinate basis. Coefficient sampling
 # uses uniform_coefficients. Basis construction or advice must be charged.
@@ -215,3 +214,593 @@ claim Frodo.Security.SeedOnly.UniformGate.Physical.machine_decision Frodo.Securi
 claim Frodo.Security.SeedOnly.UniformGate.Physical.machine_tokens Frodo.Security.SeedOnly.UniformGate.Physical.machineSchedule Frodo.Security.SeedOnly.UniformGate.Physical.tokenBound
 claim Frodo.Security.SeedOnly.UniformGate.Physical.machineCCA Frodo.Security.SeedOnly.UniformGate.Physical.machineSchedule Frodo.Security.SeedOnly.UniformGate.Physical.Printer.family
 claim Frodo.Security.SeedOnly.UniformGate.Physical.emitted Frodo.Security.SeedOnly.UniformGate.Physical.emit Frodo.Security.SeedOnly.UniformGate.Physical.publicStream
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Port.fill_clean Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Port.fill Frodo.Security.SeedOnly.UniformGate.MatrixOracle.registered
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Port.fill_cost Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Port.fill Frodo.Security.SeedOnly.UniformGate.MatrixOracle.rowPrice
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.raw_shake_law Frodo.Security.SeedOnly.UniformGate.MatrixOracle.ofBase Frodo.Security.SeedOnly.UniformGate.MatrixOracle.distribution
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.raw_aes_law Frodo.Security.SeedOnly.UniformGate.MatrixOracle.ofBase Frodo.Security.SeedOnly.UniformGate.MatrixOracle.distribution
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Printer.copy_coefficient_bit Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Printer.copier Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.build
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Cached.routed_check Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Cached.route Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Cached.routedGates
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.build_local Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.build
+# Audit the pointwise bounds and test equalities. The accompanying
+# polynomial and layout theorems quantify existential witnesses, which
+# the statement checker rejects. ResourcesAudit and replay check both.
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.scheduleCCA Frodo.Security.SeedOnly.UniformGate.MatrixOracle.advantage Frodo.Security.SeedOnly.UniformGate.MatrixOracle.time Frodo.Security.SeedOnly.UniformGate.MatrixOracle.space Frodo.Security.SeedOnly.Wire.publicLoss
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.registered_only Frodo.Security.SeedOnly.UniformGate.MatrixOracle.compiled
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.charges Frodo.Security.SeedOnly.UniformGate.MatrixOracle.compiled Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Port.fill
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.assemblyCCA Frodo.Security.SeedOnly.UniformGate.MatrixOracle.compiled Frodo.Security.SeedOnly.UniformGate.MatrixOracle.ofBase
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.TwoLevel.split_bound Frodo.Security.SeedOnly.UniformGate.MatrixOracle.TwoLevel.split
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.TwoLevel.Pulse.synthesis_cost Frodo.Security.SeedOnly.UniformGate.MatrixOracle.TwoLevel.split Frodo.Security.SeedOnly.UniformGate.MatrixOracle.TwoLevel.Pulse.count
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Circuit.machine_bits Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Circuit.dim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.TwoLevel.Pulse.width
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.full_readout Frodo.Security.SeedOnly.UniformGate.MatrixOracle.full Frodo.Security.SeedOnly.UniformGate.MatrixOracle.ofBase
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.fullCCA Frodo.Security.SeedOnly.UniformGate.MatrixOracle.execute Frodo.Security.SeedOnly.UniformGate.MatrixOracle.ofBase
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.monitor_advantage Frodo.Security.SeedOnly.UniformGate.MatrixOracle.runMonitor Frodo.Security.SeedOnly.UniformGate.MatrixOracle.ofBase
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.monitor_queries Frodo.Security.SeedOnly.UniformGate.MatrixOracle.runMonitor Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Circuit.expansionReads Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Circuit.privateReads Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Port.fill
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.monitorCCA Frodo.Security.SeedOnly.UniformGate.MatrixOracle.runMonitor Frodo.Security.SeedOnly.UniformGate.MatrixOracle.ofBase
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.measured_lt Frodo.Security.SeedOnly.UniformGate.MatrixOracle.measured
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.cache_separates Frodo.Security.SeedOnly.UniformGate.MatrixOracle.ofBase
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.random_setup Frodo.Security.SeedOnly.UniformGate.MatrixOracle.runMonitor Frodo.Security.SeedOnly.UniformGate.MatrixOracle.reindex
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.shake_setup Frodo.Security.SeedOnly.UniformGate.MatrixOracle.runMonitor Frodo.Security.SeedOnly.UniformGate.MatrixOracle.reindex
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.aes_setup Frodo.Security.SeedOnly.UniformGate.MatrixOracle.runMonitor Frodo.Security.SeedOnly.UniformGate.MatrixOracle.reindex
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.monitor_test Frodo.Security.SeedOnly.UniformGate.MatrixOracle.runMonitor Frodo.Security.SeedOnly.Wire.publicTest
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Printed.run_correct Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Printed.run
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Printed.test_eq Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Printed.build Frodo.Security.SeedOnly.Wire.publicTest
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Printed.source_test Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Printed.build Frodo.Security.SeedOnly.Wire.publicTest
+# SHAKEMatrix.lookup uses address_injective to identify the recovered row.
+review Frodo.Security.SHAKEMatrix.oracle Exists.choose
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.monitor_work Frodo.Security.SeedOnly.UniformGate.MatrixOracle.runMonitor Frodo.Security.SeedOnly.UniformGate.MatrixOracle.passPrice
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.amplified_work Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Port.fill Frodo.Security.SeedOnly.UniformGate.MatrixOracle.runMonitor Frodo.Security.SeedOnly.UniformGate.MatrixOracle.passPrice
+# A counter address has a unique slot (canonical_at and address_injective).
+review _private.SecurityProofs.Classical.Figure5.FreshGenAES.0.Frodo.Security.Figure5FreshGenAES.canonical Exists.choose
+# Only encoded inputs occur after loading, where unpack_loaded is a left inverse.
+review Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Loader.unpack Function.invFun
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.TwoLevel.householder_hit Frodo.Security.SeedOnly.UniformGate.MatrixOracle.TwoLevel.householder
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.TwoLevel.split_ok Frodo.Security.SeedOnly.UniformGate.MatrixOracle.TwoLevel.run Frodo.Security.SeedOnly.UniformGate.MatrixOracle.TwoLevel.split
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.TwoLevel.split_length Frodo.Security.SeedOnly.UniformGate.MatrixOracle.TwoLevel.split
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Printed.tape_min Frodo.Security.SeedOnly.UniformGate.MatrixOracle.PulseTape.tape Frodo.Security.SeedOnly.UniformGate.MatrixOracle.program Frodo.Security.SeedOnly.UniformGate.MatrixOracle.board
+
+# Structural clock, emitted tokens, component semantics and charges.
+claim Frodo.Security.QuantumPuncture.Rewind.Control.Structural.passes Frodo.Security.QuantumPuncture.Rewind.Control.Structural.play
+claim Frodo.Security.QuantumPuncture.Rewind.Control.Structural.initialized Frodo.Security.QuantumPuncture.Rewind.Control.Structural.play
+claim Frodo.Security.QuantumPuncture.Rewind.Control.Structural.layers_eq Frodo.Security.QuantumPuncture.Rewind.Control.Structural.layer Frodo.Security.QuantumPuncture.Rewind.Control.Structural.event
+claim Frodo.Security.QuantumPuncture.Rewind.Control.Structural.score_eq Frodo.Security.QuantumPuncture.Rewind.Control.Structural.score
+claim Frodo.Security.SeedOnly.UniformGate.Routed.evaluate_eq Frodo.Security.SeedOnly.UniformGate.Routed.evaluate
+claim Frodo.Security.SeedOnly.UniformGate.Routed.generatedScore_eq Frodo.Security.SeedOnly.UniformGate.Routed.generatedScore
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Observation.Record.Sparse.physical_le Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Observation.Record.Sparse.stream
+claim Frodo.Security.SeedOnly.UniformGate.StructPort.Route.path_physical Frodo.Security.SeedOnly.UniformGate.StructPort.Route.path
+claim Frodo.Security.SeedOnly.UniformGate.StructPort.Route.routing Frodo.Security.SeedOnly.UniformGate.StructPort.Route.path Frodo.Security.SeedOnly.UniformGate.StructPort.Route.before Frodo.Security.SeedOnly.UniformGate.StructPort.Route.exposed
+claim Frodo.Security.SeedOnly.UniformGate.Routed.parsed Frodo.Security.SeedOnly.UniformGate.Routed.emit Frodo.Security.SeedOnly.UniformGate.Routed.listing
+claim Frodo.Security.SeedOnly.UniformGate.Routed.emit_size Frodo.Security.SeedOnly.UniformGate.Routed.emit Frodo.Security.SeedOnly.UniformGate.Routed.operations
+claim Frodo.Security.SeedOnly.UniformGate.Routed.run_bound Frodo.Security.SeedOnly.UniformGate.Routed.emit Frodo.Security.SeedOnly.UniformGate.Routed.elapsed Frodo.Security.SeedOnly.UniformGate.Routed.memory Frodo.Security.SeedOnly.UniformGate.Routed.space
+claim Frodo.Security.SeedOnly.UniformGate.Routed.count Frodo.Security.SeedOnly.UniformGate.Routed.words
+claim Frodo.Security.SeedOnly.UniformGate.Structural.Control.routed_column Frodo.Security.SeedOnly.UniformGate.Structural.Control.routed Frodo.Security.SeedOnly.UniformGate.Structural.Control.tokens
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Observation.gate_price Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Observation.gates Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Observation.count
+claim Frodo.Security.SeedOnly.UniformGate.StructPort.parsed_shared Frodo.Security.SeedOnly.UniformGate.StructPort.askShared Frodo.Security.SeedOnly.UniformGate.StructPort.stream
+claim Frodo.Security.SeedOnly.UniformGate.StructPort.parsed_hash Frodo.Security.SeedOnly.UniformGate.StructPort.askHash Frodo.Security.SeedOnly.UniformGate.StructPort.stream
+claim Frodo.Security.SeedOnly.UniformGate.StructPort.Cell.Bank.program_length Frodo.Security.SeedOnly.UniformGate.StructPort.Cell.Bank.program
+claim Frodo.Security.SeedOnly.UniformGate.StructPort.Cell.Bank.program_price Frodo.Security.SeedOnly.UniformGate.StructPort.Cell.Bank.program
+claim Frodo.Security.SeedOnly.UniformGate.StructExpr.length_le Frodo.Security.SeedOnly.UniformGate.StructExpr.emit
+claim Frodo.Security.SeedOnly.UniformGate.StructExpr.gates_le Frodo.Security.SeedOnly.UniformGate.StructExpr.emit
+# The reference uses the same fixed blank reply and history labels as Branch.compile and Control.compile.
+review Frodo.Security.SeedOnly.UniformGate.Routed.evaluate Classical.arbitrary
+claim Frodo.Security.SeedOnly.UniformGate.StructPort.Route.query_length Frodo.Security.SeedOnly.UniformGate.StructPort.Route.query
+claim Frodo.Security.SeedOnly.UniformGate.StructPort.Route.query_price Frodo.Security.SeedOnly.UniformGate.StructPort.Route.query
+claim Frodo.Security.SeedOnly.UniformGate.StructPort.Route.packed_parsed Frodo.Security.SeedOnly.UniformGate.StructPort.Route.packedLayout Frodo.Security.SeedOnly.UniformGate.StructPort.Route.tokens Frodo.Security.SeedOnly.UniformGate.StructPort.Route.bootPos
+claim Frodo.Security.QuantumPuncture.Rewind.Control.Structural.select_eq Frodo.Security.QuantumPuncture.Rewind.Control.Structural.select Frodo.Security.QuantumPuncture.Rewind.Control.Structural.Inst.eval
+claim Frodo.Security.QuantumPuncture.Rewind.Control.Structural.visits_le Frodo.Security.QuantumPuncture.Rewind.Control.Structural.visits
+
+# Exact local gate compilation of the adaptive monitor, output charges,
+# and an explicit family that exceeds polynomial output length.
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Template.built Frodo.Security.SeedOnly.UniformGate.Routed.Template.printer Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.build Frodo.Security.Simulation.UniformCircuit.Machine.emits
+claim Frodo.Security.SeedOnly.UniformGate.Routed.OpcodePrinter.parsed Frodo.Security.SeedOnly.UniformGate.Routed.OpcodePrinter.printer Frodo.Security.SeedOnly.UniformGate.Assembler.script
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Point.at_index Frodo.Security.SeedOnly.UniformGate.Routed.Point.print
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Point.off_index Frodo.Security.SeedOnly.UniformGate.Routed.Point.print
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.forward Frodo.Security.SeedOnly.UniformGate.Routed.Joint.parsed
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.both Frodo.Security.SeedOnly.UniformGate.Routed.Joint.atSize Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.fromMachine
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.generated Frodo.Security.SeedOnly.UniformGate.Routed.Joint.atSize Frodo.Security.SeedOnly.UniformGate.Routed.Joint.stream
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.queryCount Frodo.Security.SeedOnly.UniformGate.Routed.Joint.execute Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Circuit.privateReads Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Circuit.expansionReads
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.launch_calls Frodo.Security.SeedOnly.UniformGate.Routed.Joint.launch
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.check_length Frodo.Security.SeedOnly.UniformGate.Routed.Joint.check
+claim Frodo.Security.SeedOnly.UniformGate.StructPort.Measured.price Frodo.Security.SeedOnly.UniformGate.StructPort.Measured.program Frodo.Security.SeedOnly.UniformGate.StructPort.Route.query
+claim Frodo.Security.SeedOnly.UniformGate.StructPort.Measured.parsed Frodo.Security.SeedOnly.UniformGate.StructPort.Measured.layout Frodo.Security.SeedOnly.UniformGate.StructPort.Measured.tokens
+claim Frodo.Security.SeedOnly.UniformGate.Placement.token_price Frodo.Security.SeedOnly.UniformGate.Placement.tokens Frodo.Security.SeedOnly.UniformGate.Placement.sequence
+claim Frodo.Security.SeedOnly.UniformGate.Placement.sequence_calls Frodo.Security.SeedOnly.UniformGate.Placement.sequence
+claim Frodo.Security.SeedOnly.UniformGate.Placement.sequence_price Frodo.Security.SeedOnly.UniformGate.Placement.sequence
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.advantage Frodo.Security.SeedOnly.UniformGate.Routed.Joint.execute Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Circuit.privateReads
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.cca Frodo.Security.SeedOnly.UniformGate.Routed.Joint.execute Frodo.Security.SeedOnly.UniformGate.MatrixOracle.ofBase
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.charged Frodo.Security.SeedOnly.UniformGate.Routed.Joint.atSize Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.runTime Frodo.Security.SeedOnly.UniformGate.MatrixOracle.time Frodo.Security.SeedOnly.UniformGate.MatrixOracle.space
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.actual Frodo.Security.SeedOnly.UniformGate.Routed.Joint.atSize Frodo.Security.SeedOnly.UniformGate.Routed.Joint.execute Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.fromMachine
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.actual_queries Frodo.Security.SeedOnly.UniformGate.Routed.Joint.atSize Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.fromMachine Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Circuit.expansionReads Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Circuit.privateReads
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.stream_min Frodo.Security.SeedOnly.UniformGate.Routed.Joint.stream
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Lower.cost_floor Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Lower.diagonal Frodo.Security.SeedOnly.UniformGate.Routed.Joint.haltSpace Frodo.Security.SeedOnly.UniformGate.MatrixOracle.time Frodo.Security.SeedOnly.UniformGate.MatrixOracle.space
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Example.Series.emitted Frodo.Security.SeedOnly.UniformGate.Routed.Example.Series.schedule Frodo.Security.SeedOnly.UniformGate.Physical.compile
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Example.compiled Frodo.Security.SeedOnly.UniformGate.Physical.compile Frodo.Security.SeedOnly.UniformGate.Routed.Example.template Frodo.Security.SeedOnly.UniformGate.Routed.emit
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Example.empty_length Frodo.Security.SeedOnly.UniformGate.Routed.Example.idle Frodo.Security.SeedOnly.UniformGate.Routed.Example.Series.schedule Frodo.Security.SeedOnly.UniformGate.Physical.wires
+
+# The two inverse-function uses encode a finite control type by an injection.
+# The clock chooses fixed coefficients from the polynomial runtime certificate.
+# The arbitrary values initialize blank fields and records as in Branch and Control.
+# Joint.build takes a common finite width and public gate lists from common
+# and steps. The same lists must work for every private and shared completion.
+# This finite existence argument supplies no generation time guarantee.
+review Fintype.ofInjective Function.invFun
+review Function.invFun_surjective Function.invFun
+review Frodo.Security.Simulation.UniformCircuit.Uniform.withClock Exists.choose
+review Frodo.Security.SeedOnly.UniformGate.Routed.Joint.baseLayout Classical.arbitrary
+review Frodo.Security.SeedOnly.UniformGate.Routed.Joint.build Exists.choose
+review Frodo.Security.SeedOnly.UniformGate.Routed.Joint.programs Classical.arbitrary
+review Frodo.Security.Simulation.UniformCircuit.Uniform.withClock._proof_1 Exists.choose
+review Frodo.Security.Simulation.UniformCircuit.Uniform.withClock._proof_2 Exists.choose
+review Frodo.Security.SeedOnly.UniformGate.Routed.Joint.baseLayout._proof_2 Classical.arbitrary
+review Frodo.Security.SeedOnly.UniformGate.Routed.Joint.build._proof_1 Exists.choose
+review Frodo.Security.SeedOnly.UniformGate.Routed.Joint.build._proof_2 Exists.choose
+
+# Finite indexed generation of assembly and a growing adaptive family.
+claim Frodo.Security.SeedOnly.UniformGate.Direct.Indexed.Plan.Printable.printed Frodo.Security.SeedOnly.UniformGate.Direct.Indexed.Plan.Printable.schedule Frodo.Security.Simulation.UniformCircuit.Machine.emits Frodo.Security.SeedOnly.UniformGate.Assembler.emit Frodo.Security.SeedOnly.UniformGate.Direct.Indexed.Plan.listing
+claim Frodo.Security.SeedOnly.UniformGate.Direct.Indexed.Plan.Printable.parsed Frodo.Security.SeedOnly.UniformGate.Direct.Indexed.Plan.Printable.schedule Frodo.Security.SeedOnly.UniformGate.parse Frodo.Security.SeedOnly.UniformGate.Assembler.script Frodo.Security.SeedOnly.UniformGate.Direct.Indexed.Plan.listing
+# Printable.preservation also asserts existential Poly majorants.
+claim Frodo.Security.SeedOnly.UniformGate.Direct.Series.source_generated Frodo.Security.SeedOnly.UniformGate.Direct.Series.source Frodo.Security.Simulation.UniformCircuit.Machine.emits Frodo.Security.SeedOnly.UniformGate.Direct.Series.g Frodo.Security.SeedOnly.UniformGate.Direct.Series.Kind.op
+claim Frodo.Security.SeedOnly.UniformGate.Direct.Series.generated Frodo.Security.SeedOnly.UniformGate.Direct.Series.schedule Frodo.Security.Simulation.UniformCircuit.Machine.emits Frodo.Security.SeedOnly.UniformGate.Assembler.emit Frodo.Security.SeedOnly.UniformGate.Direct.Series.listing
+claim Frodo.Security.SeedOnly.UniformGate.Direct.Series.parsed Frodo.Security.SeedOnly.UniformGate.Direct.Series.schedule Frodo.Security.SeedOnly.UniformGate.parse Frodo.Security.SeedOnly.UniformGate.Assembler.script Frodo.Security.SeedOnly.UniformGate.Direct.Series.listing
+claim Frodo.Security.SeedOnly.UniformGate.Direct.Series.tokens Frodo.Security.SeedOnly.UniformGate.Direct.Series.schedule Frodo.Security.SeedOnly.UniformGate.Direct.Series.baseTokens Frodo.Security.SeedOnly.UniformGate.Direct.Series.g Frodo.Security.SeedOnly.UniformGate.Direct.Series.last
+claim Frodo.Security.SeedOnly.UniformGate.Direct.Series.charged Frodo.Security.SeedOnly.UniformGate.Direct.Series.schedule Frodo.Security.SeedOnly.UniformGate.Direct.Series.Kind.price Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.fromMachine Frodo.Security.SeedOnly.PrivateCoins.Program.weighted
+claim Frodo.Security.SeedOnly.UniformGate.Direct.Series.queries Frodo.Security.SeedOnly.UniformGate.Direct.Series.schedule Frodo.Security.SeedOnly.UniformGate.Direct.Series.Kind.price Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.fromMachine Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.rowCalls Frodo.Security.SeedOnly.PrivateCoins.Program.calls
+claim Frodo.Security.SeedOnly.UniformGate.Direct.Series.actualTime Frodo.Security.SeedOnly.UniformGate.Direct.Series.schedule Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.runTime Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.startup Frodo.Security.SeedOnly.UniformGate.rate Frodo.Security.SeedOnly.UniformGate.reflectionCost Frodo.Security.SeedOnly.UniformGate.Direct.Series.g
+
+# Direct measurement compiler and adaptive readout.
+claim Frodo.Security.SeedOnly.UniformGate.Direct.Flow.decoded Frodo.Security.SeedOnly.UniformGate.Direct.Flow.program Frodo.Security.SeedOnly.UniformGate.Direct.Flow.cost Frodo.Security.SeedOnly.UniformGate.Source.run
+claim Frodo.Security.SeedOnly.UniformGate.Direct.Flow.length Frodo.Security.SeedOnly.UniformGate.Direct.Flow.emit Frodo.Security.SeedOnly.UniformGate.Direct.Flow.cost
+claim Frodo.Security.SeedOnly.UniformGate.Direct.Flow.charged Frodo.Security.SeedOnly.UniformGate.Direct.encode Frodo.Security.SeedOnly.UniformGate.Direct.Flow.localCount Frodo.Security.SeedOnly.UniformGate.Direct.Flow.queries Frodo.Security.SeedOnly.UniformGate.parse
+claim Frodo.Security.SeedOnly.UniformGate.Direct.Flow.length_bound Frodo.Security.SeedOnly.UniformGate.Direct.encode Frodo.Security.SeedOnly.UniformGate.Direct.Flow.cost
+claim Frodo.Security.SeedOnly.UniformGate.Direct.compiled_cost Frodo.Security.SeedOnly.UniformGate.parse
+claim Frodo.Security.SeedOnly.UniformGate.Direct.Series.compiled_stream Frodo.Security.SeedOnly.UniformGate.Direct.compile Frodo.Security.SeedOnly.UniformGate.Direct.Series.source Frodo.Security.SeedOnly.UniformGate.Direct.Series.schedule
+claim Frodo.Security.SeedOnly.UniformGate.Direct.Series.both Frodo.Security.SeedOnly.UniformGate.setupTest Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.fromMachine Frodo.Security.SeedOnly.UniformGate.Direct.Series.schedule Frodo.Security.SeedOnly.UniformGate.Direct.Series.source Frodo.Security.SeedOnly.Wire.fullMachine
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.generated_ok Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.read Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.output
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.parsed Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.detect Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.compileRead
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.device_bounds Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.compileRead Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.timeBudget Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.spaceBudget
+
+# Decoder boundaries and the actual size-zero source machine.
+claim Frodo.Security.SeedOnly.UniformGate.Direct.Regression.incomplete Frodo.Security.SeedOnly.UniformGate.Direct.Flow.decode Frodo.Security.SeedOnly.UniformGate.Source.Opcode.observe Frodo.Security.SeedOnly.UniformGate.Source.start
+claim Frodo.Security.SeedOnly.UniformGate.Direct.Regression.unsupported Frodo.Security.SeedOnly.UniformGate.Direct.Flow.decode Frodo.Security.SeedOnly.UniformGate.Source.Opcode.observe Frodo.Security.SeedOnly.UniformGate.Source.Opcode.transform Frodo.Security.SeedOnly.UniformGate.Source.start
+claim Frodo.Security.SeedOnly.UniformGate.Direct.Regression.targetFeedback Frodo.Security.SeedOnly.UniformGate.Direct.Flow.decode Frodo.Security.SeedOnly.UniformGate.Source.Opcode.target Frodo.Security.SeedOnly.UniformGate.Source.Opcode.observe Frodo.Security.SeedOnly.UniformGate.Source.Opcode.x Frodo.Security.SeedOnly.UniformGate.Direct.Flow.observe Frodo.Security.SeedOnly.UniformGate.Direct.Feedback.flip Frodo.Security.SeedOnly.UniformGate.Direct.Flow.finish
+claim Frodo.Security.SeedOnly.UniformGate.Direct.Regression.targetRun Frodo.Security.SeedOnly.UniformGate.Source.run Frodo.Security.SeedOnly.UniformGate.Source.Opcode.target Frodo.Security.SeedOnly.UniformGate.Source.Opcode.observe Frodo.Security.SeedOnly.UniformGate.Source.Opcode.x Frodo.Security.SeedOnly.UniformGate.Direct.Flow.program Frodo.Security.SeedOnly.UniformGate.Direct.Flow.observe Frodo.Security.SeedOnly.UniformGate.Direct.Feedback.flip Frodo.Security.SeedOnly.UniformGate.Direct.Flow.finish
+claim Frodo.Security.SeedOnly.UniformGate.Direct.Regression.emptySeries Frodo.Security.SeedOnly.UniformGate.Direct.Flow.decode Frodo.Security.SeedOnly.UniformGate.Direct.Series.source Frodo.Security.Simulation.UniformCircuit.Machine.run Frodo.Security.SeedOnly.UniformGate.Direct.Flow.finish
+
+# Port decoding, physical reads and writes, and the composed stream given the tick blocks.
+claim Frodo.Security.SeedOnly.UniformGate.Stage.prepareFormula_eval Frodo.Security.SeedOnly.UniformGate.Stage.prepareFormula Frodo.Security.SeedOnly.UniformGate.Stage.raw Frodo.Security.SeedOnly.UniformGate.Stage.context Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.packed Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.original
+claim Frodo.Security.SeedOnly.UniformGate.Stage.stage_bounds Frodo.Security.SeedOnly.UniformGate.Stage.stage Frodo.Security.SeedOnly.UniformGate.Stage.staging Frodo.Security.SeedOnly.UniformGate.Stage.inputs
+claim Frodo.Security.SeedOnly.UniformGate.Stage.applyDevice_ok Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Fetch.Pull Frodo.Security.SeedOnly.UniformGate.Stage.applyDevice Frodo.Security.SeedOnly.UniformGate.Stage.flipOut Frodo.Security.SeedOnly.UniformGate.Routed.Joint.frame Frodo.Security.SeedOnly.UniformGate.Stage.context
+claim Frodo.Security.SeedOnly.UniformGate.Stage.charged Frodo.Security.SeedOnly.UniformGate.Stage.elapsed Frodo.Security.SeedOnly.UniformGate.Stage.space Frodo.Security.SeedOnly.UniformGate.Stage.stream Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Port.fill
+claim Frodo.Security.SeedOnly.UniformGate.Stage.queryCount Frodo.Security.SeedOnly.UniformGate.Stage.execute Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Port.fill Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Circuit.expansionReads Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Circuit.privateReads
+claim Frodo.Security.SeedOnly.UniformGate.Stage.start_eq Frodo.Security.SeedOnly.UniformGate.Assembler.ins Frodo.Security.SeedOnly.UniformGate.Routed.Joint.launch
+
+# Adaptive tick replay, row invariance and exact fixed-profile branches.
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.safe_run Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Safe Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.run
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.run_correct Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.run Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.meaning Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.seek Frodo.Security.QuantumPuncture.Rewind.Control.Structural.tick
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.run_row Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.run Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.meaning Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Result.eval Frodo.Security.QuantumPuncture.Rewind.Control.Structural.tick Frodo.Security.QuantumPuncture.Rewind.Control.Structural.Inst.eval
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.run_restrict Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.run Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.meaning Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Result.eval
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.generated_correct Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.run Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.meaning Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.seek Frodo.Security.QuantumPuncture.Rewind.Control.Structural.tick Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.output
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Fixed.atom_up Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Fixed.atom Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Fixed.up Frodo.Security.SeedOnly.UniformGate.Physical.HeaderGate.Along
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Fixed.board_cover Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Fixed.Covers Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Fixed.short Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Fixed.wide
+
+# Matrix packet prefix simulation, arbitrary source opcode access and indexed pass assembly.
+claim Frodo.Security.Simulation.UniformCircuit.Routine.Streaming.sourceUniform_ok Frodo.Security.Simulation.UniformCircuit.Routine.Streaming.sourceUniform Frodo.Security.Simulation.UniformCircuit.Machine.emits Frodo.Security.SeedOnly.UniformGate.MatrixOracle.serial Frodo.Security.SeedOnly.UniformGate.Source.Family.code
+claim Frodo.Security.SeedOnly.UniformGate.Routed.IndexedBlocks.built Frodo.Security.SeedOnly.UniformGate.Routed.IndexedBlocks.printer Frodo.Security.Simulation.UniformCircuit.Machine.emits Frodo.Security.SeedOnly.UniformGate.MatrixOracle.serial Frodo.Security.SeedOnly.UniformGate.Assembler.emit Frodo.Security.SeedOnly.UniformGate.Routed.listing Frodo.Security.SeedOnly.UniformGate.Assembler.script
+
+# Adaptive gate-level execution, public tape bounds and machine linkage.
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.correct Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.scan Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.replay
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.network_ok Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.network Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.run Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.packed
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.guard_le Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.compileGuard Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.time
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.mark_signal Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.mark Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.signal
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.one Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.guarded
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.priced Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.circuit Frodo.Security.SeedOnly.UniformGate.blockPhysical
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.mux Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.circuit Frodo.Security.SeedOnly.UniformGate.Physical.HeaderGate.Along
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.pad_tick Frodo.Security.SeedOnly.UniformGate.Stage.pad Frodo.Security.SeedOnly.UniformGate.Physical.HeaderGate.Along
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.mask_le Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.mask Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.testCost
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.mask_ok Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Marks Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.mask Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.chosen Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.rawFrame
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.decodes Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.decode Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.chosen Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.run
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.step_ok Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.step Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.rawFrame Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.target Frodo.Security.SeedOnly.UniformGate.Physical.HeaderGate.Along
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.step_size Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.step Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.rate
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.compile_length Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.compile Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.rate
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.columns Frodo.Security.SeedOnly.UniformGate.Stage.Columns Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.compile
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Store.picked Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.rawFrame Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Store.pick Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Store.packed Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Store.payload
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Store.check_ok Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Store.check Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Store.packed
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Store.compare_ok Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Store.compare Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Store.payload Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Marks
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Store.select_eq Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Store.selectValue
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Store.save_row Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.saveAt
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.stream_length Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.tokens Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.tape
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.control Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.atSize
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.space_floor Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.atSize Frodo.Security.SeedOnly.UniformGate.MatrixOracle.space
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.table_le Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.tape Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.tokens
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.emission_le Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.tape Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.tokens
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.emits Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.atSize Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.tape Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.tokens
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.built Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.atSize Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.parseAt Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.build
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.full_priced Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.full Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.tape Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.elapsed Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.space Frodo.Security.SeedOnly.UniformGate.physical Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Port.fill
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.full_ports Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.full Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.parseAt Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Circuit.expansionReads Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Circuit.privateReads
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.full_game Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.full Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.atSize Frodo.Security.SeedOnly.UniformGate.setupTest Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.fromMachine Frodo.Security.SeedOnly.Wire.fullMachine
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.printer_ok Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.uniform Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.schedule Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.full Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.tape Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.parseAt
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.ordinalGen_ok Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.ordinalGen
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.mux_order Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.circuit Frodo.Security.SeedOnly.UniformGate.Physical.HeaderGate.Along
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.serialize Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.circuit Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.guarded Frodo.Security.SeedOnly.UniformGate.Assembler.ins
+claim Frodo.Security.SeedOnly.UniformGate.Routed.PulseEmit.local_instruction Frodo.Security.SeedOnly.UniformGate.Routed.PulseEmit.offsets Frodo.Security.SeedOnly.UniformGate.Routed.PulseEmit.code Frodo.Security.SeedOnly.UniformGate.Assembler.instruction
+claim Frodo.Security.SeedOnly.UniformGate.Routed.PulseEmit.generated Frodo.Security.SeedOnly.UniformGate.Routed.PulseEmit.Lines.print Frodo.Security.SeedOnly.UniformGate.Assembler.ins
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.pieces_eq Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.full Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.steps Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.portion Frodo.Security.SeedOnly.UniformGate.Assembler.ins
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.readAt_eq Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.readAt Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.full Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.blocks
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.generates Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.physicalSchedule Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.full Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.tape Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.parseAt
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.burst_le Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.burstGen
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.burst_bound Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.burst Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.tokens
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.timed_output Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.timed Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.tape
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.timed_control Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.timed
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.space_eq Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.states Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.dataBank Frodo.Security.SeedOnly.UniformGate.MatrixOracle.space Frodo.Security.SeedOnly.UniformGate.unitCost
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.specialized_limits Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.specialized Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.runTime Frodo.Security.SeedOnly.UniformGate.MatrixOracle.time Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.allocated Frodo.Security.SeedOnly.UniformGate.MatrixOracle.space
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.specialized_tape Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.specialized Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.full Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.tape
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.specialized_floor Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.specialized Frodo.Security.SeedOnly.UniformGate.MatrixOracle.space
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.state_count Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.specialized Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.states
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.cost_partition Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.specialized Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.states Frodo.Security.SeedOnly.UniformGate.MatrixOracle.space
+
+# The monitor uses the original blank labels, fixed-profile gate tables and a polynomial envelope with width and cursor generators.
+review Frodo.Security.SeedOnly.UniformGate.Stage.blank Classical.arbitrary
+review Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Fixed.gates Classical.choose
+review Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Fixed.size Classical.choose
+
+# One generator, for all sizes and all public packets, priced for each draw.
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Focus.emitted Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Focus.monitor Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.full Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.tape Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Backend.parseAt
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Focus.priced Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Focus.monitor Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.runTime Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.allocated Frodo.Security.SeedOnly.UniformGate.MatrixOracle.time Frodo.Security.SeedOnly.UniformGate.MatrixOracle.space
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Focus.ports Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Focus.monitor Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Port.fill Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Circuit.expansionReads Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Circuit.privateReads
+
+# Both blank records use the same field value fixed by the profile.
+review Frodo.Security.SeedOnly.UniformGate.Physical.emptyEntry Classical.arbitrary
+review Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Focus.Leaf.History.delta Classical.arbitrary
+# The bounding polynomial has fixed coefficients and degree for the block library.
+review Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Focus.degree Exists.choose
+review Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Focus.scale Exists.choose
+review Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Focus.degree._proof_1 Exists.choose
+# Decode one fixed-width window. Off-image and out-of-range defaults never affect a valid row.
+review Frodo.Security.Simulation.UniformCircuit.Routine.Streaming.valueAt Classical.arbitrary
+review Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Focus.window Function.invFun
+review Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Focus.window._proof_1 Function.invFun
+
+# Query pairs, local launch overhead, total staging size and descriptor alphabets.
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Fetch.batch_ok Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Fetch.batch Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Fetch.selected
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Circuit.bitwise_length Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Fetch.copy Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Fetch.boot Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Fetch.RowID
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Circuit.bitwise_price Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Fetch.copy Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Fetch.boot Frodo.Security.SeedOnly.UniformGate.rowBits
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Circuit.boot_size Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Fetch.boot Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Circuit.bootBound
+claim Frodo.Security.SeedOnly.UniformGate.Stage.prepareFormula_total Frodo.Security.SeedOnly.UniformGate.Stage.prepareFormula Frodo.Security.SeedOnly.UniformGate.Stage.prepareSize
+claim Frodo.Security.SeedOnly.UniformGate.Stage.stage_budget Frodo.Security.SeedOnly.UniformGate.Stage.stage Frodo.Security.SeedOnly.UniformGate.Stage.staging
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Fixed.boardKey_card Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Fixed.BoardKey
+claim Frodo.Security.SeedOnly.UniformGate.Stage.loadKey_card Frodo.Security.SeedOnly.UniformGate.Stage.LoadKey Frodo.Security.SeedOnly.UniformGate.Stage.MatchKey
+claim Frodo.Security.SeedOnly.UniformGate.Stage.matchKey_card Frodo.Security.SeedOnly.UniformGate.Stage.MatchKey
+claim Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Focus.batched_ports Frodo.Security.SeedOnly.UniformGate.Routed.Joint.Switch.Focus.monitor Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Port.fill Frodo.Security.Shared.Address Frodo.Security.Figure5QuantumCPA.Addr
+claim Frodo.Security.SeedOnly.UniformGate.Stage.loadExpr_size Frodo.Security.SeedOnly.UniformGate.Stage.loadExpr
+claim Frodo.Security.SeedOnly.UniformGate.Stage.matchExpr_size Frodo.Security.SeedOnly.UniformGate.Stage.matchExpr
+claim Frodo.Security.SeedOnly.UniformGate.Stage.loadExpr_eval Frodo.Security.SeedOnly.UniformGate.Stage.loadExpr Frodo.Security.SeedOnly.UniformGate.Stage.loadValue
+claim Frodo.Security.SeedOnly.UniformGate.Stage.matchExpr_eval Frodo.Security.SeedOnly.UniformGate.Stage.matchExpr Frodo.Security.SeedOnly.UniformGate.Stage.matchValue
+claim Frodo.Security.SeedOnly.UniformGate.Stage.matchExpr_primitives Frodo.Security.SeedOnly.UniformGate.Structural.Control.cost Frodo.Security.SeedOnly.UniformGate.StructExpr.emit Frodo.Security.SeedOnly.UniformGate.Stage.matchExpr
+claim Frodo.Security.SeedOnly.UniformGate.Stage.loadExpr_primitives Frodo.Security.SeedOnly.UniformGate.Structural.Control.cost Frodo.Security.SeedOnly.UniformGate.StructExpr.emit Frodo.Security.SeedOnly.UniformGate.Stage.loadExpr
+# Direct circuits and variable bit lengths
+claim Frodo.Security.SeedOnly.UniformGate.BitLinear.count Frodo.Security.SeedOnly.UniformGate.BitLinear.gates Frodo.Security.SeedOnly.UniformGate.BitLinear.network
+claim Frodo.Security.SeedOnly.UniformGate.StructPort.Router.physical Frodo.Security.SeedOnly.UniformGate.blockPhysical Frodo.Security.SeedOnly.UniformGate.StructPort.Router.controlled Frodo.Security.SeedOnly.UniformGate.BitLinear.gates
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.primitive_bill Frodo.Security.SeedOnly.UniformGate.blockPhysical Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.program Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.rows
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.parsed Frodo.Security.SeedOnly.UniformGate.parse Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.tokens
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.BitContract.literal_bits Frodo.Security.SeedOnly.UniformGate.MatrixOracle.slots Frodo.Security.SeedOnly.UniformGate.MatrixOracle.BitContract.privateCount
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.BitContract.execution Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.runTime Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.allocated Frodo.Security.SeedOnly.UniformGate.MatrixOracle.BitContract.ceiling
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.BitContract.output_limits Frodo.Security.SeedOnly.UniformGate.setupTest Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.fromMachine Frodo.Security.SeedOnly.Wire.fullMachine Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.runTime Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.allocated
+claim Frodo.Security.SeedOnly.UniformGate.Stage.Direct.primitive_bound Frodo.Security.SeedOnly.UniformGate.blockPhysical Frodo.Security.SeedOnly.UniformGate.Stage.Direct.code Frodo.Security.SeedOnly.UniformGate.Stage.Direct.rowGates
+claim Frodo.Security.SeedOnly.UniformGate.BitRecord.resources Frodo.Security.SeedOnly.UniformGate.blockPhysical Frodo.Security.SeedOnly.UniformGate.BitRecord.mounted Frodo.Security.SeedOnly.UniformGate.BitRecord.gateBound
+claim Frodo.Security.SeedOnly.UniformGate.BitRecord.Reply.address_cost Frodo.Security.SeedOnly.UniformGate.BitRecord.Reply.program Frodo.Security.SeedOnly.UniformGate.BitRecord.Reply.work Frodo.Security.SeedOnly.UniformGate.BitRecord.Reply.space Frodo.Security.SeedOnly.UniformGate.BitMux.price
+claim Frodo.Security.SeedOnly.UniformGate.BitRecord.Reply.Digest.counts Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.program Frodo.Security.SeedOnly.UniformGate.BitRecord.Reply.Digest.pick Frodo.Security.SeedOnly.UniformGate.BitRecord.Reply.Digest.distinct
+claim Frodo.Security.SeedOnly.UniformGate.BitSparse.allocated_bits Frodo.Security.SeedOnly.UniformGate.BitSparse.width Frodo.Security.SeedOnly.UniformGate.BitSparse.bitCount
+claim Frodo.Security.SeedOnly.UniformGate.BitSparse.Read.code_price Frodo.Security.SeedOnly.UniformGate.blockPhysical Frodo.Security.SeedOnly.UniformGate.BitSparse.Read.code Frodo.Security.SeedOnly.UniformGate.BitSparse.Read.price
+claim Frodo.Security.SeedOnly.UniformGate.BitSparse.Project.test_price Frodo.Security.SeedOnly.UniformGate.blockPhysical Frodo.Security.SeedOnly.UniformGate.BitSparse.Project.test Frodo.Security.SeedOnly.UniformGate.Stage.Direct.rowGates
+claim Frodo.Security.SeedOnly.UniformGate.BitSparse.output_limits Frodo.Security.SeedOnly.UniformGate.setupTest Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.fromMachine Frodo.Security.SeedOnly.Wire.fullMachine Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.runTime Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.allocated
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.obstruction Frodo.Security.Simulation.UniformCircuit.Machine.states
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.generates Frodo.Security.Simulation.UniformCircuit.Machine.emits Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.encode Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.tokens Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.reader
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.costs Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.uniform Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.limit Frodo.Security.Simulation.UniformCircuit.Uniform.space
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.checked Frodo.Security.SeedOnly.UniformGate.parse Frodo.Security.SeedOnly.UniformGate.blockPhysical Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.program
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.states Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.reader Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.count Frodo.Security.SeedOnly.UniformGate.portWidth
+# The sparse label uses the reference monitor's fixed blank Field p for
+# the reply offset. BitSparse.initialized proves the initial encoding.
+# This choice is independent of the packet, oracle and source program.
+review Frodo.Security.SeedOnly.UniformGate.BitSparse.frame Classical.arbitrary
+
+# Binary scheduling, generated user counts and digest loaders
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.token_ok Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.readToken Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.token
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.scan_iff Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.scan Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.encode
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.front_bound Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.frontEnd Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.price Frodo.Security.SeedOnly.UniformGate.parse
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.halted Frodo.Security.Simulation.UniformCircuit.Machine.emits Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.raw
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.generated Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.loaded Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.decoded Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.price Frodo.Security.SeedOnly.UniformGate.parse
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.expansion Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.convert Frodo.Security.Simulation.UniformCircuit.Machine.states Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.stride
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.convert_code Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.convert Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.code Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.fromMachine
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.spent_le Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.spent Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.frontend
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.limits Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.runTime Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.allocated Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.time Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.space
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.exact_cost Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.actual Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.time Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.space
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.allowance_eq Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.allowance Frodo.Security.SeedOnly.UniformGate.BitBudget.eval
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.of_machines Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Paid Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.allowance
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.necessary Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Machines
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.execution Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.runTime Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.allocated Frodo.Security.SeedOnly.UniformGate.MatrixOracle.BitContract.ceiling
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.meter_iff Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Machines Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.meter Frodo.Security.SeedOnly.UniformGate.BitBudget.eval
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.pointwise Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.runTime Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.allocated Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.budget Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.meter
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.legacy_output Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.legacy Frodo.Security.SeedOnly.UniformGate.setupTest Frodo.Security.SeedOnly.Wire.fullMachine Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.code Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.runTime Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.allocated
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.sparse_output Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.target Frodo.Security.SeedOnly.UniformGate.setupTest Frodo.Security.SeedOnly.Wire.fullMachine Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.code Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.runTime Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.allocated
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.legacy_floor Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.legacy Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.stride Frodo.Security.SeedOnly.UniformGate.MatrixOracle.BitContract.privateCount
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.scheduleCCA Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.advantage Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.time Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.space Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.runTime Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.allocated
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.legacy_bound Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.legacy Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.advantage Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.budget Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.meter Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.runTime Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.allocated
+claim Frodo.Security.SeedOnly.UniformGate.BitRecord.Reply.Digest.Rows.generation Frodo.Security.SeedOnly.UniformGate.BitRecord.Reply.Digest.Rows.generate Frodo.Security.SeedOnly.UniformGate.parse Frodo.Security.SeedOnly.UniformGate.BitRecord.Reply.Digest.Rows.tape Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.price
+claim Frodo.Security.SeedOnly.UniformGate.BitRecord.Reply.Digest.Rows.bank_run Frodo.Security.SeedOnly.UniformGate.BitRecord.Reply.Digest.Rows.generate Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.price
+claim Frodo.Security.SeedOnly.UniformGate.BitRecord.Reply.Digest.Rows.budget Frodo.Security.SeedOnly.UniformGate.BitRecord.Reply.Digest.Rows.generate Frodo.Security.SeedOnly.UniformGate.BitRecord.Reply.Digest.Rows.printScan Frodo.Security.SeedOnly.UniformGate.blockPhysical Frodo.Security.SeedOnly.UniformGate.BitRecord.Reply.Digest.Rows.timeBound Frodo.Security.SeedOnly.UniformGate.BitRecord.Reply.Digest.Rows.spaceBound
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.costs Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.uniform Frodo.Security.Simulation.UniformCircuit.Uniform.space
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.checked Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.output Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.read Frodo.Security.SeedOnly.UniformGate.blockPhysical
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.concrete Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.uniform Frodo.Security.Simulation.UniformCircuit.Machine.states Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.dataSize
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.measured Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.output Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.decode Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.expanded Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.script Frodo.Security.SeedOnly.UniformGate.parse Frodo.Security.SeedOnly.UniformGate.BitRecord.Reply.Digest.Rows.tape
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.checked Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.output Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.decode Frodo.Security.SeedOnly.UniformGate.blockPhysical
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.checked_script Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.output Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.script Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.instructionGen
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.measured_physical Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.output Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.expanded Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.primitives Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.ceiling
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.tensor_charge Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.output Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.totalTime Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.totalSpace Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.budget
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.coins_exact Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.script Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.output Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.budget
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.concrete_succ Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.dataSize Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.printTime Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.printSpace Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.controls
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.Indexed.printed Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.Indexed.stage Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.stream Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.dataSize
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.Indexed.limits Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.Indexed.marks Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.Indexed.stage Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.Indexed.ticks Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.Indexed.space
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.Indexed.parsed Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.Indexed.stage Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.decode Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.script Frodo.Security.SeedOnly.UniformGate.BitRecord.Reply.Digest.Rows.code Frodo.Security.SeedOnly.UniformGate.BitRecord.Reply.Digest.Rows.tape Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.Short.Batch.ceiling
+
+# Adaptive replay, address representation and binary instruction generation
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Bennett.Formula.length_bennettXorCodes_le Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Bennett.Formula.bennettXorCodes Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Bennett.Formula.nodes
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Bennett.Formula.device_bits Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Bennett.Formula.device Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Bennett.Formula.nodes
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Bennett.Formula.device_gates Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Bennett.Formula.device Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Bennett.Formula.nodes
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.PackedDetector.circuit_nodes Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.PackedDetector.circuit Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.PackedDetector.nodes
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.PackedDetector.primitives Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.PackedDetector.gates Frodo.Security.SeedOnly.UniformGate.blockPhysical Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.PackedDetector.nodes
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.PackedDetector.workspace Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.PackedDetector.circuit Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.PackedDetector.nodes
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.PackedDetector.agree Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.PackedDetector.circuit Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.PackedDetector.signals Frodo.Security.QuantumPuncture.Rewind.Control.Structural.test
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.checked_iff Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.checked Frodo.Security.QuantumPuncture.Rewind.Control.Structural.test
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.controller_cost Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.controller Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.totalTime Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.scratch
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.workspace Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.wiresNeeded Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.scratch
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.primitives Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.gates Frodo.Security.SeedOnly.UniformGate.blockPhysical Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.totalTime
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.readout_iff Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.PackedDetector.circuit Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.bitsOut Frodo.Security.QuantumPuncture.Rewind.Control.Structural.test
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.joined_column Frodo.Security.QuantumPuncture.Rewind.Control.Structural.test
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.joined_cost Frodo.Security.SeedOnly.UniformGate.blockPhysical Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.PackedDetector.gates Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.gates Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.totalTime Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.PackedDetector.nodes
+claim Frodo.Security.SeedOnly.UniformGate.AddressSupport.length_le Frodo.Security.SeedOnly.UniformGate.AddressSupport.support
+claim Frodo.Security.SeedOnly.UniformGate.AddressSupport.prepared_rename Frodo.Security.SeedOnly.UniformGate.AddressSupport.rename Frodo.Security.SeedOnly.UniformGate.block
+claim Frodo.Security.SeedOnly.UniformGate.AddressSupport.primitive_charge Frodo.Security.SeedOnly.UniformGate.AddressSupport.support Frodo.Security.SeedOnly.UniformGate.blockPhysical
+claim Frodo.Security.SeedOnly.UniformGate.AddressSupport.support_floor Frodo.Security.SeedOnly.UniformGate.AddressSupport.support
+claim Frodo.Security.SeedOnly.UniformGate.AddressSupport.local_floor Frodo.Security.SeedOnly.UniformGate.blockPhysical Frodo.Security.SeedOnly.UniformGate.BitSparse.Code.read
+claim Frodo.Security.SeedOnly.UniformGate.AddressSupport.machine_floor Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Printer.ticks Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Printer.print Frodo.Security.Simulation.UniformCircuit.Uniform.time Frodo.Security.SeedOnly.UniformGate.portWidth
+claim Frodo.Security.SeedOnly.UniformGate.AddressSupport.one_floor Frodo.Security.SeedOnly.UniformGate.blockPhysical Frodo.Security.SeedOnly.UniformGate.BitSparse.Code.read
+claim Frodo.Security.SeedOnly.UniformGate.BitSparse.Packed.direct Frodo.Security.SeedOnly.UniformGate.BitSparse.Packed.emit Frodo.Security.SeedOnly.UniformGate.BitSparse.frame Frodo.Security.SeedOnly.UniformGate.BitSparse.Read.meaning
+claim Frodo.Security.SeedOnly.UniformGate.BitSparse.Packed.run Frodo.Security.SeedOnly.UniformGate.BitSparse.Packed.emit Frodo.Security.SeedOnly.UniformGate.BitSparse.Read.meaning
+claim Frodo.Security.SeedOnly.UniformGate.BitSparse.Packed.price Frodo.Security.SeedOnly.UniformGate.BitSparse.Packed.emit Frodo.Security.SeedOnly.UniformGate.blockPhysical Frodo.Security.SeedOnly.UniformGate.BitSparse.Packed.overhead Frodo.Security.SeedOnly.UniformGate.BitSparse.Read.price
+claim Frodo.Security.SeedOnly.UniformGate.BitSparse.Packed.exact_space Frodo.Security.SeedOnly.UniformGate.BitSparse.Packed.scratch Frodo.Security.SeedOnly.UniformGate.BitSparse.bitCount Frodo.Security.SeedOnly.UniformGate.BitSparse.Packed.reserveBits
+claim Frodo.Security.SeedOnly.UniformGate.BitSparse.Packed.scalar Frodo.Security.SeedOnly.UniformGate.BitSparse.Packed.make Frodo.Security.SeedOnly.UniformGate.BitSparse.Packed.meaning
+claim Frodo.Security.SeedOnly.UniformGate.BitSparse.Packed.Hold.at_frame Frodo.Security.SeedOnly.UniformGate.BitSparse.Packed.core Frodo.Security.SeedOnly.UniformGate.BitSparse.Packed.Hold.atFrame Frodo.Security.SeedOnly.UniformGate.BitSparse.Read.meaning
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Packed.Wiring.emit_meter Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Packed.Wiring.emit Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Packed.issuePrice
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Packed.Sparse.Readers.capacity Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Packed.Sparse.Readers.target Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Target.clock
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Packed.Sparse.Readers.meter_bound Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Packed.Sparse.Readers.target Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Packed.Sparse.Readers.cap Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.meter
+claim Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Packed.Sparse.Readers.machines Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Packed.Sparse.Readers.target Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Streamed.Machines
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.nodes Frodo.Security.SeedOnly.UniformGate.Shadow.test Frodo.Security.SeedOnly.UniformGate.Shadow.size
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.test_ok Frodo.Security.SeedOnly.UniformGate.Shadow.test Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.mark
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.run Frodo.Security.SeedOnly.UniformGate.Shadow.ops Frodo.Security.SeedOnly.UniformGate.Shadow.before Frodo.Security.SeedOnly.UniformGate.Shadow.ready
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.first_probe Frodo.Security.QuantumPuncture.Rewind.Control.Structural.test
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.primitives Frodo.Security.SeedOnly.UniformGate.blockPhysical Frodo.Security.SeedOnly.UniformGate.Shadow.ops Frodo.Security.SeedOnly.UniformGate.Shadow.gateBound
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.wires_eq Frodo.Security.SeedOnly.UniformGate.Shadow.width Frodo.Security.SeedOnly.UniformGate.Shadow.wires
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.serialized Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.encode Frodo.Security.SeedOnly.UniformGate.Placement.tokens Frodo.Security.SeedOnly.UniformGate.Shadow.ops Frodo.Security.SeedOnly.UniformGate.Shadow.tokenBound
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.calls Frodo.Security.SeedOnly.UniformGate.Shadow.ops Frodo.Security.SeedOnly.UniformGate.block
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.parsed_price Frodo.Security.SeedOnly.UniformGate.blockPhysical Frodo.Security.SeedOnly.UniformGate.Shadow.ops Frodo.Security.SeedOnly.UniformGate.Shadow.wires Frodo.Security.SeedOnly.UniformGate.Shadow.tokenBound
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.one_probe Frodo.Security.QuantumPuncture.Rewind.Control.Structural.test
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.one_price Frodo.Security.SeedOnly.UniformGate.blockPhysical Frodo.Security.SeedOnly.UniformGate.Shadow.ops
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.frodo640 Frodo.Security.SeedOnly.UniformGate.Shadow.figures Frodo.Security.SeedOnly.UniformGate.Shadow.standard
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.frodo976 Frodo.Security.SeedOnly.UniformGate.Shadow.figures Frodo.Security.SeedOnly.UniformGate.Shadow.standard
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.frodo1344 Frodo.Security.SeedOnly.UniformGate.Shadow.figures Frodo.Security.SeedOnly.UniformGate.Shadow.standard
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.charged Frodo.Security.SeedOnly.UniformGate.Shadow.execTime Frodo.Security.SeedOnly.UniformGate.Shadow.execSpace Frodo.Security.SeedOnly.UniformGate.Shadow.timeBound Frodo.Security.SeedOnly.UniformGate.Shadow.spaceBound Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.encode Frodo.Security.SeedOnly.UniformGate.Shadow.tokenBound
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.total_nodes Frodo.Security.SeedOnly.UniformGate.Shadow.total Frodo.Security.SeedOnly.UniformGate.Shadow.totalSize
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.total_ok Frodo.Security.SeedOnly.UniformGate.Shadow.total Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.mark
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.tags Frodo.Security.SeedOnly.UniformGate.Shadow.inactiveD Frodo.Security.SeedOnly.UniformGate.Shadow.inactiveF Frodo.Security.SeedOnly.UniformGate.Shadow.flags
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.boot_price Frodo.Security.SeedOnly.UniformGate.Shadow.boot Frodo.Security.SeedOnly.UniformGate.Shadow.wires Frodo.Security.SeedOnly.UniformGate.blockPhysical Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.encode
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.initialized Frodo.Security.SeedOnly.UniformGate.Shadow.boot Frodo.Security.SeedOnly.UniformGate.Shadow.layout
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.extended Frodo.Security.SeedOnly.UniformGate.Shadow.layout
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.experiment_calls Frodo.Security.SeedOnly.UniformGate.Shadow.experiment
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.coins_exact Frodo.Security.SeedOnly.UniformGate.Shadow.signal
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.blank_run Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.mark
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.start_price Frodo.Security.SeedOnly.UniformGate.Shadow.startTime Frodo.Security.SeedOnly.UniformGate.Shadow.startBound Frodo.Security.SeedOnly.UniformGate.Shadow.startOps Frodo.Security.SeedOnly.UniformGate.Shadow.startBits Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.encode
+
+# Fixed reference field used by the source lowering and frame. These declarations
+# describe the semantic input or label, never a binary printer or gate list.
+review Frodo.Security.SeedOnly.UniformGate.AddressSupport.column Classical.arbitrary
+review Frodo.Security.SeedOnly.UniformGate.BitSparse.Packed.backing Classical.arbitrary
+review Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.checked Classical.arbitrary
+review Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.joined_column Classical.arbitrary
+review Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.readout_iff Classical.arbitrary
+review Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.PackedDetector.signals Classical.arbitrary
+review Frodo.Security.SeedOnly.UniformGate.Shadow.initialized Classical.arbitrary
+
+# Work-wire layout, adaptive schedule and primitive accounting
+claim Frodo.Security.SeedOnly.UniformGate.Wide.wire_bits Frodo.Security.SeedOnly.UniformGate.Wide.width Frodo.Security.SeedOnly.UniformGate.portWidth
+claim Frodo.Security.SeedOnly.UniformGate.Wide.emit_price Frodo.Security.SeedOnly.UniformGate.Wide.emit Frodo.Security.SeedOnly.UniformGate.blockPhysical
+claim Frodo.Security.SeedOnly.UniformGate.Wide.start_price Frodo.Security.SeedOnly.UniformGate.Wide.start Frodo.Security.SeedOnly.UniformGate.blockPhysical
+claim Frodo.Security.SeedOnly.UniformGate.Wide.emit_bits Frodo.Security.SeedOnly.UniformGate.Wide.emit Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.encode Frodo.Security.SeedOnly.UniformGate.Wide.encodedBound
+claim Frodo.Security.SeedOnly.UniformGate.Wide.start_bits Frodo.Security.SeedOnly.UniformGate.Wide.start Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.encode Frodo.Security.SeedOnly.UniformGate.Wide.encodedBound
+claim Frodo.Security.SeedOnly.UniformGate.Wide.one_length Frodo.Security.SeedOnly.UniformGate.Wide.one Frodo.Security.SeedOnly.UniformGate.Wide.expansion
+claim Frodo.Security.SeedOnly.UniformGate.Wide.blocks_bits Frodo.Security.SeedOnly.UniformGate.Wide.blocks Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.encode Frodo.Security.SeedOnly.UniformGate.Wide.tokenLimit
+claim Frodo.Security.SeedOnly.UniformGate.Wide.blocks_factor Frodo.Security.SeedOnly.UniformGate.Wide.blocks Frodo.Security.SeedOnly.UniformGate.physical
+claim Frodo.Security.SeedOnly.UniformGate.Wide.tape_bits Frodo.Security.SeedOnly.UniformGate.Wide.pieces Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Demand.Binary.encode Frodo.Security.SeedOnly.UniformGate.portWidth
+claim Frodo.Security.SeedOnly.UniformGate.Wide.printer_floor Frodo.Security.SeedOnly.UniformGate.Wide.binary Frodo.Security.SeedOnly.UniformGate.MatrixOracle.BitContract.privateCount
+claim Frodo.Security.SeedOnly.UniformGate.Wide.scope Frodo.Security.SeedOnly.UniformGate.Wide.binary Frodo.Security.SeedOnly.UniformGate.MatrixOracle.BitContract.privateCount Frodo.Security.SeedOnly.UniformGate.Wide.Meter.total
+claim Frodo.Security.SeedOnly.UniformGate.Wide.counts Frodo.Security.SeedOnly.UniformGate.Wide.parseAt Frodo.Security.SeedOnly.UniformGate.MatrixOracle.BitContract.privateCount
+claim Frodo.Security.SeedOnly.UniformGate.Wide.bit_limits Frodo.Security.SeedOnly.UniformGate.Wide.binary Frodo.Security.SeedOnly.UniformGate.Wide.Meter.limit Frodo.Security.SeedOnly.UniformGate.Wide.Meter.total
+claim Frodo.Security.SeedOnly.UniformGate.WidePort.Full.priced Frodo.Security.SeedOnly.UniformGate.WidePort.Full.bill Frodo.Security.SeedOnly.UniformGate.WidePort.Full.rate Frodo.Security.SeedOnly.UniformGate.WidePort.Full.compile
+claim Frodo.Security.SeedOnly.UniformGate.WidePort.Full.footprint Frodo.Security.SeedOnly.UniformGate.WidePort.Full.space
+claim Frodo.Security.SeedOnly.UniformGate.WidePort.Sparse.priced Frodo.Security.SeedOnly.UniformGate.WidePort.Sparse.program Frodo.Security.SeedOnly.UniformGate.WidePort.Sparse.gateCount
+claim Frodo.Security.SeedOnly.UniformGate.WideRead.Board.private_calls Frodo.Security.SeedOnly.UniformGate.WideRead.Board.prepareOps
+claim Frodo.Security.SeedOnly.UniformGate.WideRead.Board.primitive_bound Frodo.Security.SeedOnly.UniformGate.WideRead.Board.time Frodo.Security.SeedOnly.UniformGate.blockPhysical Frodo.Security.SeedOnly.UniformGate.WidePort.machine
+claim Frodo.Security.SeedOnly.UniformGate.WideRead.Board.space_bound Frodo.Security.SeedOnly.UniformGate.WideRead.Board.space
+claim Frodo.Security.SeedOnly.UniformGate.WideRead.Board.length_bound Frodo.Security.SeedOnly.UniformGate.WideRead.Board.operations
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.Print.raw_bits Frodo.Security.SeedOnly.UniformGate.Shadow.Print.target Frodo.Security.SeedOnly.UniformGate.Wide.encodedBound
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.Print.execution Frodo.Security.SeedOnly.UniformGate.Shadow.Print.target Frodo.Security.SeedOnly.UniformGate.Shadow.Print.limit
+claim Frodo.Security.SeedOnly.UniformGate.Shadow.Print.init_cost Frodo.Security.SeedOnly.UniformGate.blockPhysical
+claim Frodo.Security.SeedOnly.UniformGate.Wide.printer640 Frodo.Security.SeedOnly.UniformGate.Wide.binary
+claim Frodo.Security.SeedOnly.UniformGate.Wide.extra640 Frodo.Security.SeedOnly.UniformGate.portWidth
+claim Frodo.Security.SeedOnly.UniformGate.Wide.Coherent.filter Frodo.Security.SeedOnly.UniformGate.WideRead.Board.physical Frodo.Security.SeedOnly.UniformGate.WideRead.Board.frame
+claim Frodo.Security.SeedOnly.UniformGate.WideRead.Board.linked_space Frodo.Security.SeedOnly.UniformGate.WideRead.Board.linkedSpace
+claim Frodo.Security.SeedOnly.UniformGate.WideRead.Board.concrete_time Frodo.Security.SeedOnly.UniformGate.WideRead.Board.time Frodo.Security.SeedOnly.UniformGate.WidePort.machine
+claim Frodo.Security.SeedOnly.UniformGate.WideRead.Board.concrete_column Frodo.Security.SeedOnly.UniformGate.WideRead.Board.result
+claim Frodo.Security.SeedOnly.UniformGate.WidePort.Sparse.Turn.priced Frodo.Security.SeedOnly.UniformGate.WidePort.Sparse.Turn.plan Frodo.Security.SeedOnly.UniformGate.WidePort.Sparse.Turn.charge Frodo.Security.SeedOnly.UniformGate.WidePort.Sparse.Turn.sizeBound
+claim Frodo.Security.SeedOnly.UniformGate.WidePort.Sparse.Turn.panel_price Frodo.Security.SeedOnly.UniformGate.WidePort.Sparse.Turn.cost Frodo.Security.SeedOnly.UniformGate.WidePort.Sparse.Turn.fixedCost
+claim Frodo.Security.SeedOnly.UniformGate.Wide.Common.Direct.scalar Frodo.Security.SeedOnly.UniformGate.Wide.Common.Direct.execute Frodo.Security.SeedOnly.UniformGate.Wide.Common.layout
+claim Frodo.Security.SeedOnly.UniformGate.Wide.Common.Direct.adjoint Frodo.Security.SeedOnly.UniformGate.Wide.Common.Direct.execute Frodo.Security.SeedOnly.UniformGate.Wide.Common.layout
+claim Frodo.Security.SeedOnly.UniformGate.WidePort.Sparse.Turn.on_panel Frodo.Security.SeedOnly.UniformGate.WidePort.Sparse.Turn.network
+claim Frodo.Security.SeedOnly.UniformGate.WidePort.Sparse.extended_footprint Frodo.Security.SeedOnly.UniformGate.WidePort.Sparse.spaceBound
+claim Frodo.Security.SeedOnly.UniformGate.WideRead.Board.covers_step Frodo.Security.SeedOnly.UniformGate.WideRead.Board.linkedSpace
+claim Frodo.Security.SeedOnly.UniformGate.Wide.Coherent.common_filter Frodo.Security.SeedOnly.UniformGate.WideRead.Board.concrete Frodo.Security.SeedOnly.UniformGate.Wide.Common.layout
+claim Frodo.Security.SeedOnly.UniformGate.Wide.Common.Direct.passive Frodo.Security.SeedOnly.UniformGate.Wide.Common.Direct.execute Frodo.Security.SeedOnly.UniformGate.WidePort.Sparse.Turn.plan
+claim Frodo.Security.SeedOnly.UniformGate.Wide.Lower.written Frodo.Security.SeedOnly.UniformGate.Wide.binary Frodo.Security.SeedOnly.UniformGate.MatrixOracle.BitContract.privateCount
+claim Frodo.Security.SeedOnly.UniformGate.Wide.Lower.bits640 Frodo.Security.SeedOnly.UniformGate.Wide.binary
+claim Frodo.Security.SeedOnly.UniformGate.Wide.Lower.halt640 Frodo.Security.SeedOnly.UniformGate.Wide.binary
+
+# Only the total semantic model of key selection needs this default.
+# The reader proves the live loop index is in range and copies public key bits.
+review Frodo.Security.SeedOnly.UniformGate.Shadow.Print.publicKey Classical.arbitrary
+
+# Adaptive instruction replay, coherent dispatch and selector costs
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Payload.roundtrip Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Payload.decode Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Payload.encode
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Payload.tick Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Payload.decode Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Payload.encode Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.run
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.primitives Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.gates Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.time
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.workspace Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.wiresNeeded Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.space
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.pull Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.gates Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.select Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Payload.encode
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.reverse Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.gates Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.select Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Payload.encode
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.network_ok Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.network Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.run Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Payload.encode
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.generated_column Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.select Frodo.Security.SeedOnly.UniformGate.Routed.Joint.programs
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.serialized Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.programAt Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.bitBound
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.calls Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.programAt
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.physical640 Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.gates Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.wiresNeeded Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.bill640 Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.payload640
+claim Frodo.Security.Shared.Circuit.control_run Frodo.Security.Shared.Circuit.control
+claim Frodo.Security.Shared.Circuit.control_queries Frodo.Security.Shared.Circuit.control
+claim Frodo.Security.SeedOnly.UniformGate.Wide.Common.Direct.guarded_price Frodo.Security.SeedOnly.UniformGate.Wide.Common.Direct.guarded Frodo.Security.SeedOnly.UniformGate.Wide.Common.Direct.stepTime
+claim Frodo.Security.SeedOnly.UniformGate.Coherent.entry Frodo.Security.SeedOnly.UniformGate.Coherent.dispatch
+claim Frodo.Security.SeedOnly.UniformGate.Coherent.Pins.reads Frodo.Security.SeedOnly.UniformGate.Coherent.Pins.instruction Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.Payload.encode Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Pulse.run
+claim Frodo.Security.SeedOnly.UniformGate.Coherent.column Frodo.Security.SeedOnly.UniformGate.Coherent.register Frodo.Security.SeedOnly.UniformGate.Coherent.execute Frodo.Security.SeedOnly.UniformGate.Routed.Joint.programs
+claim Frodo.Security.SeedOnly.UniformGate.Coherent.sweep Frodo.Security.SeedOnly.UniformGate.Coherent.register Frodo.Security.SeedOnly.UniformGate.Coherent.execute
+claim Frodo.Security.SeedOnly.UniformGate.Coherent.uncompute Frodo.Security.SeedOnly.UniformGate.Coherent.register Frodo.Security.SeedOnly.UniformGate.Coherent.execute
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.Sweep.stable Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.Sweep.board
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.Sweep.monitor_le Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.Sweep.monitorCost Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.Sweep.passBound
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.Sweep.amplified_le Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.Sweep.monitorCost
+claim Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.Sweep.monitor640 Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.Sweep.monitorCost Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.Sweep.wires Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.bill640 Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.payload640
+claim Frodo.Security.SeedOnly.UniformGate.Coherent.start Frodo.Security.SeedOnly.UniformGate.Coherent.boot Frodo.Security.SeedOnly.UniformGate.Coherent.blank
+claim Frodo.Security.SeedOnly.UniformGate.Coherent.monitor_eq Frodo.Security.SeedOnly.UniformGate.Coherent.monitor
+claim Frodo.Security.SeedOnly.UniformGate.Coherent.Pins.physical Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.gates Frodo.Security.SeedOnly.UniformGate.Coherent.Pins.instruction
+claim Frodo.Security.SeedOnly.UniformGate.Coherent.agrees Frodo.Security.SeedOnly.UniformGate.Coherent.evaluate Frodo.Security.SeedOnly.UniformGate.Routed.Joint.programs
+claim Frodo.Security.SeedOnly.UniformGate.Coherent.public_eq Frodo.Security.SeedOnly.UniformGate.Coherent.evaluate Frodo.Security.SeedOnly.UniformGate.Coherent.publicView Frodo.Security.SeedOnly.UniformGate.Coherent.auxiliary
+claim Frodo.Security.SeedOnly.UniformGate.Coherent.direct_monitor Frodo.Security.SeedOnly.UniformGate.Coherent.evaluate Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.Sweep.monitorCost Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.Sweep.wires Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.Sweep.passBound Frodo.Security.SeedOnly.UniformGate.BitRecord.Select.direct
+
+# Default value of the spare reply field, matching the transport initialization.
+review Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.generated_column Classical.arbitrary
+
+# The release checker requires explicit, witness-free conclusions. The
+# quantified Columns and Poly results are covered by ResourcesAudit and replay.
+claim Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Read.compact Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Read.monitorAt Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Account.visits Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.tariff Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Read.space Frodo.Security.SeedOnly.UniformGate.SynthReader.Bill.amplified Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Account.step Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Account.time Frodo.Security.SeedOnly.UniformGate.Coherent.publicView
+claim Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Read.verified Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Read.monitorAt Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.total Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.tariff Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Read.space Frodo.Security.SeedOnly.UniformGate.Coherent.publicView Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Read.readerCosts
+claim Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Read.output_eq Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Read.monitorAt Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.machine
+claim Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Read.tick_match Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Read.atTick Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.issue Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Read.Match
+claim Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.column Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.issue
+claim Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.scan_at Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.scan Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.update
+claim Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.pass_basis Frodo.Security.SeedOnly.UniformGate.BasisGate Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.blockFor
+claim Frodo.Security.SeedOnly.UniformGate.SynthReader.Family.five Frodo.Security.SeedOnly.UniformGate.SynthReader.Family.boot Frodo.Security.SeedOnly.UniformGate.SynthReader.Family.pre Frodo.Security.SeedOnly.UniformGate.SynthReader.Family.post Frodo.Security.SeedOnly.UniformGate.SynthReader.Family.probe Frodo.Security.SeedOnly.UniformGate.SynthReader.Family.terminal
+claim Frodo.Security.SeedOnly.UniformGate.SynthReader.Startup.from_packet Frodo.Security.SeedOnly.UniformGate.SynthReader.Startup.printer Frodo.Security.SeedOnly.UniformGate.MatrixOracle.serial
+claim Frodo.Security.SeedOnly.UniformGate.SynthReader.Bill.amplified_tight Frodo.Security.SeedOnly.UniformGate.SynthReader.Bill.amplified Frodo.Security.SeedOnly.UniformGate.SynthReader.Bill.tightTime
+claim Frodo.Security.SeedOnly.UniformGate.SynthReader.Bill.live_le Frodo.Security.SeedOnly.UniformGate.SynthReader.Bill.live Frodo.Security.SeedOnly.UniformGate.SynthReader.Bill.space
+claim Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.scan_time_pair Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.scan Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.probeWork Frodo.Security.SeedOnly.UniformGate.SynthScan.probeTime
+claim Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Account.bounded Frodo.Security.SeedOnly.UniformGate.SynthReader.Bill.amplified Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Account.step Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Account.time
+claim Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Records.spent_le Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Records.spent Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Records.limit
+claim Frodo.Security.SeedOnly.UniformGate.SynthField.Response.charged Frodo.Security.SeedOnly.UniformGate.SynthField.Response.limit Frodo.Security.SeedOnly.UniformGate.SynthField.Response.work
+# A dummy tape for local gates (Plan.oblivious) and the blank reply.
+review Frodo.Security.SeedOnly.UniformGate.SynthField.Plan.circuit Classical.arbitrary
+review Frodo.Security.SeedOnly.UniformGate.SynthField.endpointPlan Classical.arbitrary
+review Frodo.Security.SeedOnly.UniformGate.SynthField.endpointPlan._proof_1 Classical.arbitrary
+
+# Public private-port compiler, including the bounded rewind window.
+# The existential Columns, Monitor.Corresponds and Poly results are
+# covered by the kernel audit and axiom replay.
+claim Frodo.Security.SeedOnly.UniformGate.Free.exact_calls Frodo.Security.SeedOnly.UniformGate.Free.executable
+claim Frodo.Security.SeedOnly.UniformGate.Free.exact_queries Frodo.Security.SeedOnly.UniformGate.Free.executable
+claim Frodo.Security.SeedOnly.UniformGate.Free.limit Frodo.Security.SeedOnly.UniformGate.Free.executable Frodo.Security.SeedOnly.UniformGate.Free.scriptPrice Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.blocks Frodo.Security.SeedOnly.UniformGate.WidePort.Sparse.Held.moves Frodo.Security.SeedOnly.UniformGate.WideRead.Board.operations
+claim Frodo.Security.SeedOnly.UniformGate.Free.space_bound Frodo.Security.SeedOnly.UniformGate.Free.indexedJointBits
+claim Frodo.Security.SeedOnly.UniformGate.Free.charged Frodo.Security.SeedOnly.UniformGate.Free.executable Frodo.Security.SeedOnly.UniformGate.Free.Primitive.depth Frodo.Security.SeedOnly.UniformGate.Free.Primitive.rate Frodo.Security.SeedOnly.UniformGate.Free.Primitive.charge
+claim Frodo.Security.SeedOnly.UniformGate.Free.live Frodo.Security.SeedOnly.UniformGate.Free.Primitive.space Frodo.Security.SeedOnly.UniformGate.Free.Primitive.depth
+claim Frodo.Security.SeedOnly.UniformGate.Free.sampled Frodo.Security.SeedOnly.UniformGate.Free.executable Frodo.Security.SeedOnly.UniformGate.Free.Primitive.seed Frodo.Security.SeedOnly.UniformGate.Free.Primitive.depth
+claim Frodo.Security.SeedOnly.UniformGate.Free.short_eq Frodo.Security.SeedOnly.UniformGate.Free.emitted
+claim Frodo.Security.SeedOnly.UniformGate.Free.freeBody_price Frodo.Security.SeedOnly.UniformGate.Free.freeBody Frodo.Security.SeedOnly.UniformGate.Free.grow
+claim Frodo.Security.SeedOnly.UniformGate.Free.freeScan_price Frodo.Security.SeedOnly.UniformGate.Free.freeScan
+claim Frodo.Security.SeedOnly.UniformGate.Free.Primitive.measured Frodo.Security.SeedOnly.UniformGate.WidePort.machine Frodo.Security.SeedOnly.UniformGate.Free.Primitive.rate
+claim Frodo.Security.SeedOnly.UniformGate.Free.Primitive.startup Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Port.fill Frodo.Security.SeedOnly.UniformGate.Free.Primitive.setup
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Loader.generated Frodo.Security.SeedOnly.UniformGate.PublicGen.Loader.printer Frodo.Security.SeedOnly.UniformGate.PublicGen.Loader.ops
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Address.fetch_exact Frodo.Security.SeedOnly.UniformGate.PublicGen.Address.fetch Frodo.Security.SeedOnly.UniformGate.SynthReader.Detector.fetch
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Address.from_packet Frodo.Security.SeedOnly.UniformGate.PublicGen.Address.printer Frodo.Security.SeedOnly.UniformGate.PublicGen.Address.ops
+claim Frodo.Security.SeedOnly.UniformGate.Free.Printed.test_eq Frodo.Security.SeedOnly.UniformGate.Free.Printed.test Frodo.Security.SeedOnly.UniformGate.Free.Indexed.test
+claim Frodo.Security.SeedOnly.UniformGate.Free.Printed.build_eq Frodo.Security.SeedOnly.UniformGate.Free.Printed.build Frodo.Security.SeedOnly.UniformGate.Free.builder
+claim Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.paddedColumn Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.paddedIssue
+# clear supplies an arbitrary fixed port address. The two occurrences
+# of the controlled swap use that same address and restore it. The
+# payload in tag is ignored by mask, which reads only the sum tag.
+review Frodo.Security.SeedOnly.UniformGate.FreeDetect.clear Classical.arbitrary
+review Frodo.Security.SeedOnly.UniformGate.FreeDetect.tag Classical.arbitrary
+claim Frodo.Security.SeedOnly.UniformGate.Free.components Frodo.Security.SeedOnly.UniformGate.SynthReader.Bill.amplified Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Account.step Frodo.Security.SeedOnly.UniformGate.Coherent.Synth.Account.time Frodo.Security.SeedOnly.UniformGate.Free.Primitive.depth
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Selector.seedItem_eq Frodo.Security.SeedOnly.UniformGate.PublicGen.Selector.seedItem Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.Tick.seed
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Selector.tagItem_eq Frodo.Security.SeedOnly.UniformGate.PublicGen.Selector.tagItem Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.prime
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Selector.cursorRead_eq Frodo.Security.SeedOnly.UniformGate.PublicGen.Selector.cursorBit Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Compact.bits
+
+# Compact public reader compiler. Check explicit equations and bills.
+# Existence of the physical backend is a separate obligation.
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Selector.Step.state_eq Frodo.Security.SeedOnly.UniformGate.PublicGen.Selector.Step.stateItem Frodo.Security.SeedOnly.UniformGate.Source.Adaptive.Readout.Packed.row
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Selector.pair_eq Frodo.Security.SeedOnly.UniformGate.PublicGen.Selector.pair Frodo.Security.SeedOnly.UniformGate.SynthReader.Selector.fetchPair
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Selector.spentPair_le Frodo.Security.SeedOnly.UniformGate.PublicGen.Selector.spentPair Frodo.Security.SeedOnly.UniformGate.PublicGen.Selector.pairTime
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Selector.livePair_le Frodo.Security.SeedOnly.UniformGate.PublicGen.Selector.livePair Frodo.Security.SeedOnly.UniformGate.PublicGen.Selector.pairSpace
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Startup.init_eq Frodo.Security.SeedOnly.UniformGate.PublicGen.Startup.init Frodo.Security.SeedOnly.UniformGate.SynthReader.Monitor.initCircuit
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Prepare.fetch_eq Frodo.Security.SeedOnly.UniformGate.PublicGen.Prepare.fetch Frodo.Security.SeedOnly.UniformGate.SynthReader.Detector.fetch
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Series.table_eq Frodo.Security.SeedOnly.UniformGate.PublicGen.Series.table Frodo.Security.SeedOnly.UniformGate.PublicGen.Series.bytes
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Series.keys_length Frodo.Security.SeedOnly.UniformGate.PublicGen.Series.keys Frodo.Security.SeedOnly.UniformGate.SynthReader.Selector.count
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Series.words_le Frodo.Security.SeedOnly.UniformGate.PublicGen.Series.words Frodo.Security.SeedOnly.UniformGate.PublicGen.Series.bitBound
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Series.split_eq Frodo.Security.SeedOnly.UniformGate.PublicGen.Split.split Frodo.Security.SeedOnly.UniformGate.PublicGen.Series.packets
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Series.visitKey_eq Frodo.Security.SeedOnly.UniformGate.PublicGen.Series.visitKey Frodo.Security.SeedOnly.UniformGate.PublicGen.Series.bytes
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Envelope.generated Frodo.Security.SeedOnly.UniformGate.PublicGen.Series.packets Frodo.Security.SeedOnly.UniformGate.PublicGen.Envelope.bound
+claim Frodo.Security.SeedOnly.UniformGate.Free.FromTable.run_eq Frodo.Security.SeedOnly.UniformGate.Free.FromTable.run Frodo.Security.SeedOnly.UniformGate.PublicGen.Series.bytes Frodo.Security.SeedOnly.UniformGate.Free.Generated.run
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.run_eq Frodo.Security.SeedOnly.UniformGate.Free.Compact.run Frodo.Security.SeedOnly.UniformGate.Free.executable
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.build_eq Frodo.Security.SeedOnly.UniformGate.Free.Compact.build Frodo.Security.SeedOnly.UniformGate.Free.builder
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.exact_calls Frodo.Security.SeedOnly.UniformGate.Free.Compact.run
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.exact_queries Frodo.Security.SeedOnly.UniformGate.Free.Compact.run
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.short_eq Frodo.Security.SeedOnly.UniformGate.Free.Compact.emitted
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.charged Frodo.Security.SeedOnly.UniformGate.Free.Compact.readingWork Frodo.Security.SeedOnly.UniformGate.Free.Compact.time Frodo.Security.SeedOnly.UniformGate.Free.Primitive.rate Frodo.Security.SeedOnly.UniformGate.Free.Compact.run
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.live Frodo.Security.SeedOnly.UniformGate.Free.Compact.readingBits Frodo.Security.SeedOnly.UniformGate.Free.Compact.space
+claim Frodo.Security.SeedOnly.UniformGate.Free.Lower.cost_once Frodo.Security.SeedOnly.UniformGate.Free.Lower.code
+claim Frodo.Security.SeedOnly.UniformGate.Free.Lower.length Frodo.Security.SeedOnly.UniformGate.Free.Lower.code
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Series.output_length Frodo.Security.SeedOnly.UniformGate.PublicGen.Series.packets Frodo.Security.SeedOnly.UniformGate.MatrixOracle.serial
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Series.parsed_power Frodo.Security.SeedOnly.UniformGate.PublicGen.Series.spentParsing Frodo.Security.SeedOnly.UniformGate.PublicGen.Series.liveParsing
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.OpcodeSize.printer Frodo.Security.SeedOnly.UniformGate.PublicGen.Series.printer Frodo.Security.SeedOnly.UniformGate.Source.latchWidth
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.standard_exponents Frodo.Security.SeedOnly.UniformGate.Free.Compact.exponents
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.state_floor Frodo.Security.SeedOnly.UniformGate.Free.Compact.space Frodo.Security.SeedOnly.UniformGate.Source.latchWidth
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.common_signal Frodo.Security.SeedOnly.UniformGate.Free.Compact.run
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.placeWidth_eq Frodo.Security.SeedOnly.UniformGate.Free.Compact.placeWidth
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.register_start Frodo.Security.SeedOnly.UniformGate.Free.Compact.register Frodo.Security.SeedOnly.UniformGate.Free.Compact.run
+
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Slim.alternatives Frodo.Security.Simulation.UniformCircuit.Machine.states
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Slim.price_power Frodo.Security.SeedOnly.UniformGate.PublicGen.Slim.room Frodo.Security.SeedOnly.UniformGate.PublicGen.Slim.fetch
+claim Frodo.Security.SeedOnly.UniformGate.PublicGen.Slim.packets_eq Frodo.Security.SeedOnly.UniformGate.PublicGen.Slim.packets
+claim Frodo.Security.SeedOnly.UniformGate.Free.Slim.bit_limits Frodo.Security.SeedOnly.UniformGate.Free.Slim.frontTime Frodo.Security.SeedOnly.UniformGate.Free.Slim.frontSpace
+claim Frodo.Security.SeedOnly.UniformGate.Free.Slim.charged Frodo.Security.SeedOnly.UniformGate.Free.Slim.time Frodo.Security.SeedOnly.UniformGate.Free.Primitive.rate Frodo.Security.SeedOnly.UniformGate.Free.Slim.run
+claim Frodo.Security.SeedOnly.UniformGate.Free.Slim.live Frodo.Security.SeedOnly.UniformGate.Free.Slim.space
+claim Frodo.Security.SeedOnly.UniformGate.AddressLimit.private_bits Frodo.Security.SeedOnly.UniformGate.MatrixOracle.BitContract.privateCount Frodo.Security.SeedOnly.UniformGate.AddressLimit.swaps
+claim Frodo.Security.SeedOnly.UniformGate.AddressLimit.shared_bits Frodo.Security.SeedOnly.UniformGate.AddressLimit.swaps
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.terminal_gates Frodo.Security.SeedOnly.UniformGate.MatrixOracle.BitContract.privateCount
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.terminal_time Frodo.Security.SeedOnly.UniformGate.AddressLimit.exponent
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.terminal_state_floor Frodo.Security.SeedOnly.UniformGate.AddressLimit.exponent
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.schedule_floor Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.time Frodo.Security.SeedOnly.UniformGate.MatrixOracle.Schedule.space
+claim Frodo.Security.SeedOnly.UniformGate.AddressWire.Bridge.chargeT Frodo.Security.SeedOnly.UniformGate.AddressWire.charge Frodo.Security.SeedOnly.UniformGate.AddressWire.Bridge.lookupT
+claim Frodo.Security.SeedOnly.UniformGate.AddressWire.Bridge.chargeH Frodo.Security.SeedOnly.UniformGate.AddressWire.charge Frodo.Security.SeedOnly.UniformGate.AddressWire.Bridge.lookupH
+claim Frodo.Security.SeedOnly.UniformGate.AddressWire.Binary.emit_bound Frodo.Security.SeedOnly.UniformGate.AddressWire.Binary.emit Frodo.Security.SeedOnly.UniformGate.AddressWire.Binary.lineCap Frodo.Security.SeedOnly.UniformGate.AddressWire.Binary.instructions
+claim Frodo.Security.SeedOnly.UniformGate.AddressWire.Binary.Paid.fields_run Frodo.Security.SeedOnly.UniformGate.AddressWire.Binary.Paid.fieldsBill Frodo.Security.SeedOnly.UniformGate.AddressWire.Binary.Paid.time Frodo.Security.SeedOnly.UniformGate.AddressWire.Binary.Paid.space
+claim Frodo.Security.SeedOnly.UniformGate.AddressWire.limit Frodo.Security.SeedOnly.UniformGate.AddressWire.cost Frodo.Security.SeedOnly.UniformGate.AddressWire.memory Frodo.Security.SeedOnly.UniformGate.AddressWire.depth
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.scanFragment_cost Frodo.Security.SeedOnly.UniformGate.Free.Compact.scanFragment Frodo.Security.SeedOnly.UniformGate.Free.Compact.placeWidth
+claim Frodo.Security.SeedOnly.UniformGate.Free.Compact.directFragment_cost Frodo.Security.SeedOnly.UniformGate.Free.Compact.directFragment Frodo.Security.SeedOnly.UniformGate.Free.Compact.placeWidth
+claim Frodo.Security.SeedOnly.UniformGate.Free.Wired.private_calls Frodo.Security.SeedOnly.UniformGate.AddressWire.Budget.g
+claim Frodo.Security.SeedOnly.UniformGate.AddressWire.kernel_bounds Frodo.Security.SeedOnly.UniformGate.AddressWire.cost Frodo.Security.SeedOnly.UniformGate.AddressWire.memory
+claim Frodo.Security.SeedOnly.UniformGate.AddressWire.parse_bounds Frodo.Security.SeedOnly.UniformGate.AddressWire.Binary.Paid.time Frodo.Security.SeedOnly.UniformGate.AddressWire.Binary.Paid.space
+claim Frodo.Security.SeedOnly.UniformGate.AddressWire.Budget.bounds Frodo.Security.SeedOnly.UniformGate.AddressWire.Budget.time Frodo.Security.SeedOnly.UniformGate.AddressWire.Budget.space
+claim Frodo.Security.SeedOnly.UniformGate.Free.Wired.bit_bounds Frodo.Security.SeedOnly.UniformGate.Free.Wired.time Frodo.Security.SeedOnly.UniformGate.Free.Wired.space
+claim Frodo.Security.SeedOnly.UniformGate.AddressWire.Bridge.Raw.price Frodo.Security.SeedOnly.UniformGate.AddressWire.Bridge.Raw.code Frodo.Security.SeedOnly.UniformGate.AddressWire.charge
+claim Frodo.Security.SeedOnly.UniformGate.WideRead.Board.wired_calls Frodo.Security.SeedOnly.UniformGate.WideRead.Board.wired
+claim Frodo.Security.SeedOnly.UniformGate.WideRead.Board.wired_bits Frodo.Security.SeedOnly.UniformGate.AddressWire.Binary.encode Frodo.Security.SeedOnly.UniformGate.WideRead.Board.wired Frodo.Security.SeedOnly.UniformGate.AddressWire.Binary.lineCap
+claim Frodo.Security.SeedOnly.UniformGate.WideRead.Board.wired_bill Frodo.Security.SeedOnly.UniformGate.AddressWire.bill Frodo.Security.SeedOnly.UniformGate.WideRead.Board.wired Frodo.Security.SeedOnly.UniformGate.WideRead.Board.time

@@ -4,6 +4,10 @@ The challenger fixes one expansion oracle for the whole game. A request consists
 
 [Shared.lean](Shared.lean) defines the response format and proves that padding followed by unpacking preserves every table. The raw interface used elsewhere in the repository has two buffers per address. A caller of `Shared.read` sees just the buffer selected by the tag. `Program.publicKey_eq` and `Program.encryption_eq` show that one lookup and one local operation suffice for the respective Frodo primitives. The local operation includes all the matrix and sampling work. Public key generation and challenge encryption belong to the challenger. The simulator pays for its own re-encryptions.
 
+## Matrix generation
+
+The [matrix port](MatRowPort.lean) supplies $A(s)$ one row at a time. Each seed identifies one matrix for the entire experiment. The [ideal laws](MatRowLaw.lean) distinguish SHAKE rows from AES permutation outputs. The [physical interface](MatrixAccess.md) reads the rows for the public keys, restores the address wires and supplies those matrices to the compiler. The tagged expansion table remains a separate service, shared with the challenger.
+
 ## Classical simulation
 
 For fixed public parameters and keys, [`Reads b a`](SharedClassical.lean) requires one control tree for all expansion tables. Each path permits at most $b$ tagged lookups and $a$ ordinary operations. A request may depend on previous answers. An ordinary operation includes private draws, hash requests and attempts to challenge or decapsulate, including refusals. `Reads.raw` gives the existing `GHS.XBudget` judgment and `Reads.ordinary` gives the step premise used by the lazy implementation. With $b=0$, `Reads.independent` proves that the same source computation runs under every table.

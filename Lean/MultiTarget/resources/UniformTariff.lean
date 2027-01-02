@@ -38,6 +38,7 @@ theorem physical_space (p : Profile) (t w : ℕ) :
 
 def Op.physical (q : ℕ) : Op p w → ℕ
   | .localGate g => g.gates (portWidth p)
+  | .tap .. | .drive .. => 1
   | .shared => 1
   | .privateHash => 2 * reversibleGates (basis p) (2*q) + p.secBytes*8
 
@@ -73,6 +74,7 @@ theorem Op.physical_le (t q : ℕ) (g : Op p (w+1)) :
     change g.gates _ ≤ k
     exact (g.price _).1.trans ((Nat.le_add_right _ _).trans (Nat.le_add_right _ _))
   | shared => exact le_rfl
+  | tap | drive => exact one p t w q
   | privateHash => exact (hash_cost p q).trans (Nat.le_add_left _ _)
 
 private theorem direct (t q : ℕ) (gs : List (Op p (w+1))) :

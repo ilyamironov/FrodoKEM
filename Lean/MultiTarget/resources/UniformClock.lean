@@ -24,7 +24,7 @@ variable {u c v : ℕ → ℕ}
 
 /-- A slot fits the tag, both port literals, three one-hot wire addresses,
 a block selector, and a one-hot index into the bounded description. -/
-def slot (p : Profile) (w g : ℕ) := 20 + 2*portWidth p + 3*(w+1) + 5 + (g+1)
+def slot (p : Profile) (w g : ℕ) := 23 + 2*portWidth p + 3*(w+1) + 5 + (g+1)
 
 /-- Sequential pass with fixed-size records. Charge a read, a write,
 a cursor update and a copy for the reverse traversal. -/

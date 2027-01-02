@@ -64,7 +64,7 @@ theorem sequence_plan (e : Finset I) (us : List (Unitary I))
     P.probes = List.ofFn (fun _ : Fin q => (Control.Line.id : Line).probe) ∧
     P.event = ({m} ×ˢ e : Finset (M × I)) := by
   intro P m
-  obtain ⟨first,body,event⟩ := sequence_build e us fit v m (Classical.arbitrary (Y ⊕ M))
+  obtain ⟨first,body,event⟩ := sequence_build e us fit v m (Sum.inr (Classical.arbitrary M) : Y ⊕ M)
   refine ⟨(Prep.branch_input _ _ _ _).trans first,?_,event⟩
   exact congrArg List.ofFn (funext body)
 

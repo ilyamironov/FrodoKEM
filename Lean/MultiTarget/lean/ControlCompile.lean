@@ -92,15 +92,16 @@ theorem Script.toCompiled_score (s : Script I J M H msg q k) (i : I)
 
 variable [Nonempty I] [Nonempty Y]
 
+/-- The initial history symbol is an input to the compilation proof.
+A branch compiler can choose a symbol independent of its work width. -/
 def compile (t : Tree I J M Y H msg) {n q k : ℕ} (fit : t.Fits n q k)
-    (ψ : State I) (unit : ‖ψ‖=1) : Compiled (Space I Y n) J M H msg q k :=
-  let z : Y := Classical.arbitrary Y
+    (ψ : State I) (unit : ‖ψ‖=1) (z : Y := Classical.arbitrary Y) : Compiled (Space I Y n) J M H msg q k :=
   (build z t n q k fit).toCompiled (Classical.arbitrary _) (blank z ψ n)
     ((blank_norm z ψ n).trans unit)
 
 theorem compile_score (t : Tree I J M Y H msg) {n q k : ℕ} (fit : t.Fits n q k)
-    (ψ : State I) (unit : ‖ψ‖=1) (h : H) :
-    (compile t fit ψ unit).score h = t.score h ψ := by
+    (ψ : State I) (unit : ‖ψ‖=1) (h : H) (z : Y := Classical.arbitrary Y) :
+    (compile t fit ψ unit z).score h = t.score h ψ := by
   unfold compile
   exact (Script.toCompiled_score ..).trans (build_score ..)
 

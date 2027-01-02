@@ -99,6 +99,9 @@ def instruction : Op p (w+1) → List (Token p)
   | .localGate (.tdg i) => issue i 0 0 (literal .tdg)
   | .localGate (.read x i) => issue i 0 0 (.read,x,(initial p 0).1)
   | .localGate (.swap x y i) => issue i 0 0 (.swap,x,y)
+  | .tap j i => issue i 0 0 (.tap,ReplyPin.mask (initial p 0).1 j,(initial p 0).1)
+  | .drive none j i => issue i 0 0 (.poke,ReplyPin.mask (initial p 0).1 j,(initial p 0).1)
+  | .drive (some k) j i => issue i 0 0 (.shear,ReplyPin.mask (initial p 0).1 k,ReplyPin.mask (initial p 0).1 j)
   | .shared => [literal .expand,literal .reset]
   | .privateHash => [literal .hash,literal .reset]
 
@@ -111,6 +114,8 @@ theorem instruction_le (g : Op p (w+1)) :
   cases g with
   | shared | privateHash => simp [instruction]
   | localGate g => cases g <;> exact bound _ _ _ _
+  | tap => exact bound _ _ _ _
+  | drive s => cases s <;> exact bound _ _ _ _
 
 def reset (s : Reader p w) : Reader p w := {s with i:=0,j:=0,k:=0}
 
@@ -124,6 +129,16 @@ theorem read_instruction (s : Reader p w) (g : Op p (w+1)) :
     (instruction g).foldl Reader.step s = (reset s).add g := by
   cases g with
   | shared | privateHash => exact add_reset s _
+  | tap =>
+    rw [instruction,issue,List.foldl_append,read_move,List.foldl_cons,List.foldl_cons,List.foldl_nil]
+    simp only [literal,Reader.step,ReplyPin.decode_mask]
+    unfold Reader.add
+    dsimp only [reset]
+    split <;> rfl
+  | drive src =>
+    cases src <;> rw [instruction,issue,List.foldl_append,read_move,List.foldl_cons,
+      List.foldl_cons,List.foldl_nil] <;> simp only [literal,Reader.step,ReplyPin.decode_mask] <;>
+      unfold Reader.add <;> dsimp only [reset] <;> split <;> rfl
   | localGate g =>
     cases g <;> rw [instruction,issue,List.foldl_append,read_move,List.foldl_cons,
       List.foldl_cons,List.foldl_nil] <;> simp only [literal,Reader.step] <;>

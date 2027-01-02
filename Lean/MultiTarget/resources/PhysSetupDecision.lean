@@ -122,8 +122,8 @@ theorem planScore (s : Control.Script I J M H msg q k) (i : I)
   rfl
 
 theorem controlScore [Nonempty I] [Nonempty Y] (t : Control.Tree I J M Y H msg)
-    (fit : t.Fits n q k) (ψ : State I) (unit : ‖ψ‖ = 1) :
-    measurePlan (Control.compile t fit ψ unit).plan = forwardTree t ψ := by
+    (fit : t.Fits n q k) (ψ : State I) (unit : ‖ψ‖ = 1) (z : Y) :
+    measurePlan (Control.compile t fit ψ unit z).plan = forwardTree t ψ := by
   unfold Control.compile
   rw [planScore,buildScore]
 
